@@ -1,0 +1,29 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/day.dart';
+import '../domain/goal.dart';
+
+/// One goal in a list: title, number of open strategies, and whether a check-in
+/// is due.
+class GoalTile extends StatelessWidget {
+  const GoalTile({super.key, required this.goal, required this.today});
+
+  final Goal goal;
+  final Day today;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    title: Text(goal.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+    subtitle: Text(switch (goal.openStrategies) {
+      0 => 'No open strategies',
+      1 => '1 strategy',
+      final count => '$count strategies',
+    }),
+    trailing: goal.isCheckInDue(today)
+        ? Text(
+            'Check-in due',
+            style: TextStyle(color: Theme.of(context).colorScheme.primary),
+          )
+        : null,
+  );
+}

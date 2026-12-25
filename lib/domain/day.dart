@@ -51,3 +51,6 @@ class Day implements Comparable<Day> {
 /// Whether [day] is [today] or earlier. False when there is no day.
 bool hasArrived(Day? day, Day today) =>
     day != null && day.compareTo(today) <= 0;
+
+/// The current date in the phone's time zone.
+Day currentDay() => Day.of(DateTime.now());

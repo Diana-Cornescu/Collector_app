@@ -248,7 +248,11 @@ void main() {
       ]),
     );
     expect(find.byType(ListTile).evaluate().length, inInclusiveRange(5, 40));
-    await tester.fling(find.byType(ListView), const Offset(0, -3000), 5000);
+    await tester.fling(
+      find.byType(CustomScrollView),
+      const Offset(0, -3000),
+      5000,
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byType(ListTile).evaluate().length, inInclusiveRange(5, 40));

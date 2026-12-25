@@ -19,7 +19,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
   - Commit: `draft: add goal and strategy data access`
 - [x] **6. Example goals and strategies.** No tests, as this is development tooling.
   - Commit: `draft: add example goals`
-- [ ] **7. Tabs and Goals page.** The list, the "Snoozed" heading and the add box.
+- [x] **7. Tabs and Goals page.** The list, the "Snoozed" heading and the add box.
   - Tests: the app opens on the Inbox; switching tabs keeps typed text; loading, error, empty and filled states; "Snoozed" shows only when needed; "Check-in due" shows correctly; adding, blank titles, pressing add twice, and a failed save keeping the text.
   - Commit: `draft: add goals page`
 - [ ] **8. Goal page.** The strategies and their add box.

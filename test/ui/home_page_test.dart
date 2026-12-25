@@ -1,0 +1,71 @@
+import 'package:collector/ui/home_page.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fake_draft_capture_data_access.dart';
+import 'fake_goal_data_access.dart';
+import 'fake_todo_data_access.dart';
+
+void main() {
+  Future<void> open(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomePage(
+          todos: FakeTodoDataAccess(),
+          drafts: FakeDraftCaptureDataAccess(),
+          goals: FakeGoalDataAccess(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder tab(String name) => find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.text(name),
+  );
+  Finder title(String name) =>
+      find.descendant(of: find.byType(AppBar), matching: find.text(name));
+
+  testWidgets('opens on the inbox and switches tabs', (tester) async {
+    await open(tester);
+    expect(title('Inbox'), findsOneWidget);
+    expect(title('Goals'), findsNothing);
+    await tester.tap(tab('Goals'));
+    await tester.pumpAndSettle();
+    expect(title('Goals'), findsOneWidget);
+    expect(title('Inbox'), findsNothing);
+  });
+
+  testWidgets('switching keeps what was typed and closes the keyboard', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.enterText(find.byType(TextField), 'Buy mi');
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(tab('Goals'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(find.text('Buy mi'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'Get a j');
+
+    await tester.tap(tab('Inbox'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buy mi'), findsOneWidget);
+    await tester.tap(tab('Goals'));
+    await tester.pumpAndSettle();
+    expect(find.text('Get a j'), findsOneWidget);
+  });
+
+  testWidgets('the box sits right above the keyboard', (tester) async {
+    await open(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    final height =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    final keyboardTop = height - 900 / tester.view.devicePixelRatio;
+    final box = tester.getBottomLeft(find.byType(TextField)).dy;
+    expect(box, inInclusiveRange(keyboardTop - 20, keyboardTop));
+  });
+}

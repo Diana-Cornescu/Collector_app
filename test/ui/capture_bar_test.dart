@@ -255,7 +255,7 @@ void main() {
       tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
       await open(tester);
       expect(
-        tester.getBottomLeft(find.byType(ListView)).dy,
+        tester.getBottomLeft(find.byType(CustomScrollView)).dy,
         tester.getTopLeft(find.byType(CaptureBar)).dy,
         reason: 'keyboard $keyboard',
       );
