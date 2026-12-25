@@ -5,9 +5,11 @@ import '../domain/goal.dart';
 import '../domain/goal_data_access.dart';
 import '../domain/strategy_data_access.dart';
 import 'add_box.dart';
+import 'edit_goal_page.dart';
 import 'edit_item_page.dart';
 import 'goal_page.dart';
 import 'goal_tile.dart';
+import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
@@ -37,8 +39,8 @@ class _GoalsPageState extends State<GoalsPage> {
   List<ItemSection<Goal>> _sections(List<Goal> goals) {
     final (:active, :snoozed) = goalOrder(goals);
     return [
-      (heading: null, items: active),
-      (heading: 'Snoozed', items: snoozed),
+      (heading: null, folds: false, items: active),
+      (heading: 'Snoozed', folds: false, items: snoozed),
     ];
   }
 
@@ -53,9 +55,20 @@ class _GoalsPageState extends State<GoalsPage> {
     undo: () => widget.goals.putBack(goal.id),
   );
 
+  Widget _archivePage() => ItemArchivePage(
+    type: 'goal',
+    place: 'goals',
+    archive: widget.goals.watchArchive(),
+    items: widget.goals,
+    today: widget.today,
+    emptyDetail: 'Goals you archive appear here.',
+    deleteWarning: goalDeleteWarning,
+  );
+
   @override
   Widget build(BuildContext context) => ListPage(
     title: 'Goals',
+    actions: [ArchiveButton(page: _archivePage)],
     list: (_) => ItemList(
       items: _goals,
       failed: 'Your goals could not be loaded',

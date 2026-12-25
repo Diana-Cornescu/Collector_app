@@ -6,6 +6,21 @@ import 'confirm.dart';
 import 'item_fields.dart';
 import 'item_list.dart';
 import 'message.dart';
+import 'open_page.dart';
+
+/// Opens an archive page.
+class ArchiveButton extends StatelessWidget {
+  const ArchiveButton({super.key, required this.page});
+
+  final Widget Function() page;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Open archive',
+    icon: const Icon(Icons.inventory_2_outlined),
+    onPressed: () => openPage<void>(context, page()),
+  );
+}
 
 /// The archived items of one type, latest first. Each can be put back or
 /// deleted.
@@ -19,6 +34,7 @@ class ItemArchivePage<T extends Item> extends StatelessWidget {
     required this.today,
     required this.emptyDetail,
     this.isDone,
+    this.deleteWarning,
   });
 
   /// What the items are, such as "to-do".
@@ -38,6 +54,9 @@ class ItemArchivePage<T extends Item> extends StatelessWidget {
   /// Whether an item is here because it was done, for types that can be.
   final bool Function(T item)? isDone;
 
+  /// Says what else is deleted with an item, for types where that can happen.
+  final String? Function(T item)? deleteWarning;
+
   Future<void> _putBack(BuildContext context, T item) async {
     final messenger = ScaffoldMessenger.of(context);
     final worked = await tryToSave(messenger, () => items.putBack(item.id));
@@ -48,7 +67,13 @@ class ItemArchivePage<T extends Item> extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, T item) async {
     final messenger = ScaffoldMessenger.of(context);
-    if (!await confirmDelete(context, type: type, title: item.title)) return;
+    final confirmed = await confirmDelete(
+      context,
+      type: type,
+      title: item.title,
+      warning: deleteWarning?.call(item),
+    );
+    if (!confirmed) return;
     final worked = await tryToSave(messenger, () => items.delete(item.id));
     if (worked && messenger.mounted) {
       showNotice(messenger, 'Deleted: ${item.title}');

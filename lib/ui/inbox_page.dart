@@ -11,7 +11,6 @@ import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
-import 'open_page.dart';
 import 'todo_tile.dart';
 
 /// The open to-dos, with a box at the bottom to add more.
@@ -51,29 +50,20 @@ class _InboxPageState extends State<InboxPage> {
     undo: () => _putBack(todo),
   );
 
-  void _openArchive() => openPage<void>(
-    context,
-    ItemArchivePage(
-      type: 'to-do',
-      place: 'inbox',
-      archive: widget.todos.watchArchive(),
-      items: widget.todos,
-      today: widget.today,
-      emptyDetail: 'To-dos you tick off or archive appear here.',
-      isDone: (todo) => todo.done,
-    ),
+  Widget _archivePage() => ItemArchivePage(
+    type: 'to-do',
+    place: 'inbox',
+    archive: widget.todos.watchArchive(),
+    items: widget.todos,
+    today: widget.today,
+    emptyDetail: 'To-dos you tick off or archive appear here.',
+    isDone: (todo) => todo.done,
   );
 
   @override
   Widget build(BuildContext context) => ListPage(
     title: 'Inbox',
-    actions: [
-      IconButton(
-        tooltip: 'Open archive',
-        icon: const Icon(Icons.inventory_2_outlined),
-        onPressed: _openArchive,
-      ),
-    ],
+    actions: [ArchiveButton(page: _archivePage)],
     list: (_) => ItemList(
       items: _inbox,
       failed: 'Your to-dos could not be loaded',

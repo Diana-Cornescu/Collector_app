@@ -43,7 +43,26 @@ class _GoalPageState extends State<GoalPage> {
       .where((goal) => goal != null);
   late final _strategies = widget.strategies
       .watchGoal(widget.goal.id)
-      .map((strategies) => strategies.open);
+      .map((strategies) => [...strategies.open, ...strategies.archived]);
+
+  List<ItemSection<Strategy>> _sections(List<Strategy> strategies) => [
+    (
+      heading: null,
+      folds: false,
+      items: [
+        for (final strategy in strategies)
+          if (!strategy.archived) strategy,
+      ],
+    ),
+    (
+      heading: 'Archived',
+      folds: true,
+      items: [
+        for (final strategy in strategies)
+          if (strategy.archived) strategy,
+      ],
+    ),
+  ];
 
   Future<void> _edit(Goal goal) async {
     final result = await openPage<EditResult>(
@@ -85,6 +104,7 @@ class _GoalPageState extends State<GoalPage> {
         title: 'No open strategies',
         detail: 'Add a way to reach this goal below.',
       ),
+      sections: _sections,
       row: (context, strategy) => StrategyTile(
         strategy: strategy,
         today: widget.today(),

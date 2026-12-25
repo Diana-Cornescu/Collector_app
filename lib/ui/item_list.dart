@@ -3,11 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/item.dart';
 import 'message.dart';
 
-/// Part of a list, below a [heading] if it has one.
-typedef ItemSection<T extends Item> = ({String? heading, List<T> items});
+/// Part of a list, below a [heading] if it has one. One that [folds] starts
+/// folded up, and tapping its heading opens it.
+typedef ItemSection<T extends Item> = ({
+  String? heading,
+  bool folds,
+  List<T> items,
+});
 
 /// A live list of items, with progress, error and empty states.
-class ItemList<T extends Item> extends StatelessWidget {
+class ItemList<T extends Item> extends StatefulWidget {
   const ItemList({
     super.key,
     required this.items,
@@ -22,7 +27,7 @@ class ItemList<T extends Item> extends StatelessWidget {
   /// The title shown when the list cannot be loaded.
   final String failed;
 
-  /// Shown when there are no items.
+  /// Shown when there are no items, other than in sections that fold.
   final Message empty;
   final Widget Function(BuildContext context, T item) row;
 
@@ -31,58 +36,104 @@ class ItemList<T extends Item> extends StatelessWidget {
   final List<ItemSection<T>> Function(List<T> items)? sections;
 
   @override
+  State<ItemList<T>> createState() => _ItemListState();
+}
+
+class _ItemListState<T extends Item> extends State<ItemList<T>> {
+  /// The headings of the sections that were opened.
+  final _opened = <String?>{};
+
+  void _toggle(String heading) => setState(() {
+    if (!_opened.remove(heading)) _opened.add(heading);
+  });
+
+  @override
   Widget build(BuildContext context) => StreamBuilder(
-    stream: items,
+    stream: widget.items,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
-        return Message(title: failed, detail: '${snapshot.error}');
+        return Message(title: widget.failed, detail: '${snapshot.error}');
       }
       return switch (snapshot.data) {
         null => const Center(child: CircularProgressIndicator()),
-        [] => empty,
-        final items => CustomScrollView(
-          slivers: [
-            for (final section
-                in sections?.call(items) ?? [(heading: null, items: items)])
-              if (section.items.isNotEmpty) ...[
-                if (section.heading case final heading?)
-                  SliverToBoxAdapter(child: _Heading(heading)),
-                SliverList.builder(
-                  itemCount: section.items.length,
-                  itemBuilder: (context, index) => KeyedSubtree(
-                    key: ValueKey(section.items[index].id),
-                    child: row(context, section.items[index]),
-                  ),
-                ),
-              ],
-            // Keeps the last row clear of the phone's gesture bar.
-            SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom,
-              ),
-            ),
-          ],
+        [] => widget.empty,
+        final items => _list(
+          context,
+          widget.sections?.call(items) ??
+              [(heading: null, folds: false, items: items)],
         ),
       };
     },
   );
+
+  Widget _list(BuildContext context, List<ItemSection<T>> sections) =>
+      CustomScrollView(
+        slivers: [
+          if (sections.every((s) => s.folds || s.items.isEmpty))
+            SliverToBoxAdapter(child: widget.empty),
+          for (final (:heading, :folds, :items) in sections)
+            if (items.isNotEmpty) ...[
+              if (heading != null)
+                SliverToBoxAdapter(
+                  child: _Heading(
+                    heading,
+                    open: folds ? _opened.contains(heading) : null,
+                    onTap: () => _toggle(heading),
+                  ),
+                ),
+              if (!folds || _opened.contains(heading))
+                SliverList.builder(
+                  itemCount: items.length,
+                  itemBuilder: (context, index) => KeyedSubtree(
+                    key: ValueKey(items[index].id),
+                    child: widget.row(context, items[index]),
+                  ),
+                ),
+            ],
+          // Keeps the last row clear of the phone's gesture bar.
+          SliverPadding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
+          ),
+        ],
+      );
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.text);
+  const _Heading(this.text, {required this.open, required this.onTap});
 
   final String text;
+
+  /// Whether the section is open, or null if it does not fold.
+  final bool? open;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const Divider(height: 32),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Semantics(
-          header: true,
-          child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+      Semantics(
+        header: true,
+        expanded: open,
+        child: InkWell(
+          onTap: open == null ? null : onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    text,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                if (open case final open?)
+                  Icon(open ? Icons.expand_less : Icons.expand_more),
+              ],
+            ),
+          ),
         ),
       ),
     ],

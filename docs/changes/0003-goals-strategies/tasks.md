@@ -31,7 +31,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **10. Goal editing.** Rename, snooze, archive and delete.
   - Tests: snoozing moves the goal and turning it off moves it back; archive can be undone; the delete window gives the right number of strategies, including none and one; delete happens only after confirming.
   - Commit: `draft: add goal editing`
-- [ ] **11. Archives.** The goal archive page, and the "Archived" heading on a goal's page.
+- [x] **11. Archives.** The goal archive page, and the "Archived" heading on a goal's page.
   - Tests: empty and filled states; latest first; put back and delete; "Archived" starts folded up and shows only when needed; an archived strategy can be opened, edited and put back.
   - Commit: `draft: add goal and strategy archives`
 - [ ] **12. Roll back the Inbox draft.** Remove the saving of half-typed text, with its model, data access and table (database version 4). Update the scoping doc and data model diagram to match.

@@ -11,6 +11,7 @@ enum EditOutcome {
 
   /// Saved with a status that archives it.
   closed('Closed'),
+  putBack('Put back'),
   deleted('Deleted');
 
   const EditOutcome(this.label);
@@ -23,8 +24,7 @@ enum EditOutcome {
 typedef EditResult = ({EditOutcome outcome, String title});
 
 /// Opens [page], which closes with an [EditResult] or null. Afterwards, says so
-/// if the item was archived, closed or deleted. The first two can be undone
-/// with [undo].
+/// if the item left its list. Archiving and closing can be undone with [undo].
 Future<void> openEditPage(
   BuildContext context,
   Widget page, {
@@ -34,14 +34,15 @@ Future<void> openEditPage(
   final result = await openPage<EditResult>(context, page);
   if (result == null || !messenger.mounted) return;
   final what = '${result.outcome.label}: ${result.title}';
-  if (result.outcome == EditOutcome.deleted) {
-    showNotice(messenger, what);
-  } else {
-    showUndo(messenger, what, undo);
+  switch (result.outcome) {
+    case EditOutcome.archived || EditOutcome.closed:
+      showUndo(messenger, what, undo);
+    case EditOutcome.putBack || EditOutcome.deleted:
+      showNotice(messenger, what);
   }
 }
 
-/// Changes, archives or deletes one item. Closes with an [EditResult], or with
+/// Changes, archives, puts back or deletes one item. Closes with an [EditResult], or with
 /// null if the item is still where it was.
 ///
 /// The title is handled here. The type's own fields are given as [fields].
@@ -120,13 +121,19 @@ class _EditItemPageState extends State<EditItemPage> {
     },
   );
 
-  Future<void> _archive(BuildContext context) async {
+  /// Archives the item, or puts it back if it is archived.
+  Future<void> _move(BuildContext context) async {
     if (_changed && !await _confirmDiscard()) return;
     if (!context.mounted) return;
-    await _finish(context, () => widget.items.archive(widget.item.id), (
-      outcome: EditOutcome.archived,
-      title: widget.item.title,
-    ));
+    final Item(:id, :title, :archived) = widget.item;
+    await _finish(
+      context,
+      () => archived ? widget.items.putBack(id) : widget.items.archive(id),
+      (
+        outcome: archived ? EditOutcome.putBack : EditOutcome.archived,
+        title: title,
+      ),
+    );
   }
 
   Future<void> _delete(BuildContext context) async {
@@ -169,9 +176,13 @@ class _EditItemPageState extends State<EditItemPage> {
       title: Text('Edit ${widget.type}'),
       actions: [
         IconButton(
-          tooltip: 'Archive',
-          icon: const Icon(Icons.archive_outlined),
-          onPressed: () => _archive(context),
+          tooltip: widget.item.archived ? 'Put back' : 'Archive',
+          icon: Icon(
+            widget.item.archived
+                ? Icons.unarchive_outlined
+                : Icons.archive_outlined,
+          ),
+          onPressed: () => _move(context),
         ),
         IconButton(
           tooltip: 'Delete',

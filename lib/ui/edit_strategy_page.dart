@@ -8,7 +8,7 @@ import 'item_fields.dart';
 import 'strategy_tile.dart';
 
 /// The edit page for a strategy: title, status, outcome, notes, flags and
-/// check-in date.
+/// check-in date. The status of an archived one is shown but cannot be changed.
 class EditStrategyPage extends StatefulWidget {
   const EditStrategyPage({
     super.key,
@@ -60,7 +60,9 @@ class _EditStrategyPageState extends State<EditStrategyPage> {
       priority: _priority,
       checkInDate: _checkInDate,
     ),
-    savedOutcome: _status == StrategyStatus.closed ? EditOutcome.closed : null,
+    savedOutcome: _status == StrategyStatus.closed && !widget.strategy.archived
+        ? EditOutcome.closed
+        : null,
     fields: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -73,17 +75,20 @@ class _EditStrategyPageState extends State<EditStrategyPage> {
           today: widget.today,
         ),
         const SizedBox(height: 16),
-        _Choice(
-          title: 'Status',
-          values: const [
-            StrategyStatus.notTried,
-            StrategyStatus.trying,
-            StrategyStatus.closed,
-          ],
-          chosen: _status,
-          label: (status) => status.label,
-          onChanged: (status) => setState(() => _status = status),
-        ),
+        if (widget.strategy.archived)
+          _Titled(title: 'Status', child: Text(_status.label))
+        else
+          _Choice(
+            title: 'Status',
+            values: const [
+              StrategyStatus.notTried,
+              StrategyStatus.trying,
+              StrategyStatus.closed,
+            ],
+            chosen: _status,
+            label: (status) => status.label,
+            onChanged: (status) => setState(() => _status = status),
+          ),
         const SizedBox(height: 16),
         _Choice(
           title: 'Outcome (optional)',
@@ -112,6 +117,24 @@ class _EditStrategyPageState extends State<EditStrategyPage> {
   );
 }
 
+/// A small title above [child].
+class _Titled extends StatelessWidget {
+  const _Titled({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 4,
+    children: [
+      Text(title, style: Theme.of(context).textTheme.titleSmall),
+      child,
+    ],
+  );
+}
+
 /// A few options side by side, of which at most one is chosen.
 class _Choice<T> extends StatelessWidget {
   const _Choice({
@@ -129,22 +152,18 @@ class _Choice<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(title, style: Theme.of(context).textTheme.titleSmall),
-      const SizedBox(height: 4),
-      Wrap(
-        spacing: 8,
-        children: [
-          for (final value in values)
-            ChoiceChip(
-              label: Text(label(value)),
-              selected: value == chosen,
-              onSelected: (_) => onChanged(value),
-            ),
-        ],
-      ),
-    ],
+  Widget build(BuildContext context) => _Titled(
+    title: title,
+    child: Wrap(
+      spacing: 8,
+      children: [
+        for (final value in values)
+          ChoiceChip(
+            label: Text(label(value)),
+            selected: value == chosen,
+            onSelected: (_) => onChanged(value),
+          ),
+      ],
+    ),
   );
 }
