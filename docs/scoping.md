@@ -272,16 +272,21 @@ collector/
 
 ---
 
-## 9. Project Timeline & Milestones
+## 9. Build Phases
 
-| Milestone | Target Date | Status |
-|---|---|---|
-| Scoping & design complete | | In progress |
-| Data model & storage working | | |
-| Capture + inbox (MVP) | | |
-| Projects & subtasks | | |
-| Search / retrieval | | |
-| Polish, testing, daily use | | |
+Build order only — the "what" and the sequence, deliberately **no dates and no detailed steps**. The "how and when" lives in the proposals under `docs/changes/`, so nothing goes stale in two places. Each phase is roughly one numbered change.
+
+1. **Skeleton** — Flutter project + Drift + the repository layer. No screens yet.
+2. **To-dos / quick capture** — fast capture of a to-do into the inbox. *(Quick capture and to-dos are the same phase.)*
+3. **Goals & strategies.**
+4. **Projects & subtasks.**
+5. **Routines.**
+6. **Pinning.**
+7. **Shortlist** — with the decaying priority.
+8. **Notes.**
+9. **Export** — SQL dump to a location you choose.
+
+Scoping & design is complete; the build starts at phase 1.
 
 ---
 
