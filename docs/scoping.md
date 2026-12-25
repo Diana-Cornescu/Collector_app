@@ -76,6 +76,7 @@ Apply across item types:
   - Projects linked to a deleted goal stay and become standalone. Notes on a deleted goal or project stay and become miscellaneous.
   - A deleted item also leaves the shortlist.
   - Archiving a goal or project leaves its children attached and unchanged, so they come back with it. Projects linked to an archived goal stay active.
+- **Snooze** (goals and projects): a yes/no setting that puts something on hold. When snooze is off, the goal or project is **active**, which is how every new one starts. Unlike archiving, snoozing means you still intend to come back to it. Snoozing a goal does not change the projects linked to it.
 - **Optional attributes** (none required):
   - **Priority**, expressed as flags — **none, one flag, or two flags** (an escalating urgency marker; two flags = most urgent): to-dos, subtasks, and strategies.
   - **Due date:** to-dos and subtasks.
@@ -126,6 +127,7 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 - Done semantics: one-off to-dos archive on completion; routines return to a **routines list sorted by "last done"** (stalest on top).
 - Link a project to a goal it serves (optional — projects can stand alone).
 - **Notes:** free-text jottings linked to a goal or project, or left miscellaneous — for ideas that aren't to-dos yet (text only in v1).
+- **Snooze** a goal or project to put it on hold; with snooze off, it is active.
 - Item actions: **archive**, edit, delete — with a confirmation window before anything destructive.
 - Optional per-item attributes: **priority** (none / one flag / two flags) on to-dos, subtasks, and strategies; a **due date** on to-dos and subtasks; a **check-in date** on strategies.
 - **Active shortlist** screen with **decaying priority** — stale items fall back to source automatically *(scope-flagged; see §1)*.
@@ -135,6 +137,7 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 
 ### Navigation & retrieval (how you get items back out)
 - **Primary view = browse by goal and project.** This is the original vision and the main way to find things — opening the app, you scroll through your goals and projects — *not* a search-first design.
+- **Snoozed goals and projects sit at the bottom**, under a "Snoozed" heading, below the active ones.
 - **User-controlled pins at the top.** You choose what to pin to the top of the main page — not a fixed slot. Often that's routines, but you can unpin and pin something else (a goal, project, or to-do) whenever you like. **Up to 4 pins at once** to start — an arbitrary limit chosen for now, **not hard-coded**, editable later if it turns out to be too many or too few.
 - The loose **inbox** (unclassified one-off to-dos) remains its own place to land and clear.
 - **Search bar:** liked as a way to quickly find an idea and see where it's filed — but **deferred, not a v1 priority.** Revisit later.
@@ -162,9 +165,9 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 
 **Shared fields on every item** (goal, strategy, project, subtask, to-do, routine): `id` (UUID PK), `title`, `archived`, `created_at`, `last_edited_at`.
 
-- **Goal** — top-level aim; `pinned`. Has many strategies.
+- **Goal** — top-level aim; `pinned`, `snooze`. Has many strategies.
 - **Strategy** (child of a goal) — `goal_id` FK, `status` (tried / not tried), optional `outcome` (worked / didn't / mixed), optional `outcome_detail` (free text — the *why*), `priority` (none / 1 flag / 2 flags), optional `check_in_date`.
-- **Project** — optional `end_date`, optional `goal_id` FK (may serve a goal), `pinned`. Has many subtasks.
+- **Project** — optional `end_date`, optional `goal_id` FK (may serve a goal), `pinned`, `snooze`. Has many subtasks.
 - **Subtask** (child of a project) — `project_id` FK, `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags).
 - **To-do** — standalone one-off; `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags), `pinned`. (Done → archived.)
 - **Routine** — repeatable, no schedule; `last_done` timestamp (blank until first done), `pinned`. (Done updates `last_done`; ticking never archives it.)
