@@ -1,0 +1,83 @@
+erDiagram
+  GOAL ||--o{ STRATEGY : has
+  GOAL |o--o{ PROJECT : "may serve"
+  PROJECT ||--o{ SUBTASK : has
+  GOAL {
+    uuid id PK
+    string title
+    bool pinned
+    bool archived
+    datetime created_at
+    datetime last_edited_at
+  }
+  STRATEGY {
+    uuid id PK
+    uuid goal_id FK
+    string title
+    enum status
+    enum outcome
+    string outcome_detail "optional"
+    bool archived
+    datetime created_at
+    datetime last_edited_at
+  }
+  PROJECT {
+    uuid id PK
+    uuid goal_id FK "optional"
+    string title
+    date end_date "optional"
+    bool pinned
+    bool archived
+    datetime created_at
+    datetime last_edited_at
+  }
+  SUBTASK {
+    uuid id PK
+    uuid project_id FK
+    string title
+    bool done
+    bool archived
+    datetime created_at
+    datetime last_edited_at
+  }
+  TODO {
+    uuid id PK
+    string title
+    bool done
+    date due_date "optional"
+    int priority "0 1 or 2 flags"
+    bool pinned
+    bool archived
+    datetime created_at
+    datetime last_edited_at
+  }
+  ROUTINE {
+    uuid id PK
+    string title
+    datetime last_done
+    bool pinned
+    bool archived
+    datetime created_at
+    datetime last_edited_at
+  }
+  NOTE {
+    uuid id PK
+    string content
+    string linked_type "project goal or misc"
+    uuid linked_id "optional"
+    bool archived
+    datetime created_at
+    datetime last_edited_at
+  }
+  SHORTLIST {
+    uuid id PK
+    string item_type
+    uuid item_id
+    int decay_override "optional"
+    datetime last_interaction
+    datetime added_at
+  }
+  SETTINGS {
+    int max_pins
+    int default_decay_days
+  }
