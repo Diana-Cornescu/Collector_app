@@ -10,7 +10,7 @@ Read this first. It defines how this project is organized and how to work in it.
   - `proposal.md` — why, and what changes.
   - `tasks.md` — the steps, worked in order.
   - `design.md` — how (only for larger changes).
-  - `manual-check.md` — written when the change is done: a short plain-English summary, the manual behavior checklist (verify by using the app), and the test record (tests run + any that failed and were rewritten to pass).
+  - `manual-check.md` — written when the change is done: a short summary, **how to run it** (exact build / launch / test commands), the manual behavior checklist (verify by using the app), and the test record (tests run + any that failed and were rewritten to pass).
 - **`docs/diagrams/`** — diagram source files (e.g. `data-model.mmd`), edited in one place and linked from the scoping doc.
 - **`docs/changes/archive/`** — completed changes, moved here once done.
 
@@ -19,8 +19,9 @@ Read this first. It defines how this project is organized and how to work in it.
 1. **No implementation code until there is a proposal in `docs/changes/` that I have approved.** If I ask for code without one, write the proposal first and ask.
 2. **Tests first.** For each change, write the unit tests **before** the implementation code — cover expected behavior *and* edge cases, not just the happy path. Writing them up front forces the thinking and avoids weak, always-pass tests bolted on at the end. Add more tests as features grow, and **run the tests after each task**, making them pass before moving to the next task.
 3. **Work the task list in order, straight through. Stop for review at the end of the whole change (one phase), not after every task.**
-4. **At the end of each change, write one file — `manual-check.md`, in the change folder — so nothing important is lost in the console. It contains:**
-   - a **very short plain-English summary** of what changed and how to try it;
+4. **At the end of each change, write one file — `manual-check.md`, in the change folder — so nothing important is lost in the console. It contains, in order:**
+   - a **very short plain-English summary** of what changed;
+   - **how to run it** — the exact commands/steps to rebuild, launch the app, and run the tests on my machine, so I can do the checks myself without asking in another chat. Write this fresh **per change, from what that change actually needs** (judged case by case) — not a fixed block copied forward from an earlier phase; it may match a previous phase or differ;
    - a **manual checklist** — the specific behaviors I should see when I use the app, written so I can tick each one by *using* it, not by reading code;
    - a **test record** — confirmation the automated tests were run, and if any failed, which ones failed and were rewritten to pass.
    I verify by behavior, not by reading code — so keep all of it clear to a non-coder.

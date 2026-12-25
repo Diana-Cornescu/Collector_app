@@ -121,6 +121,7 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 - **Active shortlist** screen with **decaying priority** — stale items fall back to source automatically *(scope-flagged; see §1)*.
 - **Export your data** as a **SQL dump** to a location you choose (e.g. a cloud folder like Google Drive) — a portable, durable record you control.
 - **(Wanted, likely later):** home-screen **quick-capture widget** and **local reminders** — see the stack note in §6.
+- **Seed / dummy data (development):** on a fresh/empty database the app pre-populates **example** goals, projects, strategies, subtasks, to-dos, routines, and notes, so screens show realistic content while building and I'm not re-typing gibberish every launch. A **dev convenience** — easy to turn off / not meant to ship as real user data.
 
 ### Navigation & retrieval (how you get items back out)
 - **Primary view = browse by goal and project.** This is the original vision and the main way to find things — opening the app, you scroll through your goals and projects — *not* a search-first design.
