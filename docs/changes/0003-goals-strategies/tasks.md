@@ -34,13 +34,13 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **11. Archives.** The goal archive page, and the "Archived" heading on a goal's page.
   - Tests: empty and filled states; latest first; put back and delete; "Archived" starts folded up and shows only when needed; an archived strategy can be opened, edited and put back.
   - Commit: `draft: add goal and strategy archives`
-- [ ] **12. Roll back the Inbox draft.** Remove the saving of half-typed text, with its model, data access and table (database version 4). Update the scoping doc and data model diagram to match.
+- [x] **12. Roll back the Inbox draft.** Remove the saving of half-typed text, with its model, data access and table (database version 4). Update the scoping doc and data model diagram to match.
   - Tests: every earlier version upgrades to version 4 and keeps its to-dos, goals and strategies; the box starts empty after a restart; a failed save still keeps the text, flags and date; adding, and pressing add twice, still work. Tests for the removed feature are deleted.
   - Commit: `rollback: remove inbox draft saving`
-- [ ] **13. Roll back the JSON code.** Remove the unused JSON conversion from to-dos.
+- [x] **13. Roll back the JSON code.** Remove the unused JSON conversion from to-dos.
   - Tests: the JSON tests are deleted, and every other to-do test still passes.
   - Commit: `rollback: remove unused json code`
-- [ ] **14. Finish.** Run the full test suite and code check, bring `README.md` up to date, and write `manual-check.md`. Then stop for your review.
+- [x] **14. Finish.** Run the full test suite and code check, bring `README.md` up to date, and write `manual-check.md`. Then stop for your review.
   - Commit: `draft: add manual check for goals`
 
 After you accept: update `docs/specs/`, move this folder to `docs/changes/archive/`, and give you the message for the final commit, `complete phase: goals and strategies`.

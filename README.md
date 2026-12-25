@@ -29,7 +29,7 @@ Run these in PowerShell, in the project folder. For the phone, plug it in with U
 | Run the tests | `flutter test` |
 | Run the development version in a Windows window | `flutter run -d windows` |
 | Run the development version on the phone | `flutter run -d pixel` |
-| Run it without adding example to-dos | `flutter run -d windows --dart-define=SEED=false` |
+| Run it without adding examples | `flutter run -d windows --dart-define=SEED=false` |
 
 After changing the database tables, raise `schemaVersion` in `lib/data/app_database.dart`, then run these two. The first saves a snapshot of the new version and writes the upgrade helper. The second regenerates the database code.
 

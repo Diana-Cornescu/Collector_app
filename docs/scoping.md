@@ -173,7 +173,6 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 - **Routine** — repeatable, no schedule; `last_done` timestamp (blank until first done), `pinned`. (Done updates `last_done`; ticking never archives it.)
 - **Note** — free-text entry (`content`), with `linked_type` (project / goal / miscellaneous) + optional `linked_id`. Text only in v1. Also carries `id`, `archived`, `created_at`, `last_edited_at`.
 - **Shortlist** — a **separate table** so it can hold any item type: `item_type` + `item_id` (which item it points to), optional `decay_override` (per-item), `last_interaction`, `added_at`. Drives the decaying priority.
-- **Draft capture** — what has been typed into the capture box but not saved yet: `title`, `priority`, `due_date`. Only ever one row, so half-typed text survives closing the app.
 - **Settings** — app-wide: `max_pins` (default 4), `default_decay_days` (default 5). Both editable, not hard-coded.
 
 **Pins:** the `pinned` flag on goals, projects, to-dos, and routines, capped by `settings.max_pins`.

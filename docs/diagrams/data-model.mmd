@@ -83,12 +83,6 @@ erDiagram
     datetime last_interaction
     datetime added_at
   }
-  DRAFT_CAPTURE {
-    int id PK "always 1, so only one row"
-    string title
-    int priority "0 1 or 2 flags"
-    date due_date "optional"
-  }
   SETTINGS {
     int max_pins "default 4"
     int default_decay_days "default 5"
