@@ -11,7 +11,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **3. Data access.** To-dos and the draft capture, with the `uuid` package.
   - Tests: every action, and that the live lists update after it; ticking and putting back; edit times; actions on a to-do that no longer exists; adding clears the draft; a failed add keeps the draft and saves nothing; everything is still there after closing and reopening.
   - Commit: `draft: add to-do data access`
-- [ ] **4. Example to-dos.**
+- [x] **4. Example to-dos.**
   - Tests: added to an empty table; not added when any to-do exists, including an archived one; not added when turned off or in the real version.
   - Commit: `draft: add example to-dos`
 - [ ] **5. Inbox.** The start-up check and the list, with ticking and undo.
