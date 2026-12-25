@@ -6,6 +6,7 @@ import 'package:collector/ui/goal_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_goal_data_access.dart';
 import 'fake_strategy_data_access.dart';
 
 void main() {
@@ -60,6 +61,7 @@ void main() {
       MaterialApp(
         home: GoalPage(
           goal: goal,
+          goals: FakeGoalDataAccess([goal]),
           strategies: strategies,
           today: () => Day(2026, 12, 25),
         ),
@@ -144,6 +146,14 @@ void main() {
     await tap(tester, save);
     final saved = strategies['a']!;
     expect((saved.outcome, saved.notes, saved.checkInDate), (null, null, null));
+  });
+
+  testWidgets('the message after closing uses the new title', (tester) async {
+    await open(tester, strategy());
+    await type(tester, titleBox, 'Call friends');
+    await tap(tester, chip('Closed'));
+    await tap(tester, save);
+    expect(find.text('Closed: Call friends'), findsOneWidget);
   });
 
   testWidgets('a status is always chosen', (tester) async {

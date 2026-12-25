@@ -28,7 +28,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **9. Strategy page.** Edit, archive and delete.
   - Tests: every field is saved and can be cleared; outcome and notes can be edited at every status; closing moves it to the archive and can be undone; a blank title cannot be saved; leaving with changes asks first; archive can be undone; delete happens only after confirming.
   - Commit: `draft: add strategy editing`
-- [ ] **10. Goal editing.** Rename, snooze, archive and delete.
+- [x] **10. Goal editing.** Rename, snooze, archive and delete.
   - Tests: snoozing moves the goal and turning it off moves it back; archive can be undone; the delete window gives the right number of strategies, including none and one; delete happens only after confirming.
   - Commit: `draft: add goal editing`
 - [ ] **11. Archives.** The goal archive page, and the "Archived" heading on a goal's page.

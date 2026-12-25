@@ -36,14 +36,15 @@ Future<bool> confirm(
 }
 
 /// Asks before deleting the item called [title]. [type] is what it is, such as
-/// "to-do".
+/// "to-do". [warning] says what else is deleted with it.
 Future<bool> confirmDelete(
   BuildContext context, {
   required String type,
   required String title,
+  String? warning,
 }) => confirm(
   context,
   title: 'Delete this $type?',
-  text: 'This cannot be undone.\n\n$title',
+  text: '${warning == null ? '' : '$warning '}This cannot be undone.\n\n$title',
   action: 'Delete',
 );

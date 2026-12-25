@@ -18,26 +18,30 @@ enum EditOutcome {
   final String label;
 }
 
-/// Opens [page], an edit page for [item]. Afterwards, says so if the item was
-/// archived, closed or deleted. The first two can be undone with [undo].
+/// What an edit page closes with if the item left its list. [title] is the
+/// item's latest title.
+typedef EditResult = ({EditOutcome outcome, String title});
+
+/// Opens [page], which closes with an [EditResult] or null. Afterwards, says so
+/// if the item was archived, closed or deleted. The first two can be undone
+/// with [undo].
 Future<void> openEditPage(
   BuildContext context,
   Widget page, {
-  required Item item,
   required Future<void> Function() undo,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
-  final outcome = await openPage<EditOutcome>(context, page);
-  if (outcome == null || !messenger.mounted) return;
-  final what = '${outcome.label}: ${item.title}';
-  if (outcome == EditOutcome.deleted) {
+  final result = await openPage<EditResult>(context, page);
+  if (result == null || !messenger.mounted) return;
+  final what = '${result.outcome.label}: ${result.title}';
+  if (result.outcome == EditOutcome.deleted) {
     showNotice(messenger, what);
   } else {
     showUndo(messenger, what, undo);
   }
 }
 
-/// Changes, archives or deletes one item. Closes with an [EditOutcome], or with
+/// Changes, archives or deletes one item. Closes with an [EditResult], or with
 /// null if the item is still where it was.
 ///
 /// The title is handled here. The type's own fields are given as [fields].
@@ -51,6 +55,7 @@ class EditItemPage extends StatefulWidget {
     required this.fieldsChanged,
     required this.onSave,
     this.savedOutcome,
+    this.deleteWarning,
   });
 
   /// What the item is, such as "to-do".
@@ -69,6 +74,9 @@ class EditItemPage extends StatefulWidget {
 
   /// What saving does to the item, if more than editing it.
   final EditOutcome? savedOutcome;
+
+  /// What else is deleted with the item.
+  final String? deleteWarning;
 
   @override
   State<EditItemPage> createState() => _EditItemPageState();
@@ -89,31 +97,36 @@ class _EditItemPageState extends State<EditItemPage> {
     super.dispose();
   }
 
-  /// Runs [change], then closes the page with [outcome] if it worked.
+  /// Runs [change], then closes the page with [result] if it worked.
   Future<void> _finish(
     BuildContext context,
     Future<void> Function() change, [
-    EditOutcome? outcome,
+    EditResult? result,
   ]) async {
     if (_busy) return;
     setState(() => _busy = true);
     final worked = await tryToSave(ScaffoldMessenger.of(context), change);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (worked) Navigator.pop(this.context, outcome);
+    if (worked) Navigator.pop(this.context, result);
   }
 
-  Future<void> _save(BuildContext context) =>
-      _finish(context, () => widget.onSave(_title.text), widget.savedOutcome);
+  Future<void> _save(BuildContext context) => _finish(
+    context,
+    () => widget.onSave(_title.text),
+    switch (widget.savedOutcome) {
+      final outcome? => (outcome: outcome, title: cleanTitle(_title.text)),
+      null => null,
+    },
+  );
 
   Future<void> _archive(BuildContext context) async {
     if (_changed && !await _confirmDiscard()) return;
     if (!context.mounted) return;
-    await _finish(
-      context,
-      () => widget.items.archive(widget.item.id),
-      EditOutcome.archived,
-    );
+    await _finish(context, () => widget.items.archive(widget.item.id), (
+      outcome: EditOutcome.archived,
+      title: widget.item.title,
+    ));
   }
 
   Future<void> _delete(BuildContext context) async {
@@ -121,13 +134,13 @@ class _EditItemPageState extends State<EditItemPage> {
       context,
       type: widget.type,
       title: widget.item.title,
+      warning: widget.deleteWarning,
     );
     if (!confirmed || !context.mounted) return;
-    await _finish(
-      context,
-      () => widget.items.delete(widget.item.id),
-      EditOutcome.deleted,
-    );
+    await _finish(context, () => widget.items.delete(widget.item.id), (
+      outcome: EditOutcome.deleted,
+      title: widget.item.title,
+    ));
   }
 
   Future<bool> _confirmDiscard() => confirm(

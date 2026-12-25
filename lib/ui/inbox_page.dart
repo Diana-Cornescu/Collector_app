@@ -48,7 +48,6 @@ class _InboxPageState extends State<InboxPage> {
   Future<void> _open(BuildContext context, Todo todo) => openEditPage(
     context,
     EditTodoPage(todo: todo, todos: widget.todos, today: widget.today),
-    item: todo,
     undo: () => _putBack(todo),
   );
 

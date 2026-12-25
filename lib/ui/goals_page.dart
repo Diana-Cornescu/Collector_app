@@ -5,12 +5,12 @@ import '../domain/goal.dart';
 import '../domain/goal_data_access.dart';
 import '../domain/strategy_data_access.dart';
 import 'add_box.dart';
+import 'edit_item_page.dart';
 import 'goal_page.dart';
 import 'goal_tile.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
-import 'open_page.dart';
 
 /// The active goals, with the snoozed ones below them.
 class GoalsPage extends StatefulWidget {
@@ -42,9 +42,15 @@ class _GoalsPageState extends State<GoalsPage> {
     ];
   }
 
-  void _open(Goal goal) => openPage<void>(
+  Future<void> _open(BuildContext context, Goal goal) => openEditPage(
     context,
-    GoalPage(goal: goal, strategies: widget.strategies, today: widget.today),
+    GoalPage(
+      goal: goal,
+      goals: widget.goals,
+      strategies: widget.strategies,
+      today: widget.today,
+    ),
+    undo: () => widget.goals.putBack(goal.id),
   );
 
   @override
@@ -58,8 +64,11 @@ class _GoalsPageState extends State<GoalsPage> {
         detail: 'Add one below.',
       ),
       sections: _sections,
-      row: (_, goal) =>
-          GoalTile(goal: goal, today: widget.today(), onTap: () => _open(goal)),
+      row: (context, goal) => GoalTile(
+        goal: goal,
+        today: widget.today(),
+        onTap: () => _open(context, goal),
+      ),
     ),
     box: (_) => AddBox(hint: 'Add a goal', onAdd: widget.goals.add),
   );
