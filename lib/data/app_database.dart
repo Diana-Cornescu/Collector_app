@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -12,7 +14,19 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   /// Uses the app's own database file unless given another [executor].
   AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'collector'));
+    : super(
+        executor ??
+            driftDatabase(
+              name: 'collector',
+              native: DriftNativeOptions(
+                // The Windows version is only for development, so its data
+                // stays in the project folder, where Git ignores it.
+                databaseDirectory: Platform.isWindows
+                    ? () async => Directory('dev_data').absolute
+                    : null,
+              ),
+            ),
+      );
 
   @override
   int get schemaVersion => 2;
