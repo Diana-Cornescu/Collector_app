@@ -81,6 +81,49 @@ class DayChip extends StatelessWidget {
   );
 }
 
+/// The flag button, the date button and the chosen date, for an edit page.
+class FlagAndDayFields extends StatelessWidget {
+  const FlagAndDayFields({
+    super.key,
+    required this.priority,
+    required this.onPriorityChanged,
+    required this.dayLabel,
+    required this.day,
+    required this.onDayChanged,
+    required this.today,
+  });
+
+  final Priority priority;
+  final ValueChanged<Priority> onPriorityChanged;
+
+  /// What the date is for, such as "Due date".
+  final String dayLabel;
+  final Day? day;
+  final ValueChanged<Day?> onDayChanged;
+  final Day Function() today;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      FlagButton(priority: priority, onChanged: onPriorityChanged),
+      DayButton(
+        label: dayLabel,
+        day: day,
+        today: today,
+        onChanged: onDayChanged,
+      ),
+      if (day case final day?)
+        DayChip(
+          label: dayLabel,
+          day: day,
+          today: today(),
+          onRemoved: () => onDayChanged(null),
+        ),
+    ],
+  );
+}
+
 /// One or two flags side by side.
 class Flags extends StatelessWidget {
   const Flags(this.priority, {super.key});

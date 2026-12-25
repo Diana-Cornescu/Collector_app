@@ -40,24 +40,17 @@ class _InboxPageState extends State<InboxPage> {
     final messenger = ScaffoldMessenger.of(context);
     final ticked = await tryToSave(messenger, () => widget.todos.tick(todo.id));
     if (!ticked || !messenger.mounted) return;
-    _offerUndo(messenger, 'Done', todo);
+    showUndo(messenger, 'Done: ${todo.title}', () => _putBack(todo));
   }
 
-  Future<void> _open(BuildContext context, Todo todo) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final outcome = await openPage<EditOutcome>(
-      this.context,
-      EditTodoPage(todo: todo, todos: widget.todos, today: widget.today),
-    );
-    if (!messenger.mounted) return;
-    switch (outcome) {
-      case EditOutcome.archived:
-        _offerUndo(messenger, 'Archived', todo);
-      case EditOutcome.deleted:
-        showNotice(messenger, 'Deleted: ${todo.title}');
-      case null:
-    }
-  }
+  Future<void> _putBack(Todo todo) => widget.todos.putBack(todo.id);
+
+  Future<void> _open(BuildContext context, Todo todo) => openEditPage(
+    context,
+    EditTodoPage(todo: todo, todos: widget.todos, today: widget.today),
+    item: todo,
+    undo: () => _putBack(todo),
+  );
 
   void _openArchive() => openPage<void>(
     context,
@@ -71,13 +64,6 @@ class _InboxPageState extends State<InboxPage> {
       isDone: (todo) => todo.done,
     ),
   );
-
-  void _offerUndo(ScaffoldMessengerState messenger, String what, Todo todo) =>
-      showNotice(
-        messenger,
-        '$what: ${todo.title}',
-        onUndo: () => tryToSave(messenger, () => widget.todos.putBack(todo.id)),
-      );
 
   @override
   Widget build(BuildContext context) => ListPage(

@@ -3,9 +3,39 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/item.dart';
 import 'confirm.dart';
 import 'message.dart';
+import 'open_page.dart';
 
 /// What happened to an item on its edit page, besides being edited.
-enum EditOutcome { archived, deleted }
+enum EditOutcome {
+  archived('Archived'),
+
+  /// Saved with a status that archives it.
+  closed('Closed'),
+  deleted('Deleted');
+
+  const EditOutcome(this.label);
+
+  final String label;
+}
+
+/// Opens [page], an edit page for [item]. Afterwards, says so if the item was
+/// archived, closed or deleted. The first two can be undone with [undo].
+Future<void> openEditPage(
+  BuildContext context,
+  Widget page, {
+  required Item item,
+  required Future<void> Function() undo,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final outcome = await openPage<EditOutcome>(context, page);
+  if (outcome == null || !messenger.mounted) return;
+  final what = '${outcome.label}: ${item.title}';
+  if (outcome == EditOutcome.deleted) {
+    showNotice(messenger, what);
+  } else {
+    showUndo(messenger, what, undo);
+  }
+}
 
 /// Changes, archives or deletes one item. Closes with an [EditOutcome], or with
 /// null if the item is still where it was.
@@ -20,6 +50,7 @@ class EditItemPage extends StatefulWidget {
     required this.fields,
     required this.fieldsChanged,
     required this.onSave,
+    this.savedOutcome,
   });
 
   /// What the item is, such as "to-do".
@@ -35,6 +66,9 @@ class EditItemPage extends StatefulWidget {
 
   /// Saves this title together with the [fields].
   final Future<void> Function(String title) onSave;
+
+  /// What saving does to the item, if more than editing it.
+  final EditOutcome? savedOutcome;
 
   @override
   State<EditItemPage> createState() => _EditItemPageState();
@@ -70,7 +104,7 @@ class _EditItemPageState extends State<EditItemPage> {
   }
 
   Future<void> _save(BuildContext context) =>
-      _finish(context, () => widget.onSave(_title.text));
+      _finish(context, () => widget.onSave(_title.text), widget.savedOutcome);
 
   Future<void> _archive(BuildContext context) async {
     if (_changed && !await _confirmDiscard()) return;

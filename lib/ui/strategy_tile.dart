@@ -7,13 +7,20 @@ import 'item_fields.dart';
 
 /// One strategy in a list: title, status, outcome, check-in date and flags.
 class StrategyTile extends StatelessWidget {
-  const StrategyTile({super.key, required this.strategy, required this.today});
+  const StrategyTile({
+    super.key,
+    required this.strategy,
+    required this.today,
+    required this.onTap,
+  });
 
   final Strategy strategy;
   final Day today;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => ListTile(
+    onTap: onTap,
     title: Text(strategy.title, maxLines: 2, overflow: TextOverflow.ellipsis),
     subtitle: Text.rich(
       TextSpan(

@@ -40,27 +40,13 @@ class _EditTodoPageState extends State<EditTodoPage> {
       priority: _priority,
       dueDate: _dueDate,
     ),
-    fields: Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        FlagButton(
-          priority: _priority,
-          onChanged: (priority) => setState(() => _priority = priority),
-        ),
-        DayButton(
-          label: 'Due date',
-          day: _dueDate,
-          today: widget.today,
-          onChanged: (dueDate) => setState(() => _dueDate = dueDate),
-        ),
-        if (_dueDate case final dueDate?)
-          DayChip(
-            label: 'Due date',
-            day: dueDate,
-            today: widget.today(),
-            onRemoved: () => setState(() => _dueDate = null),
-          ),
-      ],
+    fields: FlagAndDayFields(
+      priority: _priority,
+      onPriorityChanged: (priority) => setState(() => _priority = priority),
+      dayLabel: 'Due date',
+      day: _dueDate,
+      onDayChanged: (day) => setState(() => _dueDate = day),
+      today: widget.today,
     ),
   );
 }

@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
 import '../domain/goal.dart';
+import '../domain/strategy.dart';
 import '../domain/strategy_data_access.dart';
 import 'add_box.dart';
+import 'edit_item_page.dart';
+import 'edit_strategy_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
@@ -31,6 +34,17 @@ class _GoalPageState extends State<GoalPage> {
       .watchGoal(widget.goal.id)
       .map((strategies) => strategies.open);
 
+  Future<void> _open(BuildContext context, Strategy strategy) => openEditPage(
+    context,
+    EditStrategyPage(
+      strategy: strategy,
+      strategies: widget.strategies,
+      today: widget.today,
+    ),
+    item: strategy,
+    undo: () => widget.strategies.putBack(strategy.id, status: strategy.status),
+  );
+
   @override
   Widget build(BuildContext context) => ListPage(
     title: widget.goal.title,
@@ -41,8 +55,11 @@ class _GoalPageState extends State<GoalPage> {
         title: 'No open strategies',
         detail: 'Add a way to reach this goal below.',
       ),
-      row: (_, strategy) =>
-          StrategyTile(strategy: strategy, today: widget.today()),
+      row: (context, strategy) => StrategyTile(
+        strategy: strategy,
+        today: widget.today(),
+        onTap: () => _open(context, strategy),
+      ),
     ),
     box: (_) => AddBox(
       hint: 'Add a strategy',

@@ -47,6 +47,13 @@ void showNotice(
     );
 }
 
+/// Says [what] happened, with an "Undo" button that runs [undo].
+void showUndo(
+  ScaffoldMessengerState messenger,
+  String what,
+  Future<void> Function() undo,
+) => showNotice(messenger, what, onUndo: () => tryToSave(messenger, undo));
+
 /// Runs [change] and says so if it fails. Returns whether it worked.
 Future<bool> tryToSave(
   ScaffoldMessengerState messenger,

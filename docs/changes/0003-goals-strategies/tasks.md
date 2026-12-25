@@ -25,7 +25,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **8. Goal page.** The strategies and their add box.
   - Tests: empty and filled states; order; status, outcome, flags and check-in date shown correctly; adding, blank titles and a failed save.
   - Commit: `draft: add goal page`
-- [ ] **9. Strategy page.** Edit, archive and delete.
+- [x] **9. Strategy page.** Edit, archive and delete.
   - Tests: every field is saved and can be cleared; outcome and notes can be edited at every status; closing moves it to the archive and can be undone; a blank title cannot be saved; leaving with changes asks first; archive can be undone; delete happens only after confirming.
   - Commit: `draft: add strategy editing`
 - [ ] **10. Goal editing.** Rename, snooze, archive and delete.
