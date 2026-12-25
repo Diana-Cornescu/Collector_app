@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
+import 'fake_strategy_data_access.dart';
 
 /// A list that never arrives, or fails to.
 class BrokenGoalDataAccess extends FakeGoalDataAccess {
@@ -41,7 +42,11 @@ void main() {
   Future<void> open(WidgetTester tester, FakeGoalDataAccess goals) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: GoalsPage(goals: goals, today: () => today),
+        home: GoalsPage(
+          goals: goals,
+          strategies: FakeStrategyDataAccess(),
+          today: () => today,
+        ),
       ),
     );
     await tester.pump();

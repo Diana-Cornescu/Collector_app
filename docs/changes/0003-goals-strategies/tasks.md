@@ -22,7 +22,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **7. Tabs and Goals page.** The list, the "Snoozed" heading and the add box.
   - Tests: the app opens on the Inbox; switching tabs keeps typed text; loading, error, empty and filled states; "Snoozed" shows only when needed; "Check-in due" shows correctly; adding, blank titles, pressing add twice, and a failed save keeping the text.
   - Commit: `draft: add goals page`
-- [ ] **8. Goal page.** The strategies and their add box.
+- [x] **8. Goal page.** The strategies and their add box.
   - Tests: empty and filled states; order; status, outcome, flags and check-in date shown correctly; adding, blank titles and a failed save.
   - Commit: `draft: add goal page`
 - [ ] **9. Strategy page.** Edit, archive and delete.

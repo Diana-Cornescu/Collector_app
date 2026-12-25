@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_draft_capture_data_access.dart';
 import 'fake_goal_data_access.dart';
+import 'fake_strategy_data_access.dart';
 import 'fake_todo_data_access.dart';
 
 void main() {
@@ -14,6 +15,7 @@ void main() {
           todos: FakeTodoDataAccess(),
           drafts: FakeDraftCaptureDataAccess(),
           goals: FakeGoalDataAccess(),
+          strategies: FakeStrategyDataAccess(),
         ),
       ),
     );

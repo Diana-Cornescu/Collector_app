@@ -3,17 +3,26 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/day.dart';
 import '../domain/goal.dart';
 import '../domain/goal_data_access.dart';
+import '../domain/strategy_data_access.dart';
 import 'add_box.dart';
+import 'goal_page.dart';
 import 'goal_tile.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'open_page.dart';
 
 /// The active goals, with the snoozed ones below them.
 class GoalsPage extends StatefulWidget {
-  const GoalsPage({super.key, required this.goals, this.today = currentDay});
+  const GoalsPage({
+    super.key,
+    required this.goals,
+    required this.strategies,
+    this.today = currentDay,
+  });
 
   final GoalDataAccess goals;
+  final StrategyDataAccess strategies;
 
   /// The current date. Tests can pass their own.
   final Day Function() today;
@@ -33,6 +42,11 @@ class _GoalsPageState extends State<GoalsPage> {
     ];
   }
 
+  void _open(Goal goal) => openPage<void>(
+    context,
+    GoalPage(goal: goal, strategies: widget.strategies, today: widget.today),
+  );
+
   @override
   Widget build(BuildContext context) => ListPage(
     title: 'Goals',
@@ -44,7 +58,8 @@ class _GoalsPageState extends State<GoalsPage> {
         detail: 'Add one below.',
       ),
       sections: _sections,
-      row: (_, goal) => GoalTile(goal: goal, today: widget.today()),
+      row: (_, goal) =>
+          GoalTile(goal: goal, today: widget.today(), onTap: () => _open(goal)),
     ),
     box: (_) => AddBox(hint: 'Add a goal', onAdd: widget.goals.add),
   );

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/draft_capture.dart';
 import '../domain/goal_data_access.dart';
+import '../domain/strategy_data_access.dart';
 import '../domain/todo_data_access.dart';
 import 'goals_page.dart';
 import 'inbox_page.dart';
@@ -13,11 +14,13 @@ class HomePage extends StatefulWidget {
     required this.todos,
     required this.drafts,
     required this.goals,
+    required this.strategies,
   });
 
   final TodoDataAccess todos;
   final DraftCaptureDataAccess drafts;
   final GoalDataAccess goals;
+  final StrategyDataAccess strategies;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -38,7 +41,7 @@ class _HomePageState extends State<HomePage> {
       index: _tab,
       children: [
         InboxPage(todos: widget.todos, drafts: widget.drafts),
-        GoalsPage(goals: widget.goals),
+        GoalsPage(goals: widget.goals, strategies: widget.strategies),
       ],
     ),
     bottomNavigationBar: NavigationBar(

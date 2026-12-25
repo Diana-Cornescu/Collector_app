@@ -6,13 +6,20 @@ import '../domain/goal.dart';
 /// One goal in a list: title, number of open strategies, and whether a check-in
 /// is due.
 class GoalTile extends StatelessWidget {
-  const GoalTile({super.key, required this.goal, required this.today});
+  const GoalTile({
+    super.key,
+    required this.goal,
+    required this.today,
+    required this.onTap,
+  });
 
   final Goal goal;
   final Day today;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => ListTile(
+    onTap: onTap,
     title: Text(goal.title, maxLines: 2, overflow: TextOverflow.ellipsis),
     subtitle: Text(switch (goal.openStrategies) {
       0 => 'No open strategies',

@@ -11,6 +11,7 @@ import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'open_page.dart';
 import 'todo_tile.dart';
 
 /// The open to-dos, with a box at the bottom to add more.
@@ -44,7 +45,8 @@ class _InboxPageState extends State<InboxPage> {
 
   Future<void> _open(BuildContext context, Todo todo) async {
     final messenger = ScaffoldMessenger.of(context);
-    final outcome = await _push<EditOutcome>(
+    final outcome = await openPage<EditOutcome>(
+      this.context,
       EditTodoPage(todo: todo, todos: widget.todos, today: widget.today),
     );
     if (!messenger.mounted) return;
@@ -57,7 +59,8 @@ class _InboxPageState extends State<InboxPage> {
     }
   }
 
-  void _openArchive() => _push<void>(
+  void _openArchive() => openPage<void>(
+    context,
     ItemArchivePage(
       type: 'to-do',
       place: 'inbox',
@@ -68,12 +71,6 @@ class _InboxPageState extends State<InboxPage> {
       isDone: (todo) => todo.done,
     ),
   );
-
-  Future<T?> _push<T>(Widget page) {
-    // Otherwise the keyboard opens again on the way back.
-    FocusManager.instance.primaryFocus?.unfocus();
-    return Navigator.push(context, MaterialPageRoute<T>(builder: (_) => page));
-  }
 
   void _offerUndo(ScaffoldMessengerState messenger, String what, Todo todo) =>
       showNotice(

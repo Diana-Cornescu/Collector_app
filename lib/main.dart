@@ -7,6 +7,7 @@ import 'data/app_database.dart';
 import 'data/drift_database_status_data_access.dart';
 import 'data/drift_draft_capture_data_access.dart';
 import 'data/drift_goal_data_access.dart';
+import 'data/drift_strategy_data_access.dart';
 import 'data/drift_todo_data_access.dart';
 import 'data/example_data.dart';
 import 'ui/home_page.dart';
@@ -23,6 +24,7 @@ void main() {
           todos: DriftTodoDataAccess(database),
           drafts: DriftDraftCaptureDataAccess(database),
           goals: DriftGoalDataAccess(database),
+          strategies: DriftStrategyDataAccess(database),
         ),
       ),
     ),
