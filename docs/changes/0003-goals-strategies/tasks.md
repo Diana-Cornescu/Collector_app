@@ -17,7 +17,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **5. Data access.** Goals and strategies.
   - Tests: every action, and that the live lists update after it; deleting a goal removes its strategies and leaves other goals alone; archiving and putting back a goal leaves its strategies unchanged; closing archives a strategy, undo restores its earlier status and putting it back makes it "trying"; hand-archiving keeps the status; strategy counts and "Check-in due"; actions on something that no longer exists; everything is still there after reopening.
   - Commit: `draft: add goal and strategy data access`
-- [ ] **6. Example goals and strategies.** No tests, as this is development tooling.
+- [x] **6. Example goals and strategies.** No tests, as this is development tooling.
   - Commit: `draft: add example goals`
 - [ ] **7. Tabs and Goals page.** The list, the "Snoozed" heading and the add box.
   - Tests: the app opens on the Inbox; switching tabs keeps typed text; loading, error, empty and filled states; "Snoozed" shows only when needed; "Check-in due" shows correctly; adding, blank titles, pressing add twice, and a failed save keeping the text.
