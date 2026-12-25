@@ -23,7 +23,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **7. Edit page and confirmation window.** Edit, archive and delete.
   - Tests: changes are saved; a due date can be removed; a blank title cannot be saved; leaving with changes asks first, and leaving without them does not; delete happens only after confirming.
   - Commit: `draft: add to-do editing`
-- [ ] **8. Archive page.** The list, putting back and deleting.
+- [x] **8. Archive page.** The list, putting back and deleting.
   - Tests: empty and filled states; latest first; ticked and hand-archived to-dos look different; put back returns it to the inbox; delete happens only after confirming.
   - Commit: `draft: add archive`
 - [ ] **9. Finish.** Run the full test suite and code check, build the development version, bring `README.md` up to date, and write `manual-check.md`. Then stop for your review.
