@@ -178,10 +178,11 @@ void main() {
       expect(await archive(), isEmpty);
       final after = (await inbox()).single;
       expect(after.lastEditedAt, now);
-      expect(
-        after.toJson()..remove('last_edited_at'),
-        before.toJson()..remove('last_edited_at'),
-      );
+      expect((after.done, after.archived), (false, false));
+      expect(after.title, before.title);
+      expect(after.priority, before.priority);
+      expect(after.dueDate, before.dueDate);
+      expect(after.createdAt, before.createdAt);
     }
   });
 

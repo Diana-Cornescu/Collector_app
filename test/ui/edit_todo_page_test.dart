@@ -231,9 +231,12 @@ void main() {
 
   testWidgets('a very long title is shown whole and fits', (tester) async {
     final long = '${'long title ' * 300}end';
-    todos = FakeTodoDataAccess([
-      Todo.fromJson(original.toJson()..['title'] = long),
-    ]);
+    await todos.edit(
+      'a',
+      title: long,
+      priority: original.priority,
+      dueDate: original.dueDate,
+    );
     await open(tester, title: long);
     expect(tester.widget<TextField>(titleBox).controller!.text, long);
     await tap(tester, find.byTooltip('Delete'));

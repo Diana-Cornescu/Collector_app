@@ -38,27 +38,51 @@ class FakeTodoDataAccess extends FakeItemDataAccess<Todo>
     required String title,
     required Priority priority,
     required Day? dueDate,
-  }) => _change(id, {
-    'title': cleanTitle(title),
-    'priority': priority.flags,
-    'due_date': dueDate?.toString(),
-  });
+  }) async => _save(
+    this[id]!,
+    title: cleanTitle(title),
+    priority: priority,
+    dueDate: dueDate,
+  );
 
   @override
-  Future<void> tick(String id) => _change(id, {'done': true, 'archived': true});
+  Future<void> tick(String id) => _move(id, done: true, archived: true);
 
   @override
-  Future<void> archive(String id) => _change(id, {'archived': true});
+  Future<void> archive(String id) => _move(id, archived: true);
 
   @override
-  Future<void> putBack(String id) =>
-      _change(id, {'done': false, 'archived': false});
+  Future<void> putBack(String id) => _move(id, done: false, archived: false);
 
-  Future<void> _change(String id, Map<String, Object?> change) async => save(
-    Todo.fromJson({
-      ...this[id]!.toJson(),
-      ...change,
-      'last_edited_at': time().toIso8601String(),
-    }),
+  Future<void> _move(String id, {bool? done, required bool archived}) async {
+    final old = this[id]!;
+    _save(
+      old,
+      title: old.title,
+      priority: old.priority,
+      dueDate: old.dueDate,
+      done: done,
+      archived: archived,
+    );
+  }
+
+  void _save(
+    Todo old, {
+    required String title,
+    required Priority priority,
+    required Day? dueDate,
+    bool? done,
+    bool? archived,
+  }) => save(
+    Todo(
+      id: old.id,
+      title: title,
+      done: done ?? old.done,
+      dueDate: dueDate,
+      priority: priority,
+      archived: archived ?? old.archived,
+      createdAt: old.createdAt,
+      lastEditedAt: time(),
+    ),
   );
 }

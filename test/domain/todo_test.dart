@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:collector/domain/day.dart';
 import 'package:collector/domain/priority.dart';
 import 'package:collector/domain/todo.dart';
@@ -28,54 +26,6 @@ Todo todo({
 }
 
 void main() {
-  group('JSON', () {
-    test('keeps every field', () {
-      final original = Todo(
-        id: 'a',
-        title: 'Return “library” books 📚',
-        done: true,
-        dueDate: Day(2026, 12, 28),
-        priority: Priority.twoFlags,
-        archived: true,
-        createdAt: DateTime.utc(2026, 12, 25, 10, 30, 0, 123),
-        lastEditedAt: DateTime.utc(2026, 12, 26, 8),
-      );
-      expect(original.toJson(), {
-        'id': 'a',
-        'title': 'Return “library” books 📚',
-        'done': true,
-        'due_date': '2026-12-28',
-        'priority': 2,
-        'archived': true,
-        'created_at': '2026-12-25T10:30:00.123Z',
-        'last_edited_at': '2026-12-26T08:00:00.000Z',
-      });
-      final text = jsonEncode(original.toJson());
-      expect(Todo.fromJson(jsonDecode(text) as Map<String, Object?>), original);
-    });
-
-    test('works without a due date or flags', () {
-      final original = todo();
-      expect(original.toJson()['due_date'], isNull);
-      expect(original.toJson()['priority'], 0);
-      expect(Todo.fromJson(original.toJson()), original);
-      expect(
-        Todo.fromJson(original.toJson()..remove('due_date')),
-        original,
-        reason: 'the key may be left out',
-      );
-    });
-
-    test('refuses a priority that does not exist', () {
-      for (final priority in [-1, 3]) {
-        expect(
-          () => Todo.fromJson(todo().toJson()..['priority'] = priority),
-          throwsFormatException,
-        );
-      }
-    });
-  });
-
   test('to-dos are equal only when every field is', () {
     expect(todo(), todo());
     expect(todo().hashCode, todo().hashCode);
