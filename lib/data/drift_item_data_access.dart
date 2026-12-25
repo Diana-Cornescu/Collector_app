@@ -23,22 +23,28 @@ abstract class DriftItemDataAccess<T extends ItemTable, R, I extends Item>
   final DateTime Function() _now;
   final String Function() _newId;
 
-  I toItem(R row);
+  /// Values to load with each row, besides its own columns.
+  List<Expression> get extraColumns => const [];
 
-  /// Items that are not archived, in no particular order.
-  Stream<List<I>> watchOpen() =>
-      (db.select(table)..where((t) => t.archived.not())).map(toItem).watch();
+  /// The item in [result], which holds its row and the [extraColumns].
+  I toItem(TypedResult result);
 
-  /// Archived items, latest change first.
-  Stream<List<I>> watchArchive() =>
-      (db.select(table)
-            ..where((t) => t.archived)
-            ..orderBy([
-              (t) => OrderingTerm.desc(t.lastEditedAt),
-              (t) => OrderingTerm.asc(t.id),
-            ]))
-          .map(toItem)
-          .watch();
+  /// Items that match [where], latest change first.
+  Stream<List<I>> watch(Expression<bool> Function(T) where) {
+    final columns = table.asDslTable;
+    return (db.select(table).addColumns(extraColumns)
+          ..where(where(columns))
+          ..orderBy([
+            OrderingTerm.desc(columns.lastEditedAt),
+            OrderingTerm.asc(columns.id),
+          ]))
+        .map(toItem)
+        .watch();
+  }
+
+  Stream<List<I>> watchOpen() => watch((t) => t.archived.not());
+
+  Stream<List<I>> watchArchive() => watch((t) => t.archived);
 
   /// Adds the row that [row] makes from a new id and the current time.
   Future<void> insert(Insertable<R> Function(String id, DateTime time) row) =>

@@ -63,14 +63,17 @@ class DriftTodoDataAccess extends DriftItemDataAccess<Todos, TodoRow, Todo>
   );
 
   @override
-  Todo toItem(TodoRow row) => Todo(
-    id: row.id,
-    title: row.title,
-    done: row.done,
-    dueDate: row.dueDate,
-    priority: row.priority,
-    archived: row.archived,
-    createdAt: row.createdAt,
-    lastEditedAt: row.lastEditedAt,
-  );
+  Todo toItem(TypedResult result) {
+    final row = result.readTable(table);
+    return Todo(
+      id: row.id,
+      title: row.title,
+      done: row.done,
+      dueDate: row.dueDate,
+      priority: row.priority,
+      archived: row.archived,
+      createdAt: row.createdAt,
+      lastEditedAt: row.lastEditedAt,
+    );
+  }
 }

@@ -14,7 +14,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **4. Database version 3.** The two tables, the upgrade and its snapshot. Update the scoping doc and data model diagram to match.
   - Tests: a new database starts at version 3; versions 1 and 2 upgrade to it, and version 2 keeps its to-dos; empty titles, unknown statuses and outcomes, a closed strategy that is not archived, invalid dates and flags, and a strategy without a goal are all refused.
   - Commit: `draft: add goal and strategy tables`
-- [ ] **5. Data access.** Goals and strategies.
+- [x] **5. Data access.** Goals and strategies.
   - Tests: every action, and that the live lists update after it; deleting a goal removes its strategies and leaves other goals alone; archiving and putting back a goal leaves its strategies unchanged; closing archives a strategy, undo restores its earlier status and putting it back makes it "trying"; hand-archiving keeps the status; strategy counts and "Check-in due"; actions on something that no longer exists; everything is still there after reopening.
   - Commit: `draft: add goal and strategy data access`
 - [ ] **6. Example goals and strategies.** No tests, as this is development tooling.
