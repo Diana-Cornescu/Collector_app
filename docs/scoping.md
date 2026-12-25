@@ -46,7 +46,7 @@ Current workaround: to-dos spread across notes apps, email, and to-do lists. _(O
 ### Item types & structure
 Four **top-level types**, all at the same level, all captured into the one consolidated inbox:
 
-- **Goals:** long-term, ongoing aims (finance, health, "get a job"). Children are **strategies** — the different approaches you might take. For "get a job," strategies could be networking, or résumé tailoring, etc. Each strategy is saved as its own line, carrying a **status** (have you tried it yet — tried / not tried), an **outcome** indicator (worked / didn't / mixed), and an **optional free-text detail** explaining *why* it worked or didn't — almost an experiment log of approaches. A strategy can also have an optional **check-in date**: a day to look at how it's going, not a deadline. The outcome stays blank until there is one to record.
+- **Goals:** long-term, ongoing aims (finance, health, "get a job"). Children are **strategies** — the different approaches you might take. For "get a job," strategies could be networking, or résumé tailoring, etc. Each strategy is saved as its own line, carrying a **status** (not tried / trying / closed), an **optional outcome** indicator (worked / didn't / mixed), and **optional free-text notes**, such as *why* it worked or didn't — almost an experiment log of approaches. **Closed** means tried and finished with, and closing a strategy archives it. A strategy can also have an optional **check-in date**: a day to look at how it's going, not a deadline. The outcome and notes can be filled in at any status.
 - **Projects:** concrete undertakings with a defined thing to finish (e.g. "build the Collector app"). Children are **subtasks / steps** toward completion. A project **can** have an **end date but doesn't need one** (optional). It can optionally **link to a goal** it serves, but can also stand alone.
 - **To-dos:** one-off loose items that need no umbrella category — "remember to take out this package." Dropped straight into the inbox. **Ticking a to-do off removes it from the pool for good → it goes to archive.**
 - **Routines:** repeatable things with **no fixed schedule** (deliberate — set recurring dates have never worked for you). You tick a routine when you actually do it; instead of vanishing it **returns to the routines list showing "last done X days ago,"** sorted by time-since-last-done so the stalest float to the top and freshly-done ones sink. Nothing nags you on a set day — you just see at a glance what's getting stale (e.g. laundry). Pull one onto the active shortlist when it's time; it slides back afterward.
@@ -123,7 +123,7 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 ## 2. Core Features / Functionality
 - Capture an item quickly (a goal, project, or one-off to-do).
 - Four top-level types: **Goals** with **strategies**, **Projects** with **subtasks**, one-off **To-dos**, and no-schedule **Routines**.
-- Track strategies under a goal: mark what's been tried and what has/hasn't worked (experiment log).
+- Track strategies under a goal: mark what you're trying, what's closed and what has/hasn't worked (experiment log).
 - Done semantics: one-off to-dos archive on completion; routines return to a **routines list sorted by "last done"** (stalest on top).
 - Link a project to a goal it serves (optional — projects can stand alone).
 - **Notes:** free-text jottings linked to a goal or project, or left miscellaneous — for ideas that aren't to-dos yet (text only in v1).
@@ -166,7 +166,7 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 **Shared fields on every item** (goal, strategy, project, subtask, to-do, routine): `id` (UUID PK), `title`, `archived`, `created_at`, `last_edited_at`.
 
 - **Goal** — top-level aim; `pinned`, `snooze`. Has many strategies.
-- **Strategy** (child of a goal) — `goal_id` FK, `status` (tried / not tried), optional `outcome` (worked / didn't / mixed), optional `outcome_detail` (free text — the *why*), `priority` (none / 1 flag / 2 flags), optional `check_in_date`.
+- **Strategy** (child of a goal) — `goal_id` FK, `status` (not tried / trying / closed; closed → archived), optional `outcome` (worked / didn't / mixed), optional `outcome_detail` (free-text notes), `priority` (none / 1 flag / 2 flags), optional `check_in_date`.
 - **Project** — optional `end_date`, optional `goal_id` FK (may serve a goal), `pinned`, `snooze`. Has many subtasks.
 - **Subtask** (child of a project) — `project_id` FK, `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags).
 - **To-do** — standalone one-off; `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags), `pinned`. (Done → archived.)

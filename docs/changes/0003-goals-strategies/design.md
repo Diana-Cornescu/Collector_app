@@ -39,8 +39,8 @@ Version 3 adds the two tables below. Version 4, in the rollback task, removes `d
 | `id` | text | random UUID, primary key |
 | `goal_id` | text | must be an existing goal; deleting the goal deletes the strategy |
 | `title` | text | not empty |
-| `status` | text | `not_tried`, `trying` or `closed`; starts as `not_tried`; a closed strategy must also be archived |
-| `outcome` | text | optional at any status; `worked`, `did_not_work` or `mixed` |
+| `status` | text | `notTried`, `trying` or `closed`; starts as `notTried`; a closed strategy must also be archived |
+| `outcome` | text | optional at any status; `worked`, `didNotWork` or `mixed` |
 | `outcome_detail` | text | optional at any status; shown as "Notes" |
 | `priority` | number | 0, 1 or 2; starts at 0 |
 | `check_in_date` | text, `YYYY-MM-DD` | optional; must be a real date |

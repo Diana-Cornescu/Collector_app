@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../domain/day.dart';
 import '../domain/priority.dart';
+import '../domain/strategy.dart';
 
 // Write each constraint below as plain text, not a shared constant: the schema
 // snapshots leave out anything else. `date()` in SQLite rewrites or drops
@@ -32,6 +33,38 @@ class Todos extends ItemTable {
     'CHECK (archived OR NOT done)',
     'CHECK (priority IN (0, 1, 2))',
     'CHECK (due_date IS date(due_date))',
+  ];
+}
+
+@DataClassName('GoalRow')
+class Goals extends ItemTable {
+  BoolColumn get snooze => boolean().withDefault(const Constant(false))();
+
+  @override
+  List<String> get customConstraints => ["CHECK (trim(title) <> '')"];
+}
+
+@DataClassName('StrategyRow')
+@TableIndex(name: 'strategies_goal_id', columns: {#goalId})
+class Strategies extends ItemTable {
+  TextColumn get goalId =>
+      text().references(Goals, #id, onDelete: KeyAction.cascade)();
+  TextColumn get status =>
+      textEnum<StrategyStatus>().withDefault(const Constant('notTried'))();
+  TextColumn get outcome => textEnum<StrategyOutcome>().nullable()();
+  TextColumn get outcomeDetail => text().nullable()();
+  IntColumn get priority =>
+      integer().map(const PriorityConverter()).withDefault(const Constant(0))();
+  TextColumn get checkInDate => text().map(const DayConverter()).nullable()();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (trim(title) <> '')",
+    "CHECK (status IN ('notTried', 'trying', 'closed'))",
+    "CHECK (archived OR status <> 'closed')",
+    "CHECK (outcome IN ('worked', 'didNotWork', 'mixed'))",
+    'CHECK (priority IN (0, 1, 2))',
+    'CHECK (check_in_date IS date(check_in_date))',
   ];
 }
 

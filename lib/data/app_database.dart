@@ -5,12 +5,13 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../domain/day.dart';
 import '../domain/priority.dart';
+import '../domain/strategy.dart';
 import 'app_database.steps.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Todos, DraftCaptures])
+@DriftDatabase(tables: [Todos, Goals, Strategies, DraftCaptures])
 class AppDatabase extends _$AppDatabase {
   /// Uses the app's own database file unless given another [executor].
   AppDatabase([QueryExecutor? executor])
@@ -29,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -37,6 +38,11 @@ class AppDatabase extends _$AppDatabase {
       from1To2: (m, schema) async {
         await m.createTable(schema.todos);
         await m.createTable(schema.draftCapture);
+      },
+      from2To3: (m, schema) async {
+        await m.createTable(schema.goals);
+        await m.createTable(schema.strategies);
+        await m.create(schema.strategiesGoalId);
       },
     ),
     beforeOpen: (_) async {

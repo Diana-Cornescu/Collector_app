@@ -11,7 +11,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **3. Goal and strategy models and rules.**
   - Tests: strategy order with mixed statuses, flags and equal times; goals in alphabetical order whatever their capital letters; active and snoozed goals split correctly; check-in yesterday, today and tomorrow; an outcome and notes allowed at every status.
   - Commit: `draft: add goal and strategy models`
-- [ ] **4. Database version 3.** The two tables, the upgrade and its snapshot. Update the scoping doc and data model diagram to match.
+- [x] **4. Database version 3.** The two tables, the upgrade and its snapshot. Update the scoping doc and data model diagram to match.
   - Tests: a new database starts at version 3; versions 1 and 2 upgrade to it, and version 2 keeps its to-dos; empty titles, unknown statuses and outcomes, a closed strategy that is not archived, invalid dates and flags, and a strategy without a goal are all refused.
   - Commit: `draft: add goal and strategy tables`
 - [ ] **5. Data access.** Goals and strategies.

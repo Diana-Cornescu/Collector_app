@@ -15,7 +15,7 @@ erDiagram
     uuid id PK
     uuid goal_id FK
     string title
-    enum status
+    enum status "not tried, trying or closed"
     enum outcome "optional"
     string outcome_detail "optional"
     int priority "0 1 or 2 flags"
