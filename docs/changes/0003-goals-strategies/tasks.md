@@ -8,7 +8,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **2. Shared screen parts.** Make the list, add box, edit page, archive page and delete window work for any type.
   - Tests: the existing Inbox, capture, edit and archive tests must still pass.
   - Commit: `draft: share list and add box`
-- [ ] **3. Goal and strategy models and rules.**
+- [x] **3. Goal and strategy models and rules.**
   - Tests: strategy order with mixed statuses, flags and equal times; goals in alphabetical order whatever their capital letters; active and snoozed goals split correctly; check-in yesterday, today and tomorrow; an outcome and notes allowed at every status.
   - Commit: `draft: add goal and strategy models`
 - [ ] **4. Database version 3.** The two tables, the upgrade and its snapshot. Update the scoping doc and data model diagram to match.

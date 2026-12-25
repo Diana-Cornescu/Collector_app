@@ -47,3 +47,7 @@ class Day implements Comparable<Day> {
   @override
   String toString() => _date.toIso8601String().substring(0, 10);
 }
+
+/// Whether [day] is [today] or earlier. False when there is no day.
+bool hasArrived(Day? day, Day today) =>
+    day != null && day.compareTo(today) <= 0;

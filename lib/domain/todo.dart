@@ -3,13 +3,13 @@ import 'item.dart';
 import 'priority.dart';
 
 /// A one-off item. Ticking it off archives it.
-class Todo extends Item {
+class Todo extends FlaggedItem {
   const Todo({
     required super.id,
     required super.title,
     required this.done,
     required this.dueDate,
-    required this.priority,
+    required super.priority,
     required super.archived,
     required super.createdAt,
     required super.lastEditedAt,
@@ -31,7 +31,6 @@ class Todo extends Item {
 
   final bool done;
   final Day? dueDate;
-  final Priority priority;
 
   /// Whether the due date is before [today]. Due today is not overdue.
   bool isOverdue(Day today) => (dueDate?.compareTo(today) ?? 0) < 0;
@@ -47,14 +46,9 @@ class Todo extends Item {
     'last_edited_at': lastEditedAt.toUtc().toIso8601String(),
   };
 
-  Object get _fields =>
+  @override
+  Object get fields =>
       (id, title, done, dueDate, priority, archived, createdAt, lastEditedAt);
-
-  @override
-  bool operator ==(Object other) => other is Todo && other._fields == _fields;
-
-  @override
-  int get hashCode => _fields.hashCode;
 
   @override
   String toString() => 'Todo${toJson()}';
@@ -62,11 +56,4 @@ class Todo extends Item {
 
 /// [todos] in the order the inbox shows them: most flags first, then newest
 /// first.
-List<Todo> inboxOrder(Iterable<Todo> todos) => [...todos]
-  ..sort((a, b) {
-    final byPriority = b.priority.flags.compareTo(a.priority.flags);
-    if (byPriority != 0) return byPriority;
-    final byAge = b.createdAt.compareTo(a.createdAt);
-    // Keeps the order steady when two were created at the same moment.
-    return byAge != 0 ? byAge : a.id.compareTo(b.id);
-  });
+List<Todo> inboxOrder(Iterable<Todo> todos) => [...todos]..sort(compareFlagged);

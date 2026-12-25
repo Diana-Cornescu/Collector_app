@@ -1,3 +1,5 @@
+import 'priority.dart';
+
 /// What every saved item has, whatever its type.
 abstract class Item {
   const Item({
@@ -15,6 +17,42 @@ abstract class Item {
   /// In UTC, like [lastEditedAt].
   final DateTime createdAt;
   final DateTime lastEditedAt;
+
+  /// Every field as one record. Two items of the same type are equal when these
+  /// are.
+  Object get fields;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Item &&
+      other.runtimeType == runtimeType &&
+      other.fields == fields;
+
+  @override
+  int get hashCode => fields.hashCode;
+}
+
+/// An item that can have flags.
+abstract class FlaggedItem extends Item {
+  const FlaggedItem({
+    required super.id,
+    required super.title,
+    required super.archived,
+    required super.createdAt,
+    required super.lastEditedAt,
+    required this.priority,
+  });
+
+  final Priority priority;
+}
+
+/// Sorts more flags first, then newest first.
+int compareFlagged(FlaggedItem a, FlaggedItem b) {
+  final byPriority = b.priority.flags.compareTo(a.priority.flags);
+  if (byPriority != 0) return byPriority;
+  final byAge = b.createdAt.compareTo(a.createdAt);
+  // Keeps the order steady when two were created at the same moment.
+  return byAge != 0 ? byAge : a.id.compareTo(b.id);
 }
 
 /// The changes that work the same for every type of item. Each also updates the
