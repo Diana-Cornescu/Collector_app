@@ -18,4 +18,11 @@ Run these in PowerShell, in the project folder, with the phone plugged in and US
 |---|---|
 | Run the tests | `flutter test` |
 | Run the development version (Collector Dev) | `flutter run` |
-| Regenerate code after changing the database | `dart run build_runner build` |
+| Run it without adding example to-dos | `flutter run --dart-define=SEED=false` |
+
+After changing the database tables, raise `schemaVersion` in `lib/data/app_database.dart`, then run these two. The first saves a snapshot of the new version and writes the upgrade helper. The second regenerates the database code.
+
+```
+dart run drift_dev make-migrations
+dart run build_runner build
+```

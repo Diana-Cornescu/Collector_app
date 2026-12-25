@@ -26,7 +26,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **8. Archive page.** The list, putting back and deleting.
   - Tests: empty and filled states; latest first; ticked and hand-archived to-dos look different; put back returns it to the inbox; delete happens only after confirming.
   - Commit: `draft: add archive`
-- [ ] **9. Finish.** Run the full test suite and code check, build the development version, bring `README.md` up to date, and write `manual-check.md`. Then stop for your review.
+- [x] **9. Finish.** Run the full test suite and code check, build the development version, bring `README.md` up to date, and write `manual-check.md`. Then stop for your review.
   - Commit: `draft: add manual check for to-dos`
 
 After you accept: update `docs/specs/`, move this folder to `docs/changes/archive/`, and give you the message for the final commit.
