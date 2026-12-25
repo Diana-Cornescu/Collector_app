@@ -35,10 +35,15 @@ Future<bool> confirm(
   return confirmed ?? false;
 }
 
-/// Asks before deleting the to-do called [title].
-Future<bool> confirmDeleteTodo(BuildContext context, String title) => confirm(
+/// Asks before deleting the item called [title]. [type] is what it is, such as
+/// "to-do".
+Future<bool> confirmDelete(
+  BuildContext context, {
+  required String type,
+  required String title,
+}) => confirm(
   context,
-  title: 'Delete this to-do?',
+  title: 'Delete this $type?',
   text: 'This cannot be undone.\n\n$title',
   action: 'Delete',
 );

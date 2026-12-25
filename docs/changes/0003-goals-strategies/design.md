@@ -10,7 +10,7 @@ Phase 2 code that is the same for every type is moved into one place and used by
 |---|---|
 | Item model | the fields every item has: id, title, archived, created and edited times |
 | Data access base | new ids and times, title check, updating the edit time, archive, delete, and the error for an item that no longer exists |
-| Screens | the live list with its loading, error and empty states; the add box; the archive page; the delete window; flags and the date button |
+| Screens | the live list with its loading, error and empty states; the add box; the edit page; the archive page; the delete window; flags and the date button |
 
 Each type still lists its own fields, because they differ, and adds only its own rules, such as closing a strategy.
 

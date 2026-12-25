@@ -4,11 +4,12 @@ import '../domain/day.dart';
 import '../domain/draft_capture.dart';
 import '../domain/todo.dart';
 import '../domain/todo_data_access.dart';
-import 'archive_page.dart';
 import 'capture_bar.dart';
+import 'edit_item_page.dart';
 import 'edit_todo_page.dart';
+import 'item_archive_page.dart';
+import 'item_list.dart';
 import 'message.dart';
-import 'todo_list.dart';
 import 'todo_tile.dart';
 
 /// The open to-dos, with a box at the bottom to add more.
@@ -71,8 +72,17 @@ class _InboxPageState extends State<InboxPage> {
     }
   }
 
-  void _openArchive() =>
-      _push<void>(ArchivePage(todos: widget.todos, today: widget.today));
+  void _openArchive() => _push<void>(
+    ItemArchivePage(
+      type: 'to-do',
+      place: 'inbox',
+      archive: widget.todos.watchArchive(),
+      items: widget.todos,
+      today: widget.today,
+      emptyDetail: 'To-dos you tick off or archive appear here.',
+      isDone: (todo) => todo.done,
+    ),
+  );
 
   Future<T?> _push<T>(Widget page) {
     // Otherwise the keyboard opens again on the way back.
@@ -125,8 +135,8 @@ class _InboxPageState extends State<InboxPage> {
     ),
   );
 
-  Widget _content() => TodoList(
-    todos: _inbox,
+  Widget _content() => ItemList(
+    items: _inbox,
     failed: 'Your to-dos could not be loaded',
     empty: const Message(
       title: 'Your inbox is empty',

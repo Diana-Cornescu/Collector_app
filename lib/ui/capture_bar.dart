@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
 import '../domain/draft_capture.dart';
-import '../domain/item.dart';
 import '../domain/priority.dart';
 import '../domain/todo_data_access.dart';
-import 'message.dart';
-import 'todo_fields.dart';
+import 'add_box.dart';
+import 'item_fields.dart';
 
 /// The box for adding to-dos. Whatever is in it is saved as a draft on every
 /// change, so nothing is lost if the app closes.
@@ -33,7 +32,6 @@ class _CaptureBarState extends State<CaptureBar> {
 
   /// Off until the draft has been read, so it cannot replace new text.
   var _ready = false;
-  var _adding = false;
 
   DraftCapture get _draft =>
       DraftCapture(title: _text.text, priority: _priority, dueDate: _dueDate);
@@ -82,96 +80,44 @@ class _CaptureBarState extends State<CaptureBar> {
     _saveDraft();
   }
 
-  Future<void> _add() async {
+  Future<void> _add(String title) async {
     final sent = _draft;
-    if (_adding || cleanTitle(sent.title).isEmpty) return;
-    setState(() => _adding = true);
-    final added = await tryToSave(
-      ScaffoldMessenger.of(context),
-      () => widget.todos.add(sent),
-    );
+    await widget.todos.add(sent);
     if (!mounted) return;
     setState(() {
-      _adding = false;
-      if (!added) return;
-      // Keeps anything typed or chosen while it was being saved.
-      final text = _text.text;
-      final rest = text.startsWith(sent.title)
-          ? text.substring(sent.title.length)
-          : text;
-      _text.value = TextEditingValue(
-        text: rest,
-        selection: TextSelection.collapsed(offset: rest.length),
-      );
+      // Keeps anything chosen while it was being saved.
       if (_priority == sent.priority) _priority = Priority.none;
       if (_dueDate == sent.dueDate) _dueDate = null;
     });
-    if (added) await _saveDraft();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final canAdd = _ready && cleanTitle(_text.text).isNotEmpty;
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_dueDate case final dueDate?)
-                DueDateChip(
-                  dueDate: dueDate,
-                  today: widget.today(),
-                  onRemoved: () => _change(() => _dueDate = null),
-                ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _text,
-                      enabled: _ready,
-                      minLines: 1,
-                      maxLines: 4,
-                      // Not multiline, so the keyboard's Enter key adds.
-                      keyboardType: TextInputType.text,
-                      textInputAction: TextInputAction.done,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        hintText: 'Add a to-do',
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.all(12),
-                      ),
-                      onChanged: (_) => _change(() {}),
-                      // Replaces the default, which closes the keyboard.
-                      onEditingComplete: _add,
-                    ),
-                  ),
-                  FlagButton(
-                    priority: _priority,
-                    onChanged: (priority) =>
-                        _change(() => _priority = priority),
-                  ),
-                  DueDateButton(
-                    dueDate: _dueDate,
-                    today: widget.today,
-                    onChanged: (dueDate) => _change(() => _dueDate = dueDate),
-                  ),
-                  IconButton.filled(
-                    tooltip: 'Add',
-                    icon: const Icon(Icons.add),
-                    onPressed: canAdd ? _add : null,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+  Widget build(BuildContext context) => AddBox(
+    hint: 'Add a to-do',
+    controller: _text,
+    enabled: _ready,
+    onAdd: _add,
+    onChanged: _saveDraft,
+    above: switch (_dueDate) {
+      null => null,
+      final dueDate => DayChip(
+        label: 'Due date',
+        day: dueDate,
+        today: widget.today(),
+        onRemoved: () => _change(() => _dueDate = null),
       ),
-    );
-  }
+    },
+    buttons: [
+      FlagButton(
+        priority: _priority,
+        onChanged: (priority) => _change(() => _priority = priority),
+      ),
+      DayButton(
+        label: 'Due date',
+        day: _dueDate,
+        today: widget.today,
+        onChanged: (dueDate) => _change(() => _dueDate = dueDate),
+      ),
+    ],
+  );
 }

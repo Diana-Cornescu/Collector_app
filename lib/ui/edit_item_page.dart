@@ -1,0 +1,168 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/item.dart';
+import 'confirm.dart';
+import 'message.dart';
+
+/// What happened to an item on its edit page, besides being edited.
+enum EditOutcome { archived, deleted }
+
+/// Changes, archives or deletes one item. Closes with an [EditOutcome], or with
+/// null if the item is still where it was.
+///
+/// The title is handled here. The type's own fields are given as [fields].
+class EditItemPage extends StatefulWidget {
+  const EditItemPage({
+    super.key,
+    required this.type,
+    required this.item,
+    required this.items,
+    required this.fields,
+    required this.fieldsChanged,
+    required this.onSave,
+  });
+
+  /// What the item is, such as "to-do".
+  final String type;
+  final Item item;
+  final ItemDataAccess items;
+
+  /// Shown below the title.
+  final Widget fields;
+
+  /// Whether [fields] hold changes that are not saved.
+  final bool fieldsChanged;
+
+  /// Saves this title together with the [fields].
+  final Future<void> Function(String title) onSave;
+
+  @override
+  State<EditItemPage> createState() => _EditItemPageState();
+}
+
+class _EditItemPageState extends State<EditItemPage> {
+  late final _title = TextEditingController(text: widget.item.title);
+  var _busy = false;
+
+  bool get _hasTitle => cleanTitle(_title.text).isNotEmpty;
+
+  bool get _changed =>
+      cleanTitle(_title.text) != widget.item.title || widget.fieldsChanged;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  /// Runs [change], then closes the page with [outcome] if it worked.
+  Future<void> _finish(
+    BuildContext context,
+    Future<void> Function() change, [
+    EditOutcome? outcome,
+  ]) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final worked = await tryToSave(ScaffoldMessenger.of(context), change);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (worked) Navigator.pop(this.context, outcome);
+  }
+
+  Future<void> _save(BuildContext context) =>
+      _finish(context, () => widget.onSave(_title.text));
+
+  Future<void> _archive(BuildContext context) async {
+    if (_changed && !await _confirmDiscard()) return;
+    if (!context.mounted) return;
+    await _finish(
+      context,
+      () => widget.items.archive(widget.item.id),
+      EditOutcome.archived,
+    );
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final confirmed = await confirmDelete(
+      context,
+      type: widget.type,
+      title: widget.item.title,
+    );
+    if (!confirmed || !context.mounted) return;
+    await _finish(
+      context,
+      () => widget.items.delete(widget.item.id),
+      EditOutcome.deleted,
+    );
+  }
+
+  Future<bool> _confirmDiscard() => confirm(
+    context,
+    title: 'Discard your changes?',
+    text: 'The changes you made to this ${widget.type} have not been saved.',
+    action: 'Discard',
+  );
+
+  Future<void> _leave() async {
+    if (await _confirmDiscard() && mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_changed,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _leave();
+    },
+    // Its own messenger, so a message here does not follow you back.
+    child: ScaffoldMessenger(child: Builder(builder: _page)),
+  );
+
+  Widget _page(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text('Edit ${widget.type}'),
+      actions: [
+        IconButton(
+          tooltip: 'Archive',
+          icon: const Icon(Icons.archive_outlined),
+          onPressed: () => _archive(context),
+        ),
+        IconButton(
+          tooltip: 'Delete',
+          icon: const Icon(Icons.delete_outlined),
+          onPressed: () => _delete(context),
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextField(
+            controller: _title,
+            minLines: 1,
+            maxLines: null,
+            // Not multiline, so Enter closes the keyboard.
+            keyboardType: TextInputType.text,
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: 'Title',
+              border: const OutlineInputBorder(),
+              errorText: _hasTitle ? null : 'A ${widget.type} needs a title',
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 8),
+          widget.fields,
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _changed && _hasTitle && !_busy
+                ? () => _save(context)
+                : null,
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

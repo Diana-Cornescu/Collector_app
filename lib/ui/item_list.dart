@@ -1,30 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/todo.dart';
+import '../domain/item.dart';
 import 'message.dart';
 
-/// A live list of to-dos, with progress, error and empty states.
-class TodoList extends StatelessWidget {
-  const TodoList({
+/// A live list of items, with progress, error and empty states.
+class ItemList<T extends Item> extends StatelessWidget {
+  const ItemList({
     super.key,
-    required this.todos,
+    required this.items,
     required this.failed,
     required this.empty,
     required this.row,
   });
 
-  final Stream<List<Todo>> todos;
+  final Stream<List<T>> items;
 
   /// The title shown when the list cannot be loaded.
   final String failed;
 
-  /// Shown when there are no to-dos.
+  /// Shown when there are no items.
   final Message empty;
-  final Widget Function(BuildContext context, Todo todo) row;
+  final Widget Function(BuildContext context, T item) row;
 
   @override
   Widget build(BuildContext context) => StreamBuilder(
-    stream: todos,
+    stream: items,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
         return Message(title: failed, detail: '${snapshot.error}');
@@ -32,11 +32,11 @@ class TodoList extends StatelessWidget {
       return switch (snapshot.data) {
         null => const Center(child: CircularProgressIndicator()),
         [] => empty,
-        final todos => ListView.builder(
-          itemCount: todos.length,
+        final items => ListView.builder(
+          itemCount: items.length,
           itemBuilder: (context, index) => KeyedSubtree(
-            key: ValueKey(todos[index].id),
-            child: row(context, todos[index]),
+            key: ValueKey(items[index].id),
+            child: row(context, items[index]),
           ),
         ),
       };

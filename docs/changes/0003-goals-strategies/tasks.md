@@ -5,7 +5,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **1. Shared saving code.** Move what every type needs out of the to-do model and data access into one place.
   - Tests: the existing to-do tests must still pass, which shows nothing changed.
   - Commit: `draft: share item data access`
-- [ ] **2. Shared screen parts.** Make the list, add box, archive page and delete window work for any type.
+- [x] **2. Shared screen parts.** Make the list, add box, edit page, archive page and delete window work for any type.
   - Tests: the existing Inbox, capture, edit and archive tests must still pass.
   - Commit: `draft: share list and add box`
 - [ ] **3. Goal and strategy models and rules.**
