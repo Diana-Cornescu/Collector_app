@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/draft_capture.dart';
 import '../domain/goal_data_access.dart';
 import '../domain/strategy_data_access.dart';
 import '../domain/todo_data_access.dart';
@@ -12,13 +11,11 @@ class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
     required this.todos,
-    required this.drafts,
     required this.goals,
     required this.strategies,
   });
 
   final TodoDataAccess todos;
-  final DraftCaptureDataAccess drafts;
   final GoalDataAccess goals;
   final StrategyDataAccess strategies;
 
@@ -40,7 +37,7 @@ class _HomePageState extends State<HomePage> {
     body: IndexedStack(
       index: _tab,
       children: [
-        InboxPage(todos: widget.todos, drafts: widget.drafts),
+        InboxPage(todos: widget.todos),
         GoalsPage(goals: widget.goals, strategies: widget.strategies),
       ],
     ),

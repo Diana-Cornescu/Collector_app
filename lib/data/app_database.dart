@@ -11,7 +11,7 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Todos, Goals, Strategies, DraftCaptures])
+@DriftDatabase(tables: [Todos, Goals, Strategies])
 class AppDatabase extends _$AppDatabase {
   /// Uses the app's own database file unless given another [executor].
   AppDatabase([QueryExecutor? executor])
@@ -30,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,6 +43,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.goals);
         await m.createTable(schema.strategies);
         await m.create(schema.strategiesGoalId);
+      },
+      from3To4: (m, _) async {
+        await m.deleteTable('draft_capture');
       },
     ),
     beforeOpen: (_) async {

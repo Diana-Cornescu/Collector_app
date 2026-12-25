@@ -1,5 +1,4 @@
 import 'package:collector/domain/day.dart';
-import 'package:collector/domain/draft_capture.dart';
 import 'package:collector/domain/item.dart';
 import 'package:collector/domain/priority.dart';
 import 'package:collector/domain/todo.dart';
@@ -16,13 +15,17 @@ class FakeTodoDataAccess extends FakeItemDataAccess<Todo>
       watch(() => inboxOrder(all.where((t) => !t.archived)));
 
   @override
-  Future<void> add(DraftCapture draft) => addNew(
+  Future<void> add(
+    String title, {
+    Priority priority = Priority.none,
+    Day? dueDate,
+  }) => addNew(
     (id, time) => Todo(
       id: id,
-      title: cleanTitle(draft.title),
+      title: cleanTitle(title),
       done: false,
-      dueDate: draft.dueDate,
-      priority: draft.priority,
+      dueDate: dueDate,
+      priority: priority,
       archived: false,
       createdAt: time,
       lastEditedAt: time,

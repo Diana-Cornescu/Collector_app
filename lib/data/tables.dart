@@ -68,29 +68,6 @@ class Strategies extends ItemTable {
   ];
 }
 
-/// What is in the capture box but not saved yet. Never more than one row.
-@DataClassName('DraftCaptureRow')
-class DraftCaptures extends Table {
-  @override
-  String get tableName => 'draft_capture';
-
-  IntColumn get id => integer().withDefault(const Constant(1))();
-  TextColumn get title => text().withDefault(const Constant(''))();
-  IntColumn get priority =>
-      integer().map(const PriorityConverter()).withDefault(const Constant(0))();
-  TextColumn get dueDate => text().map(const DayConverter()).nullable()();
-
-  @override
-  Set<Column> get primaryKey => {id};
-
-  @override
-  List<String> get customConstraints => [
-    'CHECK (id = 1)',
-    'CHECK (priority IN (0, 1, 2))',
-    'CHECK (due_date IS date(due_date))',
-  ];
-}
-
 class DayConverter extends TypeConverter<Day, String> {
   const DayConverter();
 

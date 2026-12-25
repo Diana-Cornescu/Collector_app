@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
-import '../domain/draft_capture.dart';
 import '../domain/todo.dart';
 import '../domain/todo_data_access.dart';
 import 'capture_bar.dart';
@@ -15,15 +14,9 @@ import 'todo_tile.dart';
 
 /// The open to-dos, with a box at the bottom to add more.
 class InboxPage extends StatefulWidget {
-  const InboxPage({
-    super.key,
-    required this.todos,
-    required this.drafts,
-    this.today = currentDay,
-  });
+  const InboxPage({super.key, required this.todos, this.today = currentDay});
 
   final TodoDataAccess todos;
-  final DraftCaptureDataAccess drafts;
 
   /// The current date. Tests can pass their own.
   final Day Function() today;
@@ -82,10 +75,6 @@ class _InboxPageState extends State<InboxPage> {
         ),
       ),
     ),
-    box: (_) => CaptureBar(
-      todos: widget.todos,
-      drafts: widget.drafts,
-      today: widget.today,
-    ),
+    box: (_) => CaptureBar(todos: widget.todos, today: widget.today),
   );
 }

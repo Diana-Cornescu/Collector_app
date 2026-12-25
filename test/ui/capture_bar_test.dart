@@ -1,23 +1,17 @@
 import 'dart:async';
 
 import 'package:collector/domain/day.dart';
-import 'package:collector/domain/draft_capture.dart';
 import 'package:collector/domain/priority.dart';
 import 'package:collector/ui/capture_bar.dart';
 import 'package:collector/ui/inbox_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'fake_draft_capture_data_access.dart';
 import 'fake_todo_data_access.dart';
 
 void main() {
   late FakeTodoDataAccess todos;
-  late FakeDraftCaptureDataAccess drafts;
-  setUp(() {
-    todos = FakeTodoDataAccess();
-    drafts = FakeDraftCaptureDataAccess();
-  });
+  setUp(() => todos = FakeTodoDataAccess());
 
   final box = find.byType(TextField);
   final addButton = find.widgetWithIcon(IconButton, Icons.add);
@@ -28,11 +22,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         key: UniqueKey(),
-        home: InboxPage(
-          todos: todos,
-          drafts: drafts,
-          today: () => Day(2026, 12, 25),
-        ),
+        home: InboxPage(todos: todos, today: () => Day(2026, 12, 25)),
       ),
     );
     await tester.pumpAndSettle();
@@ -44,6 +34,16 @@ void main() {
   Future<void> pressEnter(WidgetTester tester) async {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
+  }
+
+  /// Sets the due date to Monday, December 28.
+  Future<void> chooseDate(WidgetTester tester) async {
+    await tester.tap(dateButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('28'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mon, Dec 28'), findsOneWidget);
   }
 
   bool canAdd(WidgetTester tester) =>
@@ -130,7 +130,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(todos.all.single.title, 'Buy milk');
     expect(text(tester), 'Buy br');
-    expect(drafts.draft.title, 'Buy br');
   });
 
   testWidgets('the flag button goes from none to one to two and back', (
@@ -138,15 +137,14 @@ void main() {
   ) async {
     await open(tester);
     for (final (now, next) in [
-      ('No flags', Priority.oneFlag),
-      ('One flag', Priority.twoFlags),
-      ('Two flags', Priority.none),
+      ('No flags', 'One flag'),
+      ('One flag', 'Two flags'),
+      ('Two flags', 'No flags'),
     ]) {
       await tester.tap(find.byTooltip(now));
       await tester.pumpAndSettle();
-      expect(drafts.draft.priority, next);
+      expect(find.byTooltip(next), findsOneWidget);
     }
-    expect(find.byTooltip('No flags'), findsOneWidget);
   });
 
   testWidgets('flags and date are saved, then reset', (tester) async {
@@ -154,12 +152,7 @@ void main() {
     await tester.enterText(box, 'Buy milk');
     await tester.tap(find.byTooltip('No flags'));
     await tester.pumpAndSettle();
-    await tester.tap(dateButton);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('28'));
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(find.text('Mon, Dec 28'), findsOneWidget);
+    await chooseDate(tester);
 
     await tester.tap(addButton);
     await tester.pumpAndSettle();
@@ -178,8 +171,8 @@ void main() {
   testWidgets('the date can be removed, and cancelling keeps it', (
     tester,
   ) async {
-    drafts.draft = DraftCapture(dueDate: Day(2026, 12, 28));
     await open(tester);
+    await chooseDate(tester);
     await tester.tap(dateButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
@@ -189,68 +182,50 @@ void main() {
     await tester.tap(find.byTooltip('Remove due date'));
     await tester.pumpAndSettle();
     expect(find.text('Mon, Dec 28'), findsNothing);
-    expect(drafts.draft, const DraftCapture());
   });
 
-  testWidgets('everything entered is back after a restart', (tester) async {
+  testWidgets('the box starts empty after a restart', (tester) async {
     await open(tester);
-    await tester.enterText(box, ' half-typ');
+    await tester.enterText(box, 'half-typ');
     await tester.tap(find.byTooltip('No flags'));
     await tester.pumpAndSettle();
-    drafts.draft = DraftCapture(
-      title: drafts.draft.title,
-      priority: drafts.draft.priority,
-      dueDate: Day(2026, 12, 28),
-    );
+    await chooseDate(tester);
 
-    await open(tester);
-    expect(text(tester), ' half-typ');
-    expect(find.byTooltip('One flag'), findsOneWidget);
-    expect(find.text('Mon, Dec 28'), findsOneWidget);
-    expect(canAdd(tester), isTrue);
-    expect(tester.testTextInput.isVisible, isFalse);
-  });
-
-  testWidgets('an added to-do does not come back as a draft', (tester) async {
-    await open(tester);
-    await tester.enterText(box, 'Buy milk');
-    await pressEnter(tester);
-    expect(drafts.draft, const DraftCapture());
     await open(tester);
     expect(text(tester), isEmpty);
+    expect(find.byTooltip('No flags'), findsOneWidget);
+    expect(find.text('Mon, Dec 28'), findsNothing);
   });
 
-  testWidgets('a failed save keeps the text and says so', (tester) async {
+  testWidgets('a failed save keeps the text, flags and date, and says so', (
+    tester,
+  ) async {
     await open(tester);
     todos.failing = true;
     await tester.enterText(box, 'Buy milk');
+    await tester.tap(find.byTooltip('No flags'));
+    await tester.pumpAndSettle();
+    await chooseDate(tester);
     await pressEnter(tester);
     expect(text(tester), 'Buy milk');
-    expect(drafts.draft.title, 'Buy milk');
+    expect(find.byTooltip('One flag'), findsOneWidget);
+    expect(find.text('Mon, Dec 28'), findsOneWidget);
     expect(find.text('That could not be saved. Try again.'), findsOneWidget);
 
     todos.failing = false;
     await pressEnter(tester);
-    expect(todos.all.single.title, 'Buy milk');
+    final saved = todos.all.single;
+    expect(saved.title, 'Buy milk');
+    expect(saved.priority, Priority.oneFlag);
+    expect(saved.dueDate, Day(2026, 12, 28));
     expect(text(tester), isEmpty);
-  });
-
-  testWidgets('still captures when the draft cannot be read or saved', (
-    tester,
-  ) async {
-    drafts.failing = true;
-    await open(tester);
-    await tester.enterText(box, 'Buy milk');
-    await pressEnter(tester);
-    expect(todos.all.single.title, 'Buy milk');
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the list fills the space above the box, keyboard open or not', (
     tester,
   ) async {
     addTearDown(tester.view.reset);
-    await todos.add(const DraftCapture(title: 'Buy milk'));
+    await todos.add('Buy milk');
     for (final keyboard in [0.0, 600.0]) {
       tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
       await open(tester);
@@ -269,12 +244,12 @@ void main() {
     tester.view.devicePixelRatio = 2;
     tester.view.viewInsets = const FakeViewPadding(bottom: 520);
     addTearDown(tester.view.reset);
-    drafts.draft = DraftCapture(
-      title: 'long text ' * 200,
-      priority: Priority.twoFlags,
-      dueDate: Day(2026, 12, 28),
-    );
     await open(tester);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await chooseDate(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 520);
+    await tester.enterText(box, 'long text ' * 200);
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     // In logical pixels: 568 high, less 260 for the keyboard.
     expect(tester.getBottomLeft(addButton).dy, lessThanOrEqualTo(308));

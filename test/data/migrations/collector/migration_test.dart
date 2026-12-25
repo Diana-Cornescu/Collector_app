@@ -3,6 +3,7 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:collector/data/app_database.dart';
 import 'package:collector/domain/day.dart';
 import 'package:collector/domain/priority.dart';
+import 'package:collector/domain/strategy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'generated/schema.dart';
@@ -34,27 +35,51 @@ void main() {
     }
   });
 
-  test('to-dos survive the upgrade from 2', () async {
-    final schema = await verifier.schemaAt(2);
-    schema.rawDatabase.execute(
-      'INSERT INTO todos '
-      '(id, title, due_date, priority, created_at, last_edited_at) '
-      "VALUES ('a', 'Buy milk', '2026-12-28', 2, "
-      "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
-    );
-    schema.rawDatabase.execute(
-      "INSERT INTO draft_capture (title) VALUES ('Buy mi')",
-    );
+  for (final version in [2, 3]) {
+    test(
+      'everything but the draft survives the upgrade from $version',
+      () async {
+        final schema = await verifier.schemaAt(version);
+        final old = schema.rawDatabase;
+        old.execute(
+          'INSERT INTO todos '
+          '(id, title, due_date, priority, created_at, last_edited_at) '
+          "VALUES ('a', 'Buy milk', '2026-12-28', 2, "
+          "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
+        );
+        old.execute("INSERT INTO draft_capture (title) VALUES ('Buy mi')");
+        if (version == 3) {
+          old.execute(
+            'INSERT INTO goals (id, title, snooze, created_at, last_edited_at) '
+            "VALUES ('g', 'Get a job', 1, "
+            "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
+          );
+          old.execute(
+            'INSERT INTO strategies (id, goal_id, title, status, outcome, '
+            'outcome_detail, archived, created_at, last_edited_at) '
+            "VALUES ('s', 'g', 'Ask friends', 'closed', 'worked', 'Call', 1, "
+            "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
+          );
+        }
 
-    final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, db.schemaVersion);
-    final todo = await db.select(db.todos).getSingle();
-    expect(todo.title, 'Buy milk');
-    expect(todo.dueDate, Day(2026, 12, 28));
-    expect(todo.priority, Priority.twoFlags);
-    expect(todo.lastEditedAt, DateTime.utc(2026, 12, 26));
-    final draft = await db.select(db.draftCaptures).getSingle();
-    expect(draft.title, 'Buy mi');
-    await db.close();
-  });
+        final db = AppDatabase(schema.newConnection());
+        await verifier.migrateAndValidate(db, db.schemaVersion);
+        final todo = await db.select(db.todos).getSingle();
+        expect(todo.title, 'Buy milk');
+        expect(todo.dueDate, Day(2026, 12, 28));
+        expect(todo.priority, Priority.twoFlags);
+        expect(todo.lastEditedAt, DateTime.utc(2026, 12, 26));
+        if (version == 3) {
+          final goal = await db.select(db.goals).getSingle();
+          expect((goal.title, goal.snooze), ('Get a job', true));
+          final strategy = await db.select(db.strategies).getSingle();
+          expect((strategy.goalId, strategy.title), ('g', 'Ask friends'));
+          expect(strategy.status, StrategyStatus.closed);
+          expect(strategy.outcome, StrategyOutcome.worked);
+          expect((strategy.outcomeDetail, strategy.archived), ('Call', true));
+        }
+        await db.close();
+      },
+    );
+  }
 }

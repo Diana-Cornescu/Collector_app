@@ -1,5 +1,4 @@
 import 'day.dart';
-import 'draft_capture.dart';
 import 'item.dart';
 import 'priority.dart';
 import 'todo.dart';
@@ -13,9 +12,12 @@ abstract interface class TodoDataAccess implements ItemDataAccess {
   /// change.
   Stream<List<Todo>> watchArchive();
 
-  /// Saves [draft] as a new to-do and clears the saved draft. Either both
-  /// happen or neither does. Throws an [ArgumentError] if the title is blank.
-  Future<void> add(DraftCapture draft);
+  /// Throws an [ArgumentError] if the title is blank.
+  Future<void> add(
+    String title, {
+    Priority priority = Priority.none,
+    Day? dueDate,
+  });
 
   /// Throws an [ArgumentError] if the title is blank.
   Future<void> edit(

@@ -10,9 +10,6 @@ class AddBox extends StatefulWidget {
     super.key,
     required this.hint,
     required this.onAdd,
-    this.controller,
-    this.enabled = true,
-    this.onChanged,
     this.above,
     this.buttons = const [],
   });
@@ -22,13 +19,6 @@ class AddBox extends StatefulWidget {
   /// Saves an item with this title, exactly as typed. If it throws, the text
   /// stays in the box and a message says so.
   final Future<void> Function(String title) onAdd;
-
-  /// Give one to read or set the text from outside.
-  final TextEditingController? controller;
-  final bool enabled;
-
-  /// Runs after every change to the text, including when adding clears it.
-  final VoidCallback? onChanged;
 
   /// Shown above the box.
   final Widget? above;
@@ -41,15 +31,12 @@ class AddBox extends StatefulWidget {
 }
 
 class _AddBoxState extends State<AddBox> {
-  TextEditingController? _own;
+  final _text = TextEditingController();
   var _adding = false;
-
-  TextEditingController get _text =>
-      widget.controller ?? (_own ??= TextEditingController());
 
   @override
   void dispose() {
-    _own?.dispose();
+    _text.dispose();
     super.dispose();
   }
 
@@ -73,7 +60,6 @@ class _AddBoxState extends State<AddBox> {
         selection: TextSelection.collapsed(offset: rest.length),
       );
     });
-    if (added) widget.onChanged?.call();
   }
 
   @override
@@ -94,7 +80,6 @@ class _AddBoxState extends State<AddBox> {
                 Expanded(
                   child: TextField(
                     controller: _text,
-                    enabled: widget.enabled,
                     minLines: 1,
                     maxLines: 4,
                     // Not multiline, so the keyboard's Enter key adds.
@@ -106,10 +91,7 @@ class _AddBoxState extends State<AddBox> {
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.all(12),
                     ),
-                    onChanged: (_) {
-                      setState(() {});
-                      widget.onChanged?.call();
-                    },
+                    onChanged: (_) => setState(() {}),
                     // Replaces the default, which closes the keyboard.
                     onEditingComplete: _add,
                   ),
@@ -118,9 +100,7 @@ class _AddBoxState extends State<AddBox> {
                 IconButton.filled(
                   tooltip: 'Add',
                   icon: const Icon(Icons.add),
-                  onPressed: widget.enabled && cleanTitle(_text.text).isNotEmpty
-                      ? _add
-                      : null,
+                  onPressed: cleanTitle(_text.text).isEmpty ? null : _add,
                 ),
               ],
             ),

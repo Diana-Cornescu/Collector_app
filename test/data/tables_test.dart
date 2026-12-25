@@ -253,46 +253,4 @@ void main() {
       expect((await only('strategies'))['id'], 'kept');
     });
   });
-
-  group('draft_capture', () {
-    test('holds a title, flags and a date', () async {
-      await db
-          .into(db.draftCaptures)
-          .insert(
-            DraftCapturesCompanion.insert(
-              title: const Value('Buy mi'),
-              priority: const Value(Priority.oneFlag),
-              dueDate: Value(Day(2026, 12, 28)),
-            ),
-          );
-      expect(await only('draft_capture'), {
-        'id': 1,
-        'title': 'Buy mi',
-        'priority': 1,
-        'due_date': '2026-12-28',
-      });
-    });
-
-    test('allows an empty title, because flags can be picked first', () async {
-      await db.customStatement('INSERT INTO draft_capture DEFAULT VALUES');
-      expect((await only('draft_capture'))['title'], '');
-    });
-
-    test('refuses a second row', () async {
-      await db.customStatement('INSERT INTO draft_capture DEFAULT VALUES');
-      for (final id in [1, 2]) {
-        await expectLater(
-          db.customStatement('INSERT INTO draft_capture (id) VALUES ($id)'),
-          refused,
-        );
-      }
-    });
-
-    test('refuses invalid flags', () async {
-      await expectLater(
-        db.customStatement('INSERT INTO draft_capture (priority) VALUES (3)'),
-        refused,
-      );
-    });
-  });
 }

@@ -7,7 +7,6 @@ import 'package:collector/ui/inbox_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'fake_draft_capture_data_access.dart';
 import 'fake_todo_data_access.dart';
 
 /// An archive that never arrives, or fails to.
@@ -42,11 +41,7 @@ void main() {
   Future<void> open(WidgetTester tester, FakeTodoDataAccess todos) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: InboxPage(
-          todos: todos,
-          drafts: FakeDraftCaptureDataAccess(),
-          today: () => Day(2026, 12, 25),
-        ),
+        home: InboxPage(todos: todos, today: () => Day(2026, 12, 25)),
       ),
     );
     await tester.pumpAndSettle();

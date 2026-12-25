@@ -1,10 +1,8 @@
 import 'dart:io';
 
 import 'package:collector/data/app_database.dart';
-import 'package:collector/data/drift_draft_capture_data_access.dart';
 import 'package:collector/data/drift_todo_data_access.dart';
 import 'package:collector/domain/day.dart';
-import 'package:collector/domain/draft_capture.dart';
 import 'package:collector/domain/priority.dart';
 import 'package:collector/domain/todo.dart';
 import 'package:drift/native.dart';
@@ -13,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late AppDatabase db;
   late DriftTodoDataAccess todos;
-  late DriftDraftCaptureDataAccess drafts;
   late DateTime now;
   late int nextId;
 
@@ -22,7 +19,6 @@ void main() {
     now = DateTime.utc(2026, 12, 25, 10);
     nextId = 1;
     todos = DriftTodoDataAccess(db, now: () => now, newId: () => '${nextId++}');
-    drafts = DriftDraftCaptureDataAccess(db);
   });
   tearDown(() => db.close());
 
@@ -36,18 +32,16 @@ void main() {
   /// Adds a to-do and returns its id.
   Future<String> add(String title, {Priority priority = Priority.none}) async {
     final id = '$nextId';
-    await todos.add(DraftCapture(title: title, priority: priority));
+    await todos.add(title, priority: priority);
     return id;
   }
 
   group('add', () {
     test('saves every field, with a clean title', () async {
       await todos.add(
-        DraftCapture(
-          title: '  Buy\nmilk ',
-          priority: Priority.oneFlag,
-          dueDate: Day(2026, 12, 28),
-        ),
+        '  Buy\nmilk ',
+        priority: Priority.oneFlag,
+        dueDate: Day(2026, 12, 28),
       );
       expect(await inbox(), [
         Todo(
@@ -70,38 +64,10 @@ void main() {
       expect((await inbox()).single.title, title);
     });
 
-    test('refuses a blank title and keeps the draft', () async {
-      const draft = DraftCapture(title: ' \n ', priority: Priority.twoFlags);
-      await drafts.save(draft);
-      await expectLater(todos.add(draft), throwsArgumentError);
+    test('refuses a blank title', () async {
+      await expectLater(todos.add(' \n '), throwsArgumentError);
       expect(await inbox(), isEmpty);
-      expect(await drafts.read(), draft);
     });
-
-    test('clears the draft', () async {
-      const draft = DraftCapture(title: 'Buy milk');
-      await drafts.save(draft);
-      await todos.add(draft);
-      expect(await drafts.read(), const DraftCapture());
-    });
-
-    // Makes one half of the save fail, to check that neither half happens.
-    for (final (name, trigger) in [
-      ('saving the to-do', 'BEFORE INSERT ON todos'),
-      ('clearing the draft', 'BEFORE DELETE ON draft_capture'),
-    ]) {
-      test('saves nothing and keeps the draft if $name fails', () async {
-        const draft = DraftCapture(title: 'Buy milk');
-        await drafts.save(draft);
-        await db.customStatement(
-          'CREATE TRIGGER fail $trigger '
-          "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
-        );
-        await expectLater(todos.add(draft), throwsA(isA<SqliteException>()));
-        expect(await inbox(), isEmpty);
-        expect(await drafts.read(), draft);
-      });
-    }
 
     test('saves times in UTC, to the millisecond', () async {
       now = DateTime.fromMicrosecondsSinceEpoch(1798194600123456);
@@ -113,8 +79,8 @@ void main() {
 
     test('creates a different id each time by default', () async {
       final real = DriftTodoDataAccess(db);
-      await real.add(const DraftCapture(title: 'a'));
-      await real.add(const DraftCapture(title: 'b'));
+      await real.add('a');
+      await real.add('b');
       final ids = {for (final t in await inbox()) t.id};
       expect(ids, hasLength(2));
       final uuidV4 = RegExp(
@@ -156,9 +122,7 @@ void main() {
     });
 
     test('can remove the due date', () async {
-      await todos.add(
-        DraftCapture(title: 'Buy milk', dueDate: Day(2026, 12, 28)),
-      );
+      await todos.add('Buy milk', dueDate: Day(2026, 12, 28));
       await todos.edit(
         '1',
         title: 'Buy milk',
@@ -202,11 +166,9 @@ void main() {
 
   test('putting back makes it open, with flags and date unchanged', () async {
     await todos.add(
-      DraftCapture(
-        title: 'Buy milk',
-        priority: Priority.twoFlags,
-        dueDate: Day(2026, 12, 28),
-      ),
+      'Buy milk',
+      priority: Priority.twoFlags,
+      dueDate: Day(2026, 12, 28),
     );
     final before = (await inbox()).single;
     for (final leave in [todos.tick, todos.archive]) {
@@ -296,19 +258,17 @@ void main() {
     final folder = Directory.systemTemp.createTempSync('collector_test');
     addTearDown(() => folder.deleteSync(recursive: true));
     final file = File('${folder.path}/collector.sqlite');
-    const draft = DraftCapture(title: 'half-typ', priority: Priority.oneFlag);
 
     await db.close();
     db = AppDatabase(NativeDatabase(file));
     final before = DriftTodoDataAccess(db);
-    await before.add(const DraftCapture(title: 'open'));
-    await before.add(const DraftCapture(title: 'ticked'));
+    await before.add('open');
+    await before.add('ticked');
     await before.tick(
       (await before.watchInbox().first)
           .firstWhere((t) => t.title == 'ticked')
           .id,
     );
-    await DriftDraftCaptureDataAccess(db).save(draft);
     final inboxBefore = await before.watchInbox().first;
     final archiveBefore = await before.watchArchive().first;
     await db.close();
@@ -318,6 +278,5 @@ void main() {
     expect(await after.watchInbox().first, inboxBefore);
     expect(await after.watchArchive().first, archiveBefore);
     expect(titles(archiveBefore), ['ticked']);
-    expect(await DriftDraftCaptureDataAccess(db).read(), draft);
   });
 }

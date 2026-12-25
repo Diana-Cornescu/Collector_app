@@ -372,9 +372,101 @@ i1.GeneratedColumn<String> _column_15(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
+
+final class Schema4 extends i0.VersionedSchema {
+  Schema4({required super.database}) : super(version: 4);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    todos,
+    goals,
+    strategies,
+    strategiesGoalId,
+  ];
+  late final Shape0 todos = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'todos',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY (id)',
+        'CHECK (trim(title) <> \'\')',
+        'CHECK (archived OR NOT done)',
+        'CHECK (priority IN (0, 1, 2))',
+        'CHECK (due_date IS date(due_date))',
+      ],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_2,
+        _column_3,
+        _column_4,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 goals = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'goals',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)', 'CHECK (trim(title) <> \'\')'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_10,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 strategies = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'strategies',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY (id)',
+        'CHECK (trim(title) <> \'\')',
+        'CHECK (status IN (\'notTried\', \'trying\', \'closed\'))',
+        'CHECK (archived OR status <> \'closed\')',
+        'CHECK (outcome IN (\'worked\', \'didNotWork\', \'mixed\'))',
+        'CHECK (priority IN (0, 1, 2))',
+        'CHECK (check_in_date IS date(check_in_date))',
+      ],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_4,
+        _column_15,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index strategiesGoalId = i1.Index(
+    'strategies_goal_id',
+    'CREATE INDEX strategies_goal_id ON strategies (goal_id)',
+  );
+}
+
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -388,6 +480,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from2To3(migrator, schema);
         return 3;
+      case 3:
+        final schema = Schema4(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from3To4(migrator, schema);
+        return 4;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -397,6 +494,11 @@ i0.MigrationStepWithVersion migrationSteps({
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
+  step: migrationSteps(
+    from1To2: from1To2,
+    from2To3: from2To3,
+    from3To4: from3To4,
+  ),
 );

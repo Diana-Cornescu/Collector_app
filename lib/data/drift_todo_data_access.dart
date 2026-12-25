@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 
 import '../domain/day.dart';
-import '../domain/draft_capture.dart';
 import '../domain/priority.dart';
 import '../domain/todo.dart';
 import '../domain/todo_data_access.dart';
@@ -18,21 +17,22 @@ class DriftTodoDataAccess extends DriftItemDataAccess<Todos, TodoRow, Todo>
   Stream<List<Todo>> watchInbox() => watchOpen().map(inboxOrder);
 
   @override
-  Future<void> add(DraftCapture draft) async {
-    final title = checkedTitle(draft.title);
-    await db.transaction(() async {
-      await insert(
-        (id, time) => TodosCompanion.insert(
-          id: id,
-          title: title,
-          priority: Value(draft.priority),
-          dueDate: Value(draft.dueDate),
-          createdAt: time,
-          lastEditedAt: time,
-        ),
-      );
-      await db.delete(db.draftCaptures).go();
-    });
+  Future<void> add(
+    String title, {
+    Priority priority = Priority.none,
+    Day? dueDate,
+  }) async {
+    final checked = checkedTitle(title);
+    await insert(
+      (id, time) => TodosCompanion.insert(
+        id: id,
+        title: checked,
+        priority: Value(priority),
+        dueDate: Value(dueDate),
+        createdAt: time,
+        lastEditedAt: time,
+      ),
+    );
   }
 
   @override
