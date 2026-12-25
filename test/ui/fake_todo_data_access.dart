@@ -18,6 +18,11 @@ class FakeTodoDataAccess implements TodoDataAccess {
   /// While true, every change fails and nothing is saved.
   bool failing = false;
 
+  /// When set, adding waits for this, to act out slow storage.
+  Completer<void>? addWaitsFor;
+
+  Iterable<Todo> get all => _todos.values;
+
   Todo? operator [](String id) => _todos[id];
 
   Stream<List<Todo>> _watch(List<Todo> Function() list) =>
@@ -39,18 +44,21 @@ class FakeTodoDataAccess implements TodoDataAccess {
   );
 
   @override
-  Future<void> add(DraftCapture draft) async => _save(
-    Todo(
-      id: 'new-${_todos.length}',
-      title: cleanTitle(draft.title),
-      done: false,
-      dueDate: draft.dueDate,
-      priority: draft.priority,
-      archived: false,
-      createdAt: _time(),
-      lastEditedAt: _time(),
-    ),
-  );
+  Future<void> add(DraftCapture draft) async {
+    await addWaitsFor?.future;
+    _save(
+      Todo(
+        id: 'new-${_todos.length}',
+        title: cleanTitle(draft.title),
+        done: false,
+        dueDate: draft.dueDate,
+        priority: draft.priority,
+        archived: false,
+        createdAt: _time(),
+        lastEditedAt: _time(),
+      ),
+    );
+  }
 
   @override
   Future<void> edit(

@@ -17,7 +17,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **5. Inbox.** The start-up check and the list, with ticking and undo.
   - Tests: loading, error, empty and filled states; flags, dates and overdue shown correctly; long titles cut to two lines; tick and undo; 1,000 to-dos.
   - Commit: `draft: add inbox`
-- [ ] **6. Quick capture.** The bar at the bottom of the inbox.
+- [x] **6. Quick capture.** The bar at the bottom of the inbox.
   - Tests: the keyboard stays closed until the box is tapped; Enter and the add button both save; the box clears and keeps the keyboard; blank text does nothing; pressing add twice quickly saves once; flags and date are saved, then reset; the draft returns after a restart; a failed save keeps the text and shows a message.
   - Commit: `draft: add quick capture`
 - [ ] **7. Edit page and confirmation window.** Edit, archive and delete.

@@ -1,16 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
+import '../domain/draft_capture.dart';
 import '../domain/todo.dart';
 import '../domain/todo_data_access.dart';
+import 'capture_bar.dart';
 import 'message.dart';
 import 'todo_tile.dart';
 
-/// The open to-dos.
+/// The open to-dos, with a box at the bottom to add more.
 class InboxPage extends StatefulWidget {
-  const InboxPage({super.key, required this.todos, this.today = _today});
+  const InboxPage({
+    super.key,
+    required this.todos,
+    required this.drafts,
+    this.today = _today,
+  });
 
   final TodoDataAccess todos;
+  final DraftCaptureDataAccess drafts;
 
   /// The current date. Tests can pass their own.
   final Day Function() today;
@@ -38,7 +46,7 @@ class _InboxPageState extends State<InboxPage> {
     super.dispose();
   }
 
-  Future<void> _tick(Todo todo) async {
+  Future<void> _tick(BuildContext context, Todo todo) async {
     final messenger = ScaffoldMessenger.of(context);
     final ticked = await tryToSave(messenger, () => widget.todos.tick(todo.id));
     if (!ticked || !messenger.mounted) return;
@@ -52,25 +60,50 @@ class _InboxPageState extends State<InboxPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Inbox')),
-    body: StreamBuilder(
-      stream: _inbox,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Message(
-            title: 'Your to-dos could not be loaded',
-            detail: '${snapshot.error}',
-          );
-        }
-        return switch (snapshot.data) {
-          null => const Center(child: CircularProgressIndicator()),
-          [] => const Message(
-            title: 'Your inbox is empty',
-            detail: 'Open to-dos appear here.',
+    // Messages belong to the inner Scaffold, so they show above the capture bar
+    // and not over it.
+    body: ScaffoldMessenger(
+      child: Column(
+        children: [
+          Expanded(
+            // This context is below the outer Scaffold, which has already made
+            // room for the keyboard.
+            child: Builder(
+              builder: (context) => MediaQuery.removePadding(
+                context: context,
+                removeBottom: true,
+                child: Scaffold(body: _content()),
+              ),
+            ),
           ),
-          final todos => _list(todos),
-        };
-      },
+          CaptureBar(
+            todos: widget.todos,
+            drafts: widget.drafts,
+            today: widget.today,
+          ),
+        ],
+      ),
     ),
+  );
+
+  Widget _content() => StreamBuilder(
+    stream: _inbox,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Message(
+          title: 'Your to-dos could not be loaded',
+          detail: '${snapshot.error}',
+        );
+      }
+      return switch (snapshot.data) {
+        null => const Center(child: CircularProgressIndicator()),
+        [] => const Message(
+          title: 'Your inbox is empty',
+          detail: 'Open to-dos appear here.',
+        ),
+        final todos => _list(todos),
+      };
+    },
   );
 
   Widget _list(List<Todo> todos) {
@@ -86,7 +119,7 @@ class _InboxPageState extends State<InboxPage> {
           leading: Checkbox(
             value: todo.done,
             semanticLabel: 'Mark as done',
-            onChanged: (_) => _tick(todo),
+            onChanged: (_) => _tick(context, todo),
           ),
         );
       },

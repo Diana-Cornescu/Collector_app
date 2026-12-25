@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:collector/domain/day.dart';
 import 'package:collector/domain/priority.dart';
 import 'package:collector/domain/todo.dart';
+import 'package:collector/ui/capture_bar.dart';
 import 'package:collector/ui/inbox_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_draft_capture_data_access.dart';
 import 'fake_todo_data_access.dart';
 
 /// A list that never arrives, or fails to.
@@ -41,7 +43,11 @@ void main() {
   Future<void> open(WidgetTester tester, FakeTodoDataAccess todos) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: InboxPage(todos: todos, today: () => today),
+        home: InboxPage(
+          todos: todos,
+          drafts: FakeDraftCaptureDataAccess(),
+          today: () => today,
+        ),
       ),
     );
     await tester.pump();
@@ -210,6 +216,18 @@ void main() {
     expect(todos['a']!.done, isTrue);
     expect(todos['b']!.done, isFalse);
     expect(find.text('Undo'), findsNothing);
+  });
+
+  testWidgets('the undo message does not cover the capture box', (
+    tester,
+  ) async {
+    await open(tester, FakeTodoDataAccess([todo('a')]));
+    await tester.tap(checkbox('a'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.byType(SnackBar)).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(CaptureBar)).dy),
+    );
   });
 
   testWidgets('says so and keeps the to-do when ticking fails', (tester) async {

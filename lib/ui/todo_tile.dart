@@ -33,18 +33,25 @@ class TodoTile extends StatelessWidget {
             : null,
       ),
     },
-    trailing: todo.priority == Priority.none
-        ? null
-        : Semantics(
-            label: todo.priority == Priority.oneFlag ? 'One flag' : 'Two flags',
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < todo.priority.flags; i++)
-                  const Icon(Icons.flag),
-              ],
-            ),
-          ),
+    trailing: todo.priority == Priority.none ? null : Flags(todo.priority),
+  );
+}
+
+/// One or two flags side by side.
+class Flags extends StatelessWidget {
+  const Flags(this.priority, {super.key});
+
+  final Priority priority;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: priority == Priority.oneFlag ? 'One flag' : 'Two flags',
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < priority.flags; i++) const Icon(Icons.flag),
+      ],
+    ),
   );
 }
 
