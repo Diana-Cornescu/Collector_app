@@ -153,15 +153,15 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 - **Backup:** Android's built-in app backup stays on. When backup is enabled on the phone, Android saves a copy of the app's data to your Google account and restores it when the app is reinstalled. It is a safety net, not a guarantee: Android decides when it runs and keeps only the latest copy.
 - **Export:** the user can export their data as a **SQL dump** and **choose where it goes** — the destination is up to them (e.g. a cloud folder like Google Drive for a durable off-app record, or anywhere else). Lets data survive a reset, reinstall, or device change.
 
-### Architecture principle: repository / data-access layer  *(core decision, adopted from v1)*
-All data access goes through a **repository** — a middleman interface. Screens and business logic ask the repository for what they need (e.g. "give me the open tasks"); they **never read or write the database directly**.
+### Architecture principle: data access layer  *(core decision, adopted from v1)*
+All reading and writing of data goes through a **data access layer** — a middleman interface. Screens and business logic ask it for what they need (e.g. "give me the open tasks"); they **never read or write the database directly**.
 
-- **How it works:** the inbox screen asks the repository for open tasks. Today that repository reads the local Drift/SQLite database. Later, you write a second implementation that calls your backend API (with a local cache) and plug it in — the screen never knows the difference. One swap, nothing else breaks.
+- **How it works:** the inbox screen asks the data access layer for open tasks. Today that layer reads the local Drift/SQLite database. Later, you write a second implementation that calls your backend API (with a local cache) and plug it in — the screen never knows the difference. One swap, nothing else breaks.
 - **Why adopt it now:** this single habit is what makes the future backend + web migration cheap. It costs almost nothing to build in up front and is painful to retrofit later.
 - Pair it with **UUID primary keys** (records from different devices won't collide once sync exists) and **clean, serializable models** (they map straight to JSON over an API).
 
 ### Data model (entities & fields)
-Each item type is its **own table** — they're distinct enough to warrant it. All access goes through the repository layer (above). This is the full v1 model; each table is created in the phase that builds it (§9).
+Each item type is its **own table** — they're distinct enough to warrant it. All access goes through the data access layer (above). This is the full v1 model; each table is created in the phase that builds it (§9).
 
 **Shared fields on every item** (goal, strategy, project, subtask, to-do, routine): `id` (UUID PK), `title`, `archived`, `created_at`, `last_edited_at`.
 
@@ -173,7 +173,7 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 - **Routine** — repeatable, no schedule; `last_done` timestamp (blank until first done), `pinned`. (Done updates `last_done`; ticking never archives it.)
 - **Note** — free-text entry (`content`), with `linked_type` (project / goal / miscellaneous) + optional `linked_id`. Text only in v1. Also carries `id`, `archived`, `created_at`, `last_edited_at`.
 - **Shortlist** — a **separate table** so it can hold any item type: `item_type` + `item_id` (which item it points to), optional `decay_override` (per-item), `last_interaction`, `added_at`. Drives the decaying priority.
-- **Capture draft** — what has been typed into the capture box but not saved yet: `title`, `priority`, `due_date`. Only ever one row, so half-typed text survives closing the app.
+- **Draft capture** — what has been typed into the capture box but not saved yet: `title`, `priority`, `due_date`. Only ever one row, so half-typed text survives closing the app.
 - **Settings** — app-wide: `max_pins` (default 4), `default_decay_days` (default 5). Both editable, not hard-coded.
 
 **Pins:** the `pinned` flag on goals, projects, to-dos, and routines, capped by `settings.max_pins`.
@@ -186,7 +186,7 @@ The diagram source lives in its own file — **[`diagrams/data-model.mmd`](diagr
 ### Future direction & migration path
 Eventually: a **proper backend** and a **web version**. Not built in v1+, but a few cheap choices now keep that door open without slowing the prototype down:
 
-- **Repository / data-access layer:** all data access sits behind an interface; the UI and business logic never touch SQLite directly. Later, swap the implementation from "local SQLite" to "backend API (with a local cache)" without rewriting the rest of the app. This one habit is the whole game.
+- **Data access layer:** all reading and writing of data sits behind an interface; the UI and business logic never touch SQLite directly. Later, swap the implementation from "local SQLite" to "backend API (with a local cache)" without rewriting the rest of the app. This one habit is the whole game.
 - **UUID primary keys** (not auto-increment integers), so records created on different devices won't collide once sync exists.
 - **Clean, serializable domain models** kept separate from raw DB rows — they map naturally to JSON over an API later.
 - **Business logic** (decaying priority, staleness sort, archive rules) lives in a plain layer, not in the UI — so it's portable and testable.
@@ -272,7 +272,7 @@ _(Flutter project — rough shape; designed so it can later grow into the monore
 ```
 collector/
 ├── lib/
-│   ├── data/            # Drift database, models, repositories (data-access layer)
+│   ├── data/            # Drift database, models, data access layer
 │   ├── domain/          # business logic: decay, staleness sort, archive rules
 │   ├── ui/              # screens, widgets
 │   └── main.dart
@@ -293,7 +293,7 @@ collector/
 
 Build order only — the "what" and the sequence, deliberately **no dates and no detailed steps**. The "how and when" lives in the proposals under `docs/changes/`, so nothing goes stale in two places. Each phase is roughly one numbered change, and adds only the tables, fields, and example data it needs.
 
-1. **Skeleton** — Flutter project + Drift + the repository layer. No item tables or real screens yet.
+1. **Skeleton** — Flutter project + Drift + the data access layer. No item tables or real screens yet.
 2. **To-dos / quick capture** — fast capture of a to-do into the inbox. *(Quick capture and to-dos are the same phase.)*
 3. **Goals & strategies.**
 4. **Projects & subtasks.**

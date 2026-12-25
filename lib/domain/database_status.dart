@@ -16,7 +16,7 @@ class DatabaseFailed extends DatabaseStatus {
   final String cause;
 }
 
-abstract interface class DatabaseStatusRepository {
+abstract interface class DatabaseStatusDataAccess {
   /// Opens the database if needed. Reports failures instead of throwing.
   Future<DatabaseStatus> check();
 }

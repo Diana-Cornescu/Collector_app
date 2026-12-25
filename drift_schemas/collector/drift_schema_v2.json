@@ -130,7 +130,7 @@
       "references": [],
       "type": "table",
       "data": {
-        "name": "capture_draft",
+        "name": "draft_capture",
         "was_declared_in_moor": false,
         "columns": [
           {
@@ -206,11 +206,11 @@
       ]
     },
     {
-      "name": "capture_draft",
+      "name": "draft_capture",
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"capture_draft\" (\"id\" INTEGER NOT NULL DEFAULT 1, \"title\" TEXT NOT NULL DEFAULT '', \"priority\" INTEGER NOT NULL DEFAULT 0, \"due_date\" TEXT NULL, PRIMARY KEY (\"id\"), CHECK (id = 1), CHECK (priority IN (0, 1, 2)), CHECK (due_date IS date(due_date)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"draft_capture\" (\"id\" INTEGER NOT NULL DEFAULT 1, \"title\" TEXT NOT NULL DEFAULT '', \"priority\" INTEGER NOT NULL DEFAULT 0, \"due_date\" TEXT NULL, PRIMARY KEY (\"id\"), CHECK (id = 1), CHECK (priority IN (0, 1, 2)), CHECK (due_date IS date(due_date)));"
         }
       ]
     }

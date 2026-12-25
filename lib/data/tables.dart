@@ -32,10 +32,10 @@ class Todos extends Table {
 }
 
 /// What is in the capture box but not saved yet. Never more than one row.
-@DataClassName('CaptureDraftRow')
-class CaptureDrafts extends Table {
+@DataClassName('DraftCaptureRow')
+class DraftCaptures extends Table {
   @override
-  String get tableName => 'capture_draft';
+  String get tableName => 'draft_capture';
 
   IntColumn get id => integer().withDefault(const Constant(1))();
   TextColumn get title => text().withDefault(const Constant(''))();

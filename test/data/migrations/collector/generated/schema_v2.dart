@@ -438,12 +438,12 @@ class TodosCompanion extends UpdateCompanion<TodosData> {
   }
 }
 
-class CaptureDraft extends Table
-    with TableInfo<CaptureDraft, CaptureDraftData> {
+class DraftCapture extends Table
+    with TableInfo<DraftCapture, DraftCaptureData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  CaptureDraft(this.attachedDatabase, [this._alias]);
+  DraftCapture(this.attachedDatabase, [this._alias]);
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -485,13 +485,13 @@ class CaptureDraft extends Table
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'capture_draft';
+  static const String $name = 'draft_capture';
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  CaptureDraftData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  DraftCaptureData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CaptureDraftData(
+    return DraftCaptureData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -512,8 +512,8 @@ class CaptureDraft extends Table
   }
 
   @override
-  CaptureDraft createAlias(String alias) {
-    return CaptureDraft(attachedDatabase, alias);
+  DraftCapture createAlias(String alias) {
+    return DraftCapture(attachedDatabase, alias);
   }
 
   @override
@@ -527,13 +527,13 @@ class CaptureDraft extends Table
   bool get dontWriteConstraints => true;
 }
 
-class CaptureDraftData extends DataClass
-    implements Insertable<CaptureDraftData> {
+class DraftCaptureData extends DataClass
+    implements Insertable<DraftCaptureData> {
   final int id;
   final String title;
   final int priority;
   final String? dueDate;
-  const CaptureDraftData({
+  const DraftCaptureData({
     required this.id,
     required this.title,
     required this.priority,
@@ -551,8 +551,8 @@ class CaptureDraftData extends DataClass
     return map;
   }
 
-  CaptureDraftCompanion toCompanion(bool nullToAbsent) {
-    return CaptureDraftCompanion(
+  DraftCaptureCompanion toCompanion(bool nullToAbsent) {
+    return DraftCaptureCompanion(
       id: Value(id),
       title: Value(title),
       priority: Value(priority),
@@ -562,12 +562,12 @@ class CaptureDraftData extends DataClass
     );
   }
 
-  factory CaptureDraftData.fromJson(
+  factory DraftCaptureData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CaptureDraftData(
+    return DraftCaptureData(
       id: serializer.fromJson<int>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       priority: serializer.fromJson<int>(json['priority']),
@@ -585,19 +585,19 @@ class CaptureDraftData extends DataClass
     };
   }
 
-  CaptureDraftData copyWith({
+  DraftCaptureData copyWith({
     int? id,
     String? title,
     int? priority,
     Value<String?> dueDate = const Value.absent(),
-  }) => CaptureDraftData(
+  }) => DraftCaptureData(
     id: id ?? this.id,
     title: title ?? this.title,
     priority: priority ?? this.priority,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
   );
-  CaptureDraftData copyWithCompanion(CaptureDraftCompanion data) {
-    return CaptureDraftData(
+  DraftCaptureData copyWithCompanion(DraftCaptureCompanion data) {
+    return DraftCaptureData(
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
       priority: data.priority.present ? data.priority.value : this.priority,
@@ -607,7 +607,7 @@ class CaptureDraftData extends DataClass
 
   @override
   String toString() {
-    return (StringBuffer('CaptureDraftData(')
+    return (StringBuffer('DraftCaptureData(')
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('priority: $priority, ')
@@ -621,31 +621,31 @@ class CaptureDraftData extends DataClass
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is CaptureDraftData &&
+      (other is DraftCaptureData &&
           other.id == this.id &&
           other.title == this.title &&
           other.priority == this.priority &&
           other.dueDate == this.dueDate);
 }
 
-class CaptureDraftCompanion extends UpdateCompanion<CaptureDraftData> {
+class DraftCaptureCompanion extends UpdateCompanion<DraftCaptureData> {
   final Value<int> id;
   final Value<String> title;
   final Value<int> priority;
   final Value<String?> dueDate;
-  const CaptureDraftCompanion({
+  const DraftCaptureCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.priority = const Value.absent(),
     this.dueDate = const Value.absent(),
   });
-  CaptureDraftCompanion.insert({
+  DraftCaptureCompanion.insert({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.priority = const Value.absent(),
     this.dueDate = const Value.absent(),
   });
-  static Insertable<CaptureDraftData> custom({
+  static Insertable<DraftCaptureData> custom({
     Expression<int>? id,
     Expression<String>? title,
     Expression<int>? priority,
@@ -659,13 +659,13 @@ class CaptureDraftCompanion extends UpdateCompanion<CaptureDraftData> {
     });
   }
 
-  CaptureDraftCompanion copyWith({
+  DraftCaptureCompanion copyWith({
     Value<int>? id,
     Value<String>? title,
     Value<int>? priority,
     Value<String?>? dueDate,
   }) {
-    return CaptureDraftCompanion(
+    return DraftCaptureCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
       priority: priority ?? this.priority,
@@ -693,7 +693,7 @@ class CaptureDraftCompanion extends UpdateCompanion<CaptureDraftData> {
 
   @override
   String toString() {
-    return (StringBuffer('CaptureDraftCompanion(')
+    return (StringBuffer('DraftCaptureCompanion(')
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('priority: $priority, ')
@@ -706,12 +706,12 @@ class CaptureDraftCompanion extends UpdateCompanion<CaptureDraftData> {
 class DatabaseAtV2 extends GeneratedDatabase {
   DatabaseAtV2(QueryExecutor e) : super(e);
   late final Todos todos = Todos(this);
-  late final CaptureDraft captureDraft = CaptureDraft(this);
+  late final DraftCapture draftCapture = DraftCapture(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [todos, captureDraft];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [todos, draftCapture];
   @override
   int get schemaVersion => 2;
   @override

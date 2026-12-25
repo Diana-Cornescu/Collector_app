@@ -43,7 +43,7 @@ The scoping doc leaves these open or says two things. Approving the proposal acc
 ## What is added to the database
 
 - **To-dos:** the fields in the data model, except `pinned`, which arrives with pinning in phase 6.
-- **Capture draft:** a single row holding whatever is in the capture box but not yet saved. This is new to the data model, and is what keeps half-typed text safe. The scoping doc and the diagram are updated in the same task.
+- **Draft capture:** a single row holding whatever is in the capture box but not yet saved. This is new to the data model, and is what keeps half-typed text safe. The scoping doc and the diagram are updated in the same task.
 
 One package is added: `uuid`, which creates the ids.
 

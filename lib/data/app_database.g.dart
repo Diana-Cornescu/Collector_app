@@ -520,12 +520,12 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
   }
 }
 
-class $CaptureDraftsTable extends CaptureDrafts
-    with TableInfo<$CaptureDraftsTable, CaptureDraftRow> {
+class $DraftCapturesTable extends DraftCaptures
+    with TableInfo<$DraftCapturesTable, DraftCaptureRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $CaptureDraftsTable(this.attachedDatabase, [this._alias]);
+  $DraftCapturesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -555,7 +555,7 @@ class $CaptureDraftsTable extends CaptureDrafts
         type: DriftSqlType.int,
         requiredDuringInsert: false,
         defaultValue: const Constant(0),
-      ).withConverter<Priority>($CaptureDraftsTable.$converterpriority);
+      ).withConverter<Priority>($DraftCapturesTable.$converterpriority);
   @override
   late final GeneratedColumnWithTypeConverter<Day?, String> dueDate =
       GeneratedColumn<String>(
@@ -564,17 +564,17 @@ class $CaptureDraftsTable extends CaptureDrafts
         true,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
-      ).withConverter<Day?>($CaptureDraftsTable.$converterdueDaten);
+      ).withConverter<Day?>($DraftCapturesTable.$converterdueDaten);
   @override
   List<GeneratedColumn> get $columns => [id, title, priority, dueDate];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'capture_draft';
+  static const String $name = 'draft_capture';
   @override
   VerificationContext validateIntegrity(
-    Insertable<CaptureDraftRow> instance, {
+    Insertable<DraftCaptureRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -594,9 +594,9 @@ class $CaptureDraftsTable extends CaptureDrafts
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  CaptureDraftRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  DraftCaptureRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CaptureDraftRow(
+    return DraftCaptureRow(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -605,13 +605,13 @@ class $CaptureDraftsTable extends CaptureDrafts
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
-      priority: $CaptureDraftsTable.$converterpriority.fromSql(
+      priority: $DraftCapturesTable.$converterpriority.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.int,
           data['${effectivePrefix}priority'],
         )!,
       ),
-      dueDate: $CaptureDraftsTable.$converterdueDaten.fromSql(
+      dueDate: $DraftCapturesTable.$converterdueDaten.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}due_date'],
@@ -621,8 +621,8 @@ class $CaptureDraftsTable extends CaptureDrafts
   }
 
   @override
-  $CaptureDraftsTable createAlias(String alias) {
-    return $CaptureDraftsTable(attachedDatabase, alias);
+  $DraftCapturesTable createAlias(String alias) {
+    return $DraftCapturesTable(attachedDatabase, alias);
   }
 
   static TypeConverter<Priority, int> $converterpriority =
@@ -632,12 +632,12 @@ class $CaptureDraftsTable extends CaptureDrafts
       NullAwareTypeConverter.wrap($converterdueDate);
 }
 
-class CaptureDraftRow extends DataClass implements Insertable<CaptureDraftRow> {
+class DraftCaptureRow extends DataClass implements Insertable<DraftCaptureRow> {
   final int id;
   final String title;
   final Priority priority;
   final Day? dueDate;
-  const CaptureDraftRow({
+  const DraftCaptureRow({
     required this.id,
     required this.title,
     required this.priority,
@@ -650,19 +650,19 @@ class CaptureDraftRow extends DataClass implements Insertable<CaptureDraftRow> {
     map['title'] = Variable<String>(title);
     {
       map['priority'] = Variable<int>(
-        $CaptureDraftsTable.$converterpriority.toSql(priority),
+        $DraftCapturesTable.$converterpriority.toSql(priority),
       );
     }
     if (!nullToAbsent || dueDate != null) {
       map['due_date'] = Variable<String>(
-        $CaptureDraftsTable.$converterdueDaten.toSql(dueDate),
+        $DraftCapturesTable.$converterdueDaten.toSql(dueDate),
       );
     }
     return map;
   }
 
-  CaptureDraftsCompanion toCompanion(bool nullToAbsent) {
-    return CaptureDraftsCompanion(
+  DraftCapturesCompanion toCompanion(bool nullToAbsent) {
+    return DraftCapturesCompanion(
       id: Value(id),
       title: Value(title),
       priority: Value(priority),
@@ -672,12 +672,12 @@ class CaptureDraftRow extends DataClass implements Insertable<CaptureDraftRow> {
     );
   }
 
-  factory CaptureDraftRow.fromJson(
+  factory DraftCaptureRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CaptureDraftRow(
+    return DraftCaptureRow(
       id: serializer.fromJson<int>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       priority: serializer.fromJson<Priority>(json['priority']),
@@ -695,19 +695,19 @@ class CaptureDraftRow extends DataClass implements Insertable<CaptureDraftRow> {
     };
   }
 
-  CaptureDraftRow copyWith({
+  DraftCaptureRow copyWith({
     int? id,
     String? title,
     Priority? priority,
     Value<Day?> dueDate = const Value.absent(),
-  }) => CaptureDraftRow(
+  }) => DraftCaptureRow(
     id: id ?? this.id,
     title: title ?? this.title,
     priority: priority ?? this.priority,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
   );
-  CaptureDraftRow copyWithCompanion(CaptureDraftsCompanion data) {
-    return CaptureDraftRow(
+  DraftCaptureRow copyWithCompanion(DraftCapturesCompanion data) {
+    return DraftCaptureRow(
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
       priority: data.priority.present ? data.priority.value : this.priority,
@@ -717,7 +717,7 @@ class CaptureDraftRow extends DataClass implements Insertable<CaptureDraftRow> {
 
   @override
   String toString() {
-    return (StringBuffer('CaptureDraftRow(')
+    return (StringBuffer('DraftCaptureRow(')
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('priority: $priority, ')
@@ -731,31 +731,31 @@ class CaptureDraftRow extends DataClass implements Insertable<CaptureDraftRow> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is CaptureDraftRow &&
+      (other is DraftCaptureRow &&
           other.id == this.id &&
           other.title == this.title &&
           other.priority == this.priority &&
           other.dueDate == this.dueDate);
 }
 
-class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraftRow> {
+class DraftCapturesCompanion extends UpdateCompanion<DraftCaptureRow> {
   final Value<int> id;
   final Value<String> title;
   final Value<Priority> priority;
   final Value<Day?> dueDate;
-  const CaptureDraftsCompanion({
+  const DraftCapturesCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.priority = const Value.absent(),
     this.dueDate = const Value.absent(),
   });
-  CaptureDraftsCompanion.insert({
+  DraftCapturesCompanion.insert({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.priority = const Value.absent(),
     this.dueDate = const Value.absent(),
   });
-  static Insertable<CaptureDraftRow> custom({
+  static Insertable<DraftCaptureRow> custom({
     Expression<int>? id,
     Expression<String>? title,
     Expression<int>? priority,
@@ -769,13 +769,13 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraftRow> {
     });
   }
 
-  CaptureDraftsCompanion copyWith({
+  DraftCapturesCompanion copyWith({
     Value<int>? id,
     Value<String>? title,
     Value<Priority>? priority,
     Value<Day?>? dueDate,
   }) {
-    return CaptureDraftsCompanion(
+    return DraftCapturesCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
       priority: priority ?? this.priority,
@@ -794,12 +794,12 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraftRow> {
     }
     if (priority.present) {
       map['priority'] = Variable<int>(
-        $CaptureDraftsTable.$converterpriority.toSql(priority.value),
+        $DraftCapturesTable.$converterpriority.toSql(priority.value),
       );
     }
     if (dueDate.present) {
       map['due_date'] = Variable<String>(
-        $CaptureDraftsTable.$converterdueDaten.toSql(dueDate.value),
+        $DraftCapturesTable.$converterdueDaten.toSql(dueDate.value),
       );
     }
     return map;
@@ -807,7 +807,7 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraftRow> {
 
   @override
   String toString() {
-    return (StringBuffer('CaptureDraftsCompanion(')
+    return (StringBuffer('DraftCapturesCompanion(')
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('priority: $priority, ')
@@ -821,12 +821,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $TodosTable todos = $TodosTable(this);
-  late final $CaptureDraftsTable captureDrafts = $CaptureDraftsTable(this);
+  late final $DraftCapturesTable draftCaptures = $DraftCapturesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [todos, captureDrafts];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [todos, draftCaptures];
   @override
   DriftDatabaseOptions get options =>
       const DriftDatabaseOptions(storeDateTimeAsText: true);
@@ -1093,24 +1093,24 @@ typedef $$TodosTableProcessedTableManager =
       TodoRow,
       PrefetchHooks Function()
     >;
-typedef $$CaptureDraftsTableCreateCompanionBuilder =
-    CaptureDraftsCompanion Function({
+typedef $$DraftCapturesTableCreateCompanionBuilder =
+    DraftCapturesCompanion Function({
       Value<int> id,
       Value<String> title,
       Value<Priority> priority,
       Value<Day?> dueDate,
     });
-typedef $$CaptureDraftsTableUpdateCompanionBuilder =
-    CaptureDraftsCompanion Function({
+typedef $$DraftCapturesTableUpdateCompanionBuilder =
+    DraftCapturesCompanion Function({
       Value<int> id,
       Value<String> title,
       Value<Priority> priority,
       Value<Day?> dueDate,
     });
 
-class $$CaptureDraftsTableFilterComposer
-    extends Composer<_$AppDatabase, $CaptureDraftsTable> {
-  $$CaptureDraftsTableFilterComposer({
+class $$DraftCapturesTableFilterComposer
+    extends Composer<_$AppDatabase, $DraftCapturesTable> {
+  $$DraftCapturesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -1140,9 +1140,9 @@ class $$CaptureDraftsTableFilterComposer
       );
 }
 
-class $$CaptureDraftsTableOrderingComposer
-    extends Composer<_$AppDatabase, $CaptureDraftsTable> {
-  $$CaptureDraftsTableOrderingComposer({
+class $$DraftCapturesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DraftCapturesTable> {
+  $$DraftCapturesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -1170,9 +1170,9 @@ class $$CaptureDraftsTableOrderingComposer
   );
 }
 
-class $$CaptureDraftsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CaptureDraftsTable> {
-  $$CaptureDraftsTableAnnotationComposer({
+class $$DraftCapturesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DraftCapturesTable> {
+  $$DraftCapturesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -1192,42 +1192,42 @@ class $$CaptureDraftsTableAnnotationComposer
       $composableBuilder(column: $table.dueDate, builder: (column) => column);
 }
 
-class $$CaptureDraftsTableTableManager
+class $$DraftCapturesTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $CaptureDraftsTable,
-          CaptureDraftRow,
-          $$CaptureDraftsTableFilterComposer,
-          $$CaptureDraftsTableOrderingComposer,
-          $$CaptureDraftsTableAnnotationComposer,
-          $$CaptureDraftsTableCreateCompanionBuilder,
-          $$CaptureDraftsTableUpdateCompanionBuilder,
+          $DraftCapturesTable,
+          DraftCaptureRow,
+          $$DraftCapturesTableFilterComposer,
+          $$DraftCapturesTableOrderingComposer,
+          $$DraftCapturesTableAnnotationComposer,
+          $$DraftCapturesTableCreateCompanionBuilder,
+          $$DraftCapturesTableUpdateCompanionBuilder,
           (
-            CaptureDraftRow,
-            BaseReferences<_$AppDatabase, $CaptureDraftsTable, CaptureDraftRow>,
+            DraftCaptureRow,
+            BaseReferences<_$AppDatabase, $DraftCapturesTable, DraftCaptureRow>,
           ),
-          CaptureDraftRow,
+          DraftCaptureRow,
           PrefetchHooks Function()
         > {
-  $$CaptureDraftsTableTableManager(_$AppDatabase db, $CaptureDraftsTable table)
+  $$DraftCapturesTableTableManager(_$AppDatabase db, $DraftCapturesTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$CaptureDraftsTableFilterComposer($db: db, $table: table),
+              $$DraftCapturesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$CaptureDraftsTableOrderingComposer($db: db, $table: table),
+              $$DraftCapturesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$CaptureDraftsTableAnnotationComposer($db: db, $table: table),
+              $$DraftCapturesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<Priority> priority = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
-              }) => CaptureDraftsCompanion(
+              }) => DraftCapturesCompanion(
                 id: id,
                 title: title,
                 priority: priority,
@@ -1239,7 +1239,7 @@ class $$CaptureDraftsTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<Priority> priority = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
-              }) => CaptureDraftsCompanion.insert(
+              }) => DraftCapturesCompanion.insert(
                 id: id,
                 title: title,
                 priority: priority,
@@ -1248,11 +1248,11 @@ class $$CaptureDraftsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$CaptureDraftsTable, CaptureDraftRow>(table),
+                  e.readTable<$DraftCapturesTable, DraftCaptureRow>(table),
                   BaseReferences<
                     _$AppDatabase,
-                    $CaptureDraftsTable,
-                    CaptureDraftRow
+                    $DraftCapturesTable,
+                    DraftCaptureRow
                   >(db, table, e),
                 ),
               )
@@ -1262,21 +1262,21 @@ class $$CaptureDraftsTableTableManager
       );
 }
 
-typedef $$CaptureDraftsTableProcessedTableManager =
+typedef $$DraftCapturesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $CaptureDraftsTable,
-      CaptureDraftRow,
-      $$CaptureDraftsTableFilterComposer,
-      $$CaptureDraftsTableOrderingComposer,
-      $$CaptureDraftsTableAnnotationComposer,
-      $$CaptureDraftsTableCreateCompanionBuilder,
-      $$CaptureDraftsTableUpdateCompanionBuilder,
+      $DraftCapturesTable,
+      DraftCaptureRow,
+      $$DraftCapturesTableFilterComposer,
+      $$DraftCapturesTableOrderingComposer,
+      $$DraftCapturesTableAnnotationComposer,
+      $$DraftCapturesTableCreateCompanionBuilder,
+      $$DraftCapturesTableUpdateCompanionBuilder,
       (
-        CaptureDraftRow,
-        BaseReferences<_$AppDatabase, $CaptureDraftsTable, CaptureDraftRow>,
+        DraftCaptureRow,
+        BaseReferences<_$AppDatabase, $DraftCapturesTable, DraftCaptureRow>,
       ),
-      CaptureDraftRow,
+      DraftCaptureRow,
       PrefetchHooks Function()
     >;
 
@@ -1285,6 +1285,6 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$TodosTableTableManager get todos =>
       $$TodosTableTableManager(_db, _db.todos);
-  $$CaptureDraftsTableTableManager get captureDrafts =>
-      $$CaptureDraftsTableTableManager(_db, _db.captureDrafts);
+  $$DraftCapturesTableTableManager get draftCaptures =>
+      $$DraftCapturesTableTableManager(_db, _db.draftCaptures);
 }

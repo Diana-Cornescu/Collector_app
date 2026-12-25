@@ -1,8 +1,8 @@
 import '../domain/database_status.dart';
 import 'app_database.dart';
 
-class DriftDatabaseStatusRepository implements DatabaseStatusRepository {
-  DriftDatabaseStatusRepository(this._db);
+class DriftDatabaseStatusDataAccess implements DatabaseStatusDataAccess {
+  DriftDatabaseStatusDataAccess(this._db);
 
   final AppDatabase _db;
 

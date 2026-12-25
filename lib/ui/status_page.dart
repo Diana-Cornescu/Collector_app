@@ -4,16 +4,16 @@ import '../domain/database_status.dart';
 
 /// Temporary page, replaced by quick capture in phase 2.
 class StatusPage extends StatefulWidget {
-  const StatusPage({super.key, required this.repository});
+  const StatusPage({super.key, required this.dataAccess});
 
-  final DatabaseStatusRepository repository;
+  final DatabaseStatusDataAccess dataAccess;
 
   @override
   State<StatusPage> createState() => _StatusPageState();
 }
 
 class _StatusPageState extends State<StatusPage> {
-  late final _status = widget.repository.check();
+  late final _status = widget.dataAccess.check();
 
   @override
   Widget build(BuildContext context) {

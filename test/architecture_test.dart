@@ -83,7 +83,7 @@ export 'package:drift/drift.dart';
           "import '../domain/database_status.dart';\n"
           "import 'dart:async';";
       expect(badImports('lib/ui/page.dart', source), isEmpty);
-      expect(badImports('lib/data/repo.dart', source), isEmpty);
+      expect(badImports('lib/data/x.dart', source), isEmpty);
     });
   });
 }

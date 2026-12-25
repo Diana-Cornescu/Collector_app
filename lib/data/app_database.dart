@@ -8,7 +8,7 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Todos, CaptureDrafts])
+@DriftDatabase(tables: [Todos, DraftCaptures])
 class AppDatabase extends _$AppDatabase {
   /// Uses the app's own database file unless given another [executor].
   AppDatabase([QueryExecutor? executor])
@@ -22,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: stepByStep(
       from1To2: (m, schema) async {
         await m.createTable(schema.todos);
-        await m.createTable(schema.captureDraft);
+        await m.createTable(schema.draftCapture);
       },
     ),
     beforeOpen: (_) async {

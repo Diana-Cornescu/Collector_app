@@ -1,5 +1,5 @@
 import 'package:collector/data/app_database.dart';
-import 'package:collector/data/drift_database_status_repository.dart';
+import 'package:collector/data/drift_database_status_data_access.dart';
 import 'package:collector/domain/database_status.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -10,7 +10,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    final status = await DriftDatabaseStatusRepository(db).check();
+    final status = await DriftDatabaseStatusDataAccess(db).check();
 
     expect(status, isA<DatabaseReady>());
     expect((status as DatabaseReady).schemaVersion, 2);
@@ -21,7 +21,7 @@ void main() {
       LazyDatabase(() => throw StateError('storage unavailable')),
     );
 
-    final status = await DriftDatabaseStatusRepository(db).check();
+    final status = await DriftDatabaseStatusDataAccess(db).check();
 
     expect(status, isA<DatabaseFailed>());
     expect((status as DatabaseFailed).cause, contains('storage unavailable'));

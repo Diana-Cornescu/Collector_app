@@ -12,7 +12,7 @@
 - Data is stored in a database file on the phone and stays there when the app is closed.
 - The database has no tables yet, so nothing can be saved from the app.
 - The database refuses a child item whose parent does not exist.
-- Screens get data only through repositories, never from the database directly.
+- Screens get data only through the data access layer, never from the database directly.
 
 ## Versions
 

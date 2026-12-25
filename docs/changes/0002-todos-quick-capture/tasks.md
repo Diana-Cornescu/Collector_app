@@ -8,9 +8,9 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **2. Database version 2.** The two tables, the upgrade and its snapshot. Update the scoping doc and data model diagram to match.
   - Tests: a new database starts at version 2; a version 1 database upgrades to it; invalid priorities, empty titles, done but not archived, and a second draft row are all refused; the phase 1 database tests still pass.
   - Commit: `draft: add to-do and draft tables`
-- [ ] **3. Repositories.** To-dos and the capture draft, with the `uuid` package.
+- [x] **3. Data access.** To-dos and the draft capture, with the `uuid` package.
   - Tests: every action, and that the live lists update after it; ticking and putting back; edit times; actions on a to-do that no longer exists; adding clears the draft; a failed add keeps the draft and saves nothing; everything is still there after closing and reopening.
-  - Commit: `draft: add to-do repositories`
+  - Commit: `draft: add to-do data access`
 - [ ] **4. Example to-dos.**
   - Tests: added to an empty table; not added when any to-do exists, including an archived one; not added when turned off or in the real version.
   - Commit: `draft: add example to-dos`

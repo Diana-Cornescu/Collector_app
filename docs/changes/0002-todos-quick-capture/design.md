@@ -7,8 +7,8 @@ This follows the layout and the "Conventions for later phases" in the [0001 desi
 ```
 lib/
 ├── main.dart        connects the parts and adds the example data
-├── domain/          to-do model, capture draft, inbox order, repository interfaces
-├── data/            the two tables, the repositories, example data
+├── domain/          to-do model, draft capture, inbox order, data access interfaces
+├── data/            the two tables, the data access classes, example data
 └── ui/              start-up check, inbox, capture bar, edit page, archive page,
                      confirmation window
 ```
@@ -27,11 +27,11 @@ The phase 1 status page becomes the start-up check. It shows the progress circle
 | `due_date` | text, `YYYY-MM-DD` | optional |
 | `priority` | number | 0, 1 or 2; starts at 0 |
 | `archived` | yes/no | starts as no |
-| `created_at`, `last_edited_at` | UTC time as ISO text | set by the repository, to the millisecond |
+| `created_at`, `last_edited_at` | UTC time as ISO text | set by the data access layer, to the millisecond |
 
 The database enforces these rules itself, so a bug in a screen cannot save an invalid to-do.
 
-**`capture_draft`** has `title`, `priority` and `due_date`, and can hold only one row.
+**`draft_capture`** has `title`, `priority` and `due_date`, and can hold only one row.
 
 The upgrade from version 1 creates both tables. A version 2 snapshot is saved, and a test upgrades a version 1 database to it. Drift's setting for storing times as text is turned on in `build.yaml`. No table exists yet, so there is nothing to convert.
 
@@ -41,7 +41,9 @@ The upgrade from version 1 creates both tables. A version 2 snapshot is saved, a
 - **Inbox order:** priority from high to low, then newest first.
 - **Overdue:** the due date is before today in the phone's time zone. A to-do due today is not overdue. This is worked out again when the app returns to the screen, so it stays right after midnight.
 
-## Repositories
+## Data access
+
+This is the layer between the screens and the database. The 0001 design calls it the repository layer.
 
 **To-dos:** live lists of the inbox and the archive; add, edit, tick, archive, put back and delete.
 
@@ -49,13 +51,13 @@ The upgrade from version 1 creates both tables. A version 2 snapshot is saved, a
 - Every change updates `last_edited_at`. The archive is sorted by it, latest first.
 - Undo is the same action as putting back.
 
-**Capture draft:** read, save and clear. The draft is saved as you type. Adding a to-do and clearing the draft happen in one transaction, so closing the app at that moment can neither lose the to-do nor add it twice.
+**Draft capture:** read, save and clear. The draft is saved as you type. Adding a to-do and clearing the draft happen in one transaction, so closing the app at that moment can neither lose the to-do nor add it twice.
 
 The current time and new ids are passed in, so tests can control them.
 
 ## Screens
 
-- Screens receive repositories from `main.dart`. Flutter's own state handling is enough, so no state-management package is added.
+- Screens receive their data access from `main.dart`. Flutter's own state handling is enough, so no state-management package is added.
 - The lists build only the rows on screen, so they stay fast as they grow.
 - Dates use Flutter's standard date picker and date formatting.
 - The confirmation window is one shared function that takes the title, the text and the button label.
@@ -76,4 +78,4 @@ This was the latest version on pub.dev on 25 December 2026.
 
 ## Tests
 
-Repository tests run against real SQLite. Screen tests use stand-in repositories with no database.
+Data access tests run against real SQLite. Screen tests use stand-in data access with no database.
