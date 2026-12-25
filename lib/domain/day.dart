@@ -1,0 +1,49 @@
+/// A calendar date with no time or time zone, so it cannot shift when either
+/// changes.
+class Day implements Comparable<Day> {
+  /// Throws an [ArgumentError] if there is no such date.
+  Day(int year, int month, int day) : _date = DateTime.utc(year, month, day) {
+    if (_date.year != year || _date.month != month || _date.day != day) {
+      throw ArgumentError('No such date: $year-$month-$day');
+    }
+  }
+
+  /// The date shown by [time], in whichever time zone [time] is in.
+  Day.of(DateTime time) : this(time.year, time.month, time.day);
+
+  /// Reads `YYYY-MM-DD`. Throws a [FormatException] for anything else.
+  factory Day.parse(String text) {
+    final match = _pattern.firstMatch(text);
+    if (match == null) throw FormatException('Not a YYYY-MM-DD date', text);
+    try {
+      return Day(
+        int.parse(match[1]!),
+        int.parse(match[2]!),
+        int.parse(match[3]!),
+      );
+    } on ArgumentError {
+      throw FormatException('No such date', text);
+    }
+  }
+
+  static final _pattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+
+  final DateTime _date;
+
+  int get year => _date.year;
+  int get month => _date.month;
+  int get day => _date.day;
+
+  @override
+  int compareTo(Day other) => _date.compareTo(other._date);
+
+  @override
+  bool operator ==(Object other) => other is Day && other._date == _date;
+
+  @override
+  int get hashCode => _date.hashCode;
+
+  /// The date as `YYYY-MM-DD`.
+  @override
+  String toString() => _date.toIso8601String().substring(0, 10);
+}
