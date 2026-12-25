@@ -5,7 +5,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **1. To-do model and rules.** The to-do, the draft, title clean-up, inbox order and the overdue rule.
   - Tests: converting to and from JSON with and without optional fields; titles that are empty, only spaces, very long or several lines; order with mixed flags and equal times; due yesterday, today and tomorrow.
   - Commit: `draft: add to-do model and rules`
-- [ ] **2. Database version 2.** The two tables, the upgrade and its snapshot. Update the scoping doc and data model diagram to match.
+- [x] **2. Database version 2.** The two tables, the upgrade and its snapshot. Update the scoping doc and data model diagram to match.
   - Tests: a new database starts at version 2; a version 1 database upgrades to it; invalid priorities, empty titles, done but not archived, and a second draft row are all refused; the phase 1 database tests still pass.
   - Commit: `draft: add to-do and draft tables`
 - [ ] **3. Repositories.** To-dos and the capture draft, with the `uuid` package.

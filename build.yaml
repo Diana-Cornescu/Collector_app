@@ -7,3 +7,5 @@ targets:
             collector: lib/data/app_database.dart
           schema_dir: drift_schemas/
           test_dir: test/data/migrations/
+          # Times are saved as readable text, not numbers.
+          store_date_time_values_as_text: true

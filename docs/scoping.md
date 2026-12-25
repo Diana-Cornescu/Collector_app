@@ -90,7 +90,7 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 > ⚠️ **Scope flag:** this edges toward the *assigner* (planning) side rather than pure capture. Captured here so the idea isn't lost; decide later whether it lives in Collector or in the separate planning tool.
 
 ### Input and Output
-- **Input:** items the user types/dictates in — a title and optionally more detail, assigned to a project or left loose.
+- **Input:** items the user types/dictates in — a title, plus any optional attributes for its type (§1), assigned to a project or left loose.
 - **Output:** organized, retrievable lists — the inbox, items by project, and search/filter to pull something back out.
 - **Data stored:** the items themselves (goal / strategy / project / subtask / to-do / routine text, relationships, created & edited dates, done / not-done state). _(Where: see Data & Storage below — likely on-device/local.)_
 
@@ -173,6 +173,7 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 - **Routine** — repeatable, no schedule; `last_done` timestamp (blank until first done), `pinned`. (Done updates `last_done`; ticking never archives it.)
 - **Note** — free-text entry (`content`), with `linked_type` (project / goal / miscellaneous) + optional `linked_id`. Text only in v1. Also carries `id`, `archived`, `created_at`, `last_edited_at`.
 - **Shortlist** — a **separate table** so it can hold any item type: `item_type` + `item_id` (which item it points to), optional `decay_override` (per-item), `last_interaction`, `added_at`. Drives the decaying priority.
+- **Capture draft** — what has been typed into the capture box but not saved yet: `title`, `priority`, `due_date`. Only ever one row, so half-typed text survives closing the app.
 - **Settings** — app-wide: `max_pins` (default 4), `default_decay_days` (default 5). Both editable, not hard-coded.
 
 **Pins:** the `pinned` flag on goals, projects, to-dos, and routines, capped by `settings.max_pins`.
