@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:collector/domain/database_status.dart';
-import 'package:collector/ui/status_page.dart';
+import 'package:collector/ui/startup_check.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,21 +22,23 @@ void main() {
   late FakeDataAccess dataAccess;
   setUp(() => dataAccess = FakeDataAccess());
 
-  Future<void> open(WidgetTester tester) =>
-      tester.pumpWidget(MaterialApp(home: StatusPage(dataAccess: dataAccess)));
+  Future<void> open(WidgetTester tester) => tester.pumpWidget(
+    MaterialApp(
+      home: StartupCheck(dataAccess: dataAccess, child: const Text('the app')),
+    ),
+  );
 
   testWidgets('shows progress while the database opens', (tester) async {
     await open(tester);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Database ready'), findsNothing);
+    expect(find.text('the app'), findsNothing);
   });
 
-  testWidgets('shows ready and the version', (tester) async {
+  testWidgets('shows the app once the database is ready', (tester) async {
     await open(tester);
-    dataAccess.result.complete(const DatabaseReady(schemaVersion: 1));
+    dataAccess.result.complete(const DatabaseReady(schemaVersion: 2));
     await tester.pumpAndSettle();
-    expect(find.text('Database ready'), findsOneWidget);
-    expect(find.text('Version 1'), findsOneWidget);
+    expect(find.text('the app'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
@@ -48,7 +50,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('The database could not be opened'), findsOneWidget);
     expect(find.text('disk is full'), findsOneWidget);
-    expect(find.text('Database ready'), findsNothing);
+    expect(find.text('the app'), findsNothing);
   });
 
   testWidgets('a very long cause does not overflow the page', (tester) async {

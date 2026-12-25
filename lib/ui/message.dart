@@ -1,0 +1,65 @@
+import 'package:material_ui/material_ui.dart';
+
+/// A message in the middle of a page that has nothing else to show.
+class Message extends StatelessWidget {
+  const Message({super.key, required this.title, required this.detail});
+
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        spacing: 8,
+        children: [
+          Text(
+            title,
+            style: Theme.of(context).textTheme.headlineSmall,
+            textAlign: TextAlign.center,
+          ),
+          Text(detail, textAlign: TextAlign.center),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Shows [text] at the bottom of the page for a few seconds, replacing any
+/// earlier one. With [onUndo], it has an "Undo" button.
+void showNotice(
+  ScaffoldMessengerState messenger,
+  String text, {
+  VoidCallback? onUndo,
+}) {
+  messenger
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis),
+        action: onUndo == null
+            ? null
+            : SnackBarAction(label: 'Undo', onPressed: onUndo),
+        // With a button, it would otherwise stay until dismissed.
+        persist: false,
+      ),
+    );
+}
+
+/// Runs [change] and says so if it fails. Returns whether it worked.
+Future<bool> tryToSave(
+  ScaffoldMessengerState messenger,
+  Future<void> Function() change,
+) async {
+  try {
+    await change();
+    return true;
+  } catch (error, stack) {
+    debugPrint('$error\n$stack');
+    if (messenger.mounted) {
+      showNotice(messenger, 'That could not be saved. Try again.');
+    }
+    return false;
+  }
+}

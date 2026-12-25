@@ -14,7 +14,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **4. Example to-dos.**
   - Tests: added to an empty table; not added when any to-do exists, including an archived one; not added when turned off or in the real version.
   - Commit: `draft: add example to-dos`
-- [ ] **5. Inbox.** The start-up check and the list, with ticking and undo.
+- [x] **5. Inbox.** The start-up check and the list, with ticking and undo.
   - Tests: loading, error, empty and filled states; flags, dates and overdue shown correctly; long titles cut to two lines; tick and undo; 1,000 to-dos.
   - Commit: `draft: add inbox`
 - [ ] **6. Quick capture.** The bar at the bottom of the inbox.
