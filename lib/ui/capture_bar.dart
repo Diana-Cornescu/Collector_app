@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
 import '../domain/draft_capture.dart';
+import '../domain/item.dart';
 import '../domain/priority.dart';
-import '../domain/todo.dart';
 import '../domain/todo_data_access.dart';
 import 'message.dart';
 import 'todo_fields.dart';

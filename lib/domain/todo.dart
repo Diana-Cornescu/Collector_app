@@ -1,17 +1,18 @@
 import 'day.dart';
+import 'item.dart';
 import 'priority.dart';
 
 /// A one-off item. Ticking it off archives it.
-class Todo {
+class Todo extends Item {
   const Todo({
-    required this.id,
-    required this.title,
+    required super.id,
+    required super.title,
     required this.done,
     required this.dueDate,
     required this.priority,
-    required this.archived,
-    required this.createdAt,
-    required this.lastEditedAt,
+    required super.archived,
+    required super.createdAt,
+    required super.lastEditedAt,
   });
 
   factory Todo.fromJson(Map<String, Object?> json) => Todo(
@@ -28,16 +29,9 @@ class Todo {
     lastEditedAt: DateTime.parse(json['last_edited_at'] as String).toUtc(),
   );
 
-  final String id;
-  final String title;
   final bool done;
   final Day? dueDate;
   final Priority priority;
-  final bool archived;
-
-  /// In UTC, like [lastEditedAt].
-  final DateTime createdAt;
-  final DateTime lastEditedAt;
 
   /// Whether the due date is before [today]. Due today is not overdue.
   bool isOverdue(Day today) => (dueDate?.compareTo(today) ?? 0) < 0;
@@ -65,12 +59,6 @@ class Todo {
   @override
   String toString() => 'Todo${toJson()}';
 }
-
-final _lineBreaks = RegExp(r'[\r\n]+');
-
-/// [text] as a one-line title: line breaks become spaces, and spaces at both
-/// ends are removed. An empty result must not be saved.
-String cleanTitle(String text) => text.trim().replaceAll(_lineBreaks, ' ');
 
 /// [todos] in the order the inbox shows them: most flags first, then newest
 /// first.

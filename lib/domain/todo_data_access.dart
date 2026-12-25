@@ -1,12 +1,11 @@
 import 'day.dart';
 import 'draft_capture.dart';
+import 'item.dart';
 import 'priority.dart';
 import 'todo.dart';
 
-/// Saves and loads to-dos. Every change also updates the to-do's edit time.
-///
-/// Changing a to-do that no longer exists throws a [StateError].
-abstract interface class TodoDataAccess {
+/// Saves and loads to-dos.
+abstract interface class TodoDataAccess implements ItemDataAccess {
   /// Open to-dos in inbox order. Emits the new list after every change.
   Stream<List<Todo>> watchInbox();
 
@@ -30,11 +29,10 @@ abstract interface class TodoDataAccess {
   Future<void> tick(String id);
 
   /// Archives a to-do without marking it as done.
+  @override
   Future<void> archive(String id);
 
   /// Returns an archived to-do to the inbox as open. Also undoes [tick].
+  @override
   Future<void> putBack(String id);
-
-  /// Removes a to-do for good. Does nothing if it is already gone.
-  Future<void> delete(String id);
 }

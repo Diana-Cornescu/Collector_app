@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collector/domain/day.dart';
 import 'package:collector/domain/draft_capture.dart';
+import 'package:collector/domain/item.dart';
 import 'package:collector/domain/priority.dart';
 import 'package:collector/domain/todo.dart';
 import 'package:collector/domain/todo_data_access.dart';

@@ -7,20 +7,24 @@ import '../domain/priority.dart';
 // snapshots leave out anything else. `date()` in SQLite rewrites or drops
 // whatever is not a real `YYYY-MM-DD` date, so the comparison refuses it.
 
-@DataClassName('TodoRow')
-class Todos extends Table {
+/// The columns every item has.
+abstract class ItemTable extends Table {
   TextColumn get id => text()();
   TextColumn get title => text()();
-  BoolColumn get done => boolean().withDefault(const Constant(false))();
-  TextColumn get dueDate => text().map(const DayConverter()).nullable()();
-  IntColumn get priority =>
-      integer().map(const PriorityConverter()).withDefault(const Constant(0))();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get lastEditedAt => dateTime()();
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('TodoRow')
+class Todos extends ItemTable {
+  BoolColumn get done => boolean().withDefault(const Constant(false))();
+  TextColumn get dueDate => text().map(const DayConverter()).nullable()();
+  IntColumn get priority =>
+      integer().map(const PriorityConverter()).withDefault(const Constant(0))();
 
   @override
   List<String> get customConstraints => [

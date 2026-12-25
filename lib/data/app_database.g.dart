@@ -26,38 +26,6 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _doneMeta = const VerificationMeta('done');
-  @override
-  late final GeneratedColumn<bool> done = GeneratedColumn<bool>(
-    'done',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("done" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<Day?, String> dueDate =
-      GeneratedColumn<String>(
-        'due_date',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      ).withConverter<Day?>($TodosTable.$converterdueDaten);
-  @override
-  late final GeneratedColumnWithTypeConverter<Priority, int> priority =
-      GeneratedColumn<int>(
-        'priority',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: false,
-        defaultValue: const Constant(0),
-      ).withConverter<Priority>($TodosTable.$converterpriority);
   static const VerificationMeta _archivedMeta = const VerificationMeta(
     'archived',
   );
@@ -95,16 +63,48 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _doneMeta = const VerificationMeta('done');
+  @override
+  late final GeneratedColumn<bool> done = GeneratedColumn<bool>(
+    'done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Day?, String> dueDate =
+      GeneratedColumn<String>(
+        'due_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Day?>($TodosTable.$converterdueDaten);
+  @override
+  late final GeneratedColumnWithTypeConverter<Priority, int> priority =
+      GeneratedColumn<int>(
+        'priority',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      ).withConverter<Priority>($TodosTable.$converterpriority);
   @override
   List<GeneratedColumn> get $columns => [
     id,
     title,
-    done,
-    dueDate,
-    priority,
     archived,
     createdAt,
     lastEditedAt,
+    done,
+    dueDate,
+    priority,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -131,12 +131,6 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
-    if (data.containsKey('done')) {
-      context.handle(
-        _doneMeta,
-        done.isAcceptableOrUnknown(data['done']!, _doneMeta),
-      );
-    }
     if (data.containsKey('archived')) {
       context.handle(
         _archivedMeta,
@@ -162,6 +156,12 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
     } else if (isInserting) {
       context.missing(_lastEditedAtMeta);
     }
+    if (data.containsKey('done')) {
+      context.handle(
+        _doneMeta,
+        done.isAcceptableOrUnknown(data['done']!, _doneMeta),
+      );
+    }
     return context;
   }
 
@@ -179,6 +179,18 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      lastEditedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_edited_at'],
+      )!,
       done: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}done'],
@@ -195,18 +207,6 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
           data['${effectivePrefix}priority'],
         )!,
       ),
-      archived: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}archived'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      lastEditedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_edited_at'],
-      )!,
     );
   }
 
@@ -225,27 +225,30 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
 class TodoRow extends DataClass implements Insertable<TodoRow> {
   final String id;
   final String title;
-  final bool done;
-  final Day? dueDate;
-  final Priority priority;
   final bool archived;
   final DateTime createdAt;
   final DateTime lastEditedAt;
+  final bool done;
+  final Day? dueDate;
+  final Priority priority;
   const TodoRow({
     required this.id,
     required this.title,
-    required this.done,
-    this.dueDate,
-    required this.priority,
     required this.archived,
     required this.createdAt,
     required this.lastEditedAt,
+    required this.done,
+    this.dueDate,
+    required this.priority,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['title'] = Variable<String>(title);
+    map['archived'] = Variable<bool>(archived);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['last_edited_at'] = Variable<DateTime>(lastEditedAt);
     map['done'] = Variable<bool>(done);
     if (!nullToAbsent || dueDate != null) {
       map['due_date'] = Variable<String>(
@@ -257,9 +260,6 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
         $TodosTable.$converterpriority.toSql(priority),
       );
     }
-    map['archived'] = Variable<bool>(archived);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['last_edited_at'] = Variable<DateTime>(lastEditedAt);
     return map;
   }
 
@@ -267,14 +267,14 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     return TodosCompanion(
       id: Value(id),
       title: Value(title),
+      archived: Value(archived),
+      createdAt: Value(createdAt),
+      lastEditedAt: Value(lastEditedAt),
       done: Value(done),
       dueDate: dueDate == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDate),
       priority: Value(priority),
-      archived: Value(archived),
-      createdAt: Value(createdAt),
-      lastEditedAt: Value(lastEditedAt),
     );
   }
 
@@ -286,12 +286,12 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     return TodoRow(
       id: serializer.fromJson<String>(json['id']),
       title: serializer.fromJson<String>(json['title']),
-      done: serializer.fromJson<bool>(json['done']),
-      dueDate: serializer.fromJson<Day?>(json['dueDate']),
-      priority: serializer.fromJson<Priority>(json['priority']),
       archived: serializer.fromJson<bool>(json['archived']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       lastEditedAt: serializer.fromJson<DateTime>(json['lastEditedAt']),
+      done: serializer.fromJson<bool>(json['done']),
+      dueDate: serializer.fromJson<Day?>(json['dueDate']),
+      priority: serializer.fromJson<Priority>(json['priority']),
     );
   }
   @override
@@ -300,46 +300,46 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'title': serializer.toJson<String>(title),
-      'done': serializer.toJson<bool>(done),
-      'dueDate': serializer.toJson<Day?>(dueDate),
-      'priority': serializer.toJson<Priority>(priority),
       'archived': serializer.toJson<bool>(archived),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'lastEditedAt': serializer.toJson<DateTime>(lastEditedAt),
+      'done': serializer.toJson<bool>(done),
+      'dueDate': serializer.toJson<Day?>(dueDate),
+      'priority': serializer.toJson<Priority>(priority),
     };
   }
 
   TodoRow copyWith({
     String? id,
     String? title,
-    bool? done,
-    Value<Day?> dueDate = const Value.absent(),
-    Priority? priority,
     bool? archived,
     DateTime? createdAt,
     DateTime? lastEditedAt,
+    bool? done,
+    Value<Day?> dueDate = const Value.absent(),
+    Priority? priority,
   }) => TodoRow(
     id: id ?? this.id,
     title: title ?? this.title,
-    done: done ?? this.done,
-    dueDate: dueDate.present ? dueDate.value : this.dueDate,
-    priority: priority ?? this.priority,
     archived: archived ?? this.archived,
     createdAt: createdAt ?? this.createdAt,
     lastEditedAt: lastEditedAt ?? this.lastEditedAt,
+    done: done ?? this.done,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    priority: priority ?? this.priority,
   );
   TodoRow copyWithCompanion(TodosCompanion data) {
     return TodoRow(
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
-      done: data.done.present ? data.done.value : this.done,
-      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
-      priority: data.priority.present ? data.priority.value : this.priority,
       archived: data.archived.present ? data.archived.value : this.archived,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       lastEditedAt: data.lastEditedAt.present
           ? data.lastEditedAt.value
           : this.lastEditedAt,
+      done: data.done.present ? data.done.value : this.done,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      priority: data.priority.present ? data.priority.value : this.priority,
     );
   }
 
@@ -348,12 +348,12 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     return (StringBuffer('TodoRow(')
           ..write('id: $id, ')
           ..write('title: $title, ')
-          ..write('done: $done, ')
-          ..write('dueDate: $dueDate, ')
-          ..write('priority: $priority, ')
           ..write('archived: $archived, ')
           ..write('createdAt: $createdAt, ')
-          ..write('lastEditedAt: $lastEditedAt')
+          ..write('lastEditedAt: $lastEditedAt, ')
+          ..write('done: $done, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('priority: $priority')
           ..write(')'))
         .toString();
   }
@@ -362,12 +362,12 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
   int get hashCode => Object.hash(
     id,
     title,
-    done,
-    dueDate,
-    priority,
     archived,
     createdAt,
     lastEditedAt,
+    done,
+    dueDate,
+    priority,
   );
   @override
   bool operator ==(Object other) =>
@@ -375,44 +375,44 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
       (other is TodoRow &&
           other.id == this.id &&
           other.title == this.title &&
-          other.done == this.done &&
-          other.dueDate == this.dueDate &&
-          other.priority == this.priority &&
           other.archived == this.archived &&
           other.createdAt == this.createdAt &&
-          other.lastEditedAt == this.lastEditedAt);
+          other.lastEditedAt == this.lastEditedAt &&
+          other.done == this.done &&
+          other.dueDate == this.dueDate &&
+          other.priority == this.priority);
 }
 
 class TodosCompanion extends UpdateCompanion<TodoRow> {
   final Value<String> id;
   final Value<String> title;
-  final Value<bool> done;
-  final Value<Day?> dueDate;
-  final Value<Priority> priority;
   final Value<bool> archived;
   final Value<DateTime> createdAt;
   final Value<DateTime> lastEditedAt;
+  final Value<bool> done;
+  final Value<Day?> dueDate;
+  final Value<Priority> priority;
   final Value<int> rowid;
   const TodosCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
-    this.done = const Value.absent(),
-    this.dueDate = const Value.absent(),
-    this.priority = const Value.absent(),
     this.archived = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.lastEditedAt = const Value.absent(),
+    this.done = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.priority = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TodosCompanion.insert({
     required String id,
     required String title,
-    this.done = const Value.absent(),
-    this.dueDate = const Value.absent(),
-    this.priority = const Value.absent(),
     this.archived = const Value.absent(),
     required DateTime createdAt,
     required DateTime lastEditedAt,
+    this.done = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.priority = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -421,23 +421,23 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
   static Insertable<TodoRow> custom({
     Expression<String>? id,
     Expression<String>? title,
-    Expression<bool>? done,
-    Expression<String>? dueDate,
-    Expression<int>? priority,
     Expression<bool>? archived,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? lastEditedAt,
+    Expression<bool>? done,
+    Expression<String>? dueDate,
+    Expression<int>? priority,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (title != null) 'title': title,
-      if (done != null) 'done': done,
-      if (dueDate != null) 'due_date': dueDate,
-      if (priority != null) 'priority': priority,
       if (archived != null) 'archived': archived,
       if (createdAt != null) 'created_at': createdAt,
       if (lastEditedAt != null) 'last_edited_at': lastEditedAt,
+      if (done != null) 'done': done,
+      if (dueDate != null) 'due_date': dueDate,
+      if (priority != null) 'priority': priority,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -445,23 +445,23 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
   TodosCompanion copyWith({
     Value<String>? id,
     Value<String>? title,
-    Value<bool>? done,
-    Value<Day?>? dueDate,
-    Value<Priority>? priority,
     Value<bool>? archived,
     Value<DateTime>? createdAt,
     Value<DateTime>? lastEditedAt,
+    Value<bool>? done,
+    Value<Day?>? dueDate,
+    Value<Priority>? priority,
     Value<int>? rowid,
   }) {
     return TodosCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
-      done: done ?? this.done,
-      dueDate: dueDate ?? this.dueDate,
-      priority: priority ?? this.priority,
       archived: archived ?? this.archived,
       createdAt: createdAt ?? this.createdAt,
       lastEditedAt: lastEditedAt ?? this.lastEditedAt,
+      done: done ?? this.done,
+      dueDate: dueDate ?? this.dueDate,
+      priority: priority ?? this.priority,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -474,6 +474,15 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (lastEditedAt.present) {
+      map['last_edited_at'] = Variable<DateTime>(lastEditedAt.value);
     }
     if (done.present) {
       map['done'] = Variable<bool>(done.value);
@@ -488,15 +497,6 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
         $TodosTable.$converterpriority.toSql(priority.value),
       );
     }
-    if (archived.present) {
-      map['archived'] = Variable<bool>(archived.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (lastEditedAt.present) {
-      map['last_edited_at'] = Variable<DateTime>(lastEditedAt.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -508,12 +508,12 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     return (StringBuffer('TodosCompanion(')
           ..write('id: $id, ')
           ..write('title: $title, ')
-          ..write('done: $done, ')
-          ..write('dueDate: $dueDate, ')
-          ..write('priority: $priority, ')
           ..write('archived: $archived, ')
           ..write('createdAt: $createdAt, ')
           ..write('lastEditedAt: $lastEditedAt, ')
+          ..write('done: $done, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('priority: $priority, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -835,23 +835,23 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$TodosTableCreateCompanionBuilder = TodosCompanion Function({
   required String id,
   required String title,
-  Value<bool> done,
-  Value<Day?> dueDate,
-  Value<Priority> priority,
   Value<bool> archived,
   required DateTime createdAt,
   required DateTime lastEditedAt,
+  Value<bool> done,
+  Value<Day?> dueDate,
+  Value<Priority> priority,
   Value<int> rowid,
 });
 typedef $$TodosTableUpdateCompanionBuilder = TodosCompanion Function({
   Value<String> id,
   Value<String> title,
-  Value<bool> done,
-  Value<Day?> dueDate,
-  Value<Priority> priority,
   Value<bool> archived,
   Value<DateTime> createdAt,
   Value<DateTime> lastEditedAt,
+  Value<bool> done,
+  Value<Day?> dueDate,
+  Value<Priority> priority,
   Value<int> rowid,
 });
 
@@ -873,6 +873,21 @@ class $$TodosTableFilterComposer extends Composer<_$AppDatabase, $TodosTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastEditedAt => $composableBuilder(
+    column: $table.lastEditedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<bool> get done => $composableBuilder(
     column: $table.done,
     builder: (column) => ColumnFilters(column),
@@ -889,21 +904,6 @@ class $$TodosTableFilterComposer extends Composer<_$AppDatabase, $TodosTable> {
         column: $table.priority,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
-
-  ColumnFilters<bool> get archived => $composableBuilder(
-    column: $table.archived,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get lastEditedAt => $composableBuilder(
-    column: $table.lastEditedAt,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$TodosTableOrderingComposer
@@ -925,21 +925,6 @@ class $$TodosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get done => $composableBuilder(
-    column: $table.done,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get dueDate => $composableBuilder(
-    column: $table.dueDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get priority => $composableBuilder(
-    column: $table.priority,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<bool> get archived => $composableBuilder(
     column: $table.archived,
     builder: (column) => ColumnOrderings(column),
@@ -952,6 +937,21 @@ class $$TodosTableOrderingComposer
 
   ColumnOrderings<DateTime> get lastEditedAt => $composableBuilder(
     column: $table.lastEditedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+    column: $table.priority,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -971,15 +971,6 @@ class $$TodosTableAnnotationComposer
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<bool> get done =>
-      $composableBuilder(column: $table.done, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<Day?, String> get dueDate =>
-      $composableBuilder(column: $table.dueDate, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<Priority, int> get priority =>
-      $composableBuilder(column: $table.priority, builder: (column) => column);
-
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
 
@@ -990,6 +981,15 @@ class $$TodosTableAnnotationComposer
     column: $table.lastEditedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get done =>
+      $composableBuilder(column: $table.done, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Day?, String> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Priority, int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
 }
 
 class $$TodosTableTableManager
@@ -1022,44 +1022,44 @@ class $$TodosTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
-                Value<bool> done = const Value.absent(),
-                Value<Day?> dueDate = const Value.absent(),
-                Value<Priority> priority = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> lastEditedAt = const Value.absent(),
+                Value<bool> done = const Value.absent(),
+                Value<Day?> dueDate = const Value.absent(),
+                Value<Priority> priority = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TodosCompanion(
                 id: id,
                 title: title,
-                done: done,
-                dueDate: dueDate,
-                priority: priority,
                 archived: archived,
                 createdAt: createdAt,
                 lastEditedAt: lastEditedAt,
+                done: done,
+                dueDate: dueDate,
+                priority: priority,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
                 required String title,
-                Value<bool> done = const Value.absent(),
-                Value<Day?> dueDate = const Value.absent(),
-                Value<Priority> priority = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime lastEditedAt,
+                Value<bool> done = const Value.absent(),
+                Value<Day?> dueDate = const Value.absent(),
+                Value<Priority> priority = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TodosCompanion.insert(
                 id: id,
                 title: title,
-                done: done,
-                dueDate: dueDate,
-                priority: priority,
                 archived: archived,
                 createdAt: createdAt,
                 lastEditedAt: lastEditedAt,
+                done: done,
+                dueDate: dueDate,
+                priority: priority,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
