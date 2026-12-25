@@ -39,9 +39,9 @@ The project is built with Flutter 3.50.4, the latest stable version, and needs t
 
 ## Development and real versions
 
-Debug builds get the app id suffix `.dev` and the name "Collector Dev", so they have their own database and install beside the real app.
+Debug builds get the app id suffix `.dev` and the name "Collector Dev", so they have their own database and can sit beside the real app. Only Collector Dev is used until the release phase.
 
-The app id is `dev.snz.collector`. It should not change after phase 2, because Android treats a new id as a new app with an empty database.
+The app id is `dev.snz.collector`. It should not change once the real version is in use, because Android treats a new id as a new app with an empty database.
 
 The release build does not request internet permission. Android's backup runs outside the app and does not need it.
 
@@ -49,8 +49,7 @@ The release build does not request internet permission. Android's backup runs ou
 
 - `allowBackup` is on for the real version and off for the development one.
 - The database file is in the app's documents folder, which Android's backup includes by default.
-- The real version is signed with its own key, not Flutter's default debug key, which differs on every computer. An update signed with another key will not install over the app. The key and its password stay out of the project folder and out of git, in `.collector-signing` in your user folder. `tool/create_signing_key.dart` creates them once and refuses to replace them. A release build without the key stops with a message.
-- The real version is installed with `adb install -r`, which keeps its data. `flutter install` removes the old app and its data first.
+- Until the release phase, both versions use the key Flutter creates automatically on the computer. The release phase decides which key the real version keeps, because changing it afterwards means reinstalling the app.
 
 ## Conventions for later phases
 

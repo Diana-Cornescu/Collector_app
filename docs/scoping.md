@@ -298,6 +298,7 @@ Build order only — the "what" and the sequence, deliberately **no dates and no
 7. **Shortlist** — with the decaying priority and its decay setting.
 8. **Notes.**
 9. **Export** — SQL dump to a location you choose.
+10. **Release** — the first real version on your phone: choose its signing key, install it, and test that a backup restores. Until then, only the development version is used.
 
 Scoping & design is complete; the build starts at phase 1.
 

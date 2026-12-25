@@ -4,8 +4,8 @@ Worked in order, straight through, once the proposal is approved. In each task t
 
 - [x] **1. Create the Flutter project.** Android only, at the project root, with the packages and folders from the design. Start version history (git) if the folder has none.
   - Tests: the import rules between `domain/`, `data/` and `ui/`.
-- [x] **2. Set up the two versions.** App id, separate development version, signing key for the real version, and backup on for the real version only.
-  - Check: both build; the real one has backup on, no internet permission, and is signed with its own key; the key is not in the project folder.
+- [x] **2. Set up the two versions.** App id, separate development version, and backup on for the real version only.
+  - Check: both build; the real one has backup on and no internet permission.
 - [x] **3. Database.**
   - Tests: opens when no file exists; opens again after closing; starts at version 1; foreign keys are on after every open; a damaged file gives a clear error and is not overwritten.
   - Save the version 1 schema snapshot.

@@ -1,16 +1,7 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-}
-
-// Signing details for the real version. They live outside the project on purpose.
-// Created by: dart run tool/create_signing_key.dart
-val signingFile = File(System.getProperty("user.home"), ".collector-signing/key.properties")
-val signing = Properties().apply {
-    if (signingFile.exists()) signingFile.reader().use { load(it) }
 }
 
 android {
@@ -40,17 +31,6 @@ android {
         manifestPlaceholders["allowBackup"] = "true"
     }
 
-    signingConfigs {
-        if (signingFile.exists()) {
-            create("release") {
-                storeFile = signingFile.resolveSibling(signing.getProperty("storeFile"))
-                storePassword = signing.getProperty("password")
-                keyAlias = signing.getProperty("keyAlias")
-                keyPassword = signing.getProperty("password")
-            }
-        }
-    }
-
     buildTypes {
         // Development versions install beside the real one, with their own data.
         for (name in listOf("debug", "profile")) {
@@ -61,19 +41,8 @@ android {
             }
         }
         release {
-            signingConfig = signingConfigs.findByName("release")
-        }
-    }
-}
-
-// Without this, a missing key would produce an unsigned app that will not install.
-tasks.matching { it.name == "preReleaseBuild" }.configureEach {
-    doFirst {
-        if (!signingFile.exists()) {
-            throw GradleException(
-                "No signing key found at $signingFile. " +
-                    "Create it once with: dart run tool/create_signing_key.dart"
-            )
+            // Flutter's automatic key. The final choice is made in the release phase.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }

@@ -1,7 +1,7 @@
 # 0001 Skeleton
 
-**Status:** built. Waiting for your check with [manual-check.md](manual-check.md).
-**Covers:** phase 1 in [section 9 of the scoping doc](../../scoping.md#9-build-phases).
+**Status:** done. Accepted on 24 December 2026.
+**Covers:** phase 1 in [section 9 of the scoping doc](../../../scoping.md#9-build-phases).
 
 ## Why
 
@@ -14,7 +14,7 @@ It also sets the things that are awkward to change once your real to-dos are in 
 1. **A Flutter app that installs and opens on your phone.** It has one temporary page that says whether the database is ready. Phase 2 replaces it.
 2. **An empty database** that opens offline and can be upgraded safely by each later phase.
 3. **The repository layer**, with one small repository that reports the database's status to that page. Each later phase adds its own repository the same way.
-4. **Two versions of the app**, a real one and a development one, which install side by side with separate data. Example data will only ever go into the development one.
+4. **Two versions of the app**, a real one and a development one, with separate data. Only the development one is used until the release phase. Example data will only ever go into it.
 5. **Android's built-in backup left on** for the real version.
 
 ## What comes later
@@ -32,17 +32,20 @@ Each phase adds only the tables, fields and example data it needs.
 | 7. Shortlist | the shortlist; the decay setting | shortlisted items |
 | 8. Notes | notes | notes |
 | 9. Export | nothing | none |
+| 10. Release | nothing | none |
 
 The confirmation window before a delete first appears in phase 2, with the first thing you can delete. Every later phase uses it too.
 
 ## Good to know about the backup
 
+This applies to the real version, from the release phase on. Collector Dev is not backed up.
+
 - It only works if backup is turned on in your phone's settings.
 - Android chooses when it runs: at most about once a day, normally on Wi-Fi while the phone is idle. Anything added since the last backup can be lost.
 - It keeps only the latest copy, and stops if the app's data passes 25 MB, which is far more than text items should need.
-- Restoring only works for an app signed with the same key. This change creates that key, and **you will need to keep a copy of it somewhere safe.**
+- Restoring only works for an app signed with the same key. The release phase settles which key that is.
 
-Source: [Android's Auto Backup guide](https://developer.android.com/identity/data/autobackup), except the signing point, which the guide does not cover and I will confirm by testing a restore in phase 2, once there is data to restore.
+Source: [Android's Auto Backup guide](https://developer.android.com/identity/data/autobackup), except the signing point, which the guide does not cover and will be confirmed by testing a restore in the release phase.
 
 ## How you will check it
 
@@ -50,8 +53,7 @@ Source: [Android's Auto Backup guide](https://developer.android.com/identity/dat
 
 - the development app opens and says the database is ready;
 - it says the same after you close and reopen it;
-- the real version installs beside it, under a different name;
-- both open in airplane mode;
+- it opens in airplane mode;
 - the automated tests pass.
 
 ## Done when
