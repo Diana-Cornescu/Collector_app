@@ -46,7 +46,7 @@ Current workaround: to-dos spread across notes apps, email, and to-do lists. _(O
 ### Item types & structure
 Four **top-level types**, all at the same level, all captured into the one consolidated inbox:
 
-- **Goals:** long-term, ongoing aims (finance, health, "get a job"). Children are **strategies** — the different approaches you might take. For "get a job," strategies could be networking, or résumé tailoring, etc. Each strategy is saved as its own line, carrying a **status** (have you tried it yet — tried / not tried), an **outcome** indicator (worked / didn't / mixed), and an **optional free-text detail** explaining *why* it worked or didn't — almost an experiment log of approaches.
+- **Goals:** long-term, ongoing aims (finance, health, "get a job"). Children are **strategies** — the different approaches you might take. For "get a job," strategies could be networking, or résumé tailoring, etc. Each strategy is saved as its own line, carrying a **status** (have you tried it yet — tried / not tried), an **outcome** indicator (worked / didn't / mixed), and an **optional free-text detail** explaining *why* it worked or didn't — almost an experiment log of approaches. A strategy can also have an optional **check-in date**: a day to look at how it's going, not a deadline. The outcome stays blank until there is one to record.
 - **Projects:** concrete undertakings with a defined thing to finish (e.g. "build the Collector app"). Children are **subtasks / steps** toward completion. A project **can** have an **end date but doesn't need one** (optional). It can optionally **link to a goal** it serves, but can also stand alone.
 - **To-dos:** one-off loose items that need no umbrella category — "remember to take out this package." Dropped straight into the inbox. **Ticking a to-do off removes it from the pool for good → it goes to archive.**
 - **Routines:** repeatable things with **no fixed schedule** (deliberate — set recurring dates have never worked for you). You tick a routine when you actually do it; instead of vanishing it **returns to the routines list showing "last done X days ago,"** sorted by time-since-last-done so the stalest float to the top and freshly-done ones sink. Nothing nags you on a set day — you just see at a glance what's getting stale (e.g. laundry). Pull one onto the active shortlist when it's time; it slides back afterward.
@@ -69,8 +69,18 @@ Four **top-level types**, all at the same level, all captured into the one conso
 
 ### Item actions & attributes
 Apply across item types:
-- **Actions:** **archive**, edit, delete. (Archiving matters especially for strategies — keep a record of what was tried and what worked, without cluttering the active view.)
-- **Optional attributes:** **due date**, and **priority** expressed as flags — **none, one flag, or two flags** (an escalating urgency marker; two flags = most urgent). Neither required.
+- **Actions:** **archive**, edit, delete. (Archiving matters especially for strategies — keep a record of what was tried and what worked, without cluttering the active view.) Any item can be archived by hand, routines included, and unarchived later.
+- **Destructive actions need confirmation:** anything that permanently removes data, such as a delete, first opens a confirmation window that says what will be removed, including any children. Archiving can be undone, so it doesn't need one.
+- **What a delete or archive affects:**
+  - Deleting a goal deletes its strategies; deleting a project deletes its subtasks.
+  - Projects linked to a deleted goal stay and become standalone. Notes on a deleted goal or project stay and become miscellaneous.
+  - A deleted item also leaves the shortlist.
+  - Archiving a goal or project leaves its children attached and unchanged, so they come back with it. Projects linked to an archived goal stay active.
+- **Optional attributes** (none required):
+  - **Priority**, expressed as flags — **none, one flag, or two flags** (an escalating urgency marker; two flags = most urgent): to-dos, subtasks, and strategies.
+  - **Due date:** to-dos and subtasks.
+  - **Check-in date:** strategies.
+  - Projects have their optional end date instead. Goals and routines have no priority or dates: goals are ongoing, and routines deliberately have no schedule.
 - **Links:** optional project ↔ goal linkage.
 
 ### Active shortlist (separate screen)
@@ -90,7 +100,7 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 | Platform              | Android | Built for your Android phone                                |
 | Capture speed         |        | Must be fast — ideally droppable in a few seconds           |
 | Offline               | Yes    | Fully offline in v1 — no internet required                  |
-| Privacy / data        | On-device | All data local on the phone; no accounts, no cloud (v1)  |
+| Privacy / data        | On-device | Data is stored on the phone; no accounts and no backend (v1). Android's built-in backup stays on as a safety net, so a copy may be kept in your Google account. |
 | Performance           |        | Snappy with a large/growing list of items                   |
 | Home-screen widgets   | Limited (accepted) | Built in Flutter, not Android's native widget toolkit, so home-screen widgets require extra native bridging — we've chosen not to prioritize them (the phone currently uses none). Remain possible later via `home_widget`. |
 
@@ -116,12 +126,12 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 - Done semantics: one-off to-dos archive on completion; routines return to a **routines list sorted by "last done"** (stalest on top).
 - Link a project to a goal it serves (optional — projects can stand alone).
 - **Notes:** free-text jottings linked to a goal or project, or left miscellaneous — for ideas that aren't to-dos yet (text only in v1).
-- Item actions: **archive**, edit, delete.
-- Optional per-item attributes: **due date** and **priority** — none / one flag / two flags (neither required).
+- Item actions: **archive**, edit, delete — with a confirmation window before anything destructive.
+- Optional per-item attributes: **priority** (none / one flag / two flags) on to-dos, subtasks, and strategies; a **due date** on to-dos and subtasks; a **check-in date** on strategies.
 - **Active shortlist** screen with **decaying priority** — stale items fall back to source automatically *(scope-flagged; see §1)*.
 - **Export your data** as a **SQL dump** to a location you choose (e.g. a cloud folder like Google Drive) — a portable, durable record you control.
 - **(Wanted, likely later):** home-screen **quick-capture widget** and **local reminders** — see the stack note in §6.
-- **Seed / dummy data (development):** on a fresh/empty database the app pre-populates **example** goals, projects, strategies, subtasks, to-dos, routines, and notes, so screens show realistic content while building and I'm not re-typing gibberish every launch. A **dev convenience** — easy to turn off / not meant to ship as real user data.
+- **Seed / dummy data (development):** the development version of the app fills empty tables with **example** items, so screens show realistic content while building and I'm not re-typing gibberish every launch. Each type's examples arrive in the phase that builds that type. A **dev convenience** — easy to turn off, and never added to the real version of the app.
 
 ### Navigation & retrieval (how you get items back out)
 - **Primary view = browse by goal and project.** This is the original vision and the main way to find things — opening the app, you scroll through your goals and projects — *not* a search-first design.
@@ -137,7 +147,8 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 
 ### v1 decision
 - **Local SQLite via Drift (the Flutter/Dart persistence layer) on the phone — fully offline: no internet, no accounts, no backend.** Priority is getting a working prototype.
-- **Backup / export:** the user can export their data as a **SQL dump** and **choose where it goes** — the destination is up to them (e.g. a cloud folder like Google Drive for a durable off-app record, or anywhere else). Lets data survive a reset, reinstall, or device change.
+- **Backup:** Android's built-in app backup stays on. When backup is enabled on the phone, Android saves a copy of the app's data to your Google account and restores it when the app is reinstalled. It is a safety net, not a guarantee: Android decides when it runs and keeps only the latest copy.
+- **Export:** the user can export their data as a **SQL dump** and **choose where it goes** — the destination is up to them (e.g. a cloud folder like Google Drive for a durable off-app record, or anywhere else). Lets data survive a reset, reinstall, or device change.
 
 ### Architecture principle: repository / data-access layer  *(core decision, adopted from v1)*
 All data access goes through a **repository** — a middleman interface. Screens and business logic ask the repository for what they need (e.g. "give me the open tasks"); they **never read or write the database directly**.
@@ -147,21 +158,21 @@ All data access goes through a **repository** — a middleman interface. Screens
 - Pair it with **UUID primary keys** (records from different devices won't collide once sync exists) and **clean, serializable models** (they map straight to JSON over an API).
 
 ### Data model (entities & fields)
-Each item type is its **own table** — they're distinct enough to warrant it. All access goes through the repository layer (above).
+Each item type is its **own table** — they're distinct enough to warrant it. All access goes through the repository layer (above). This is the full v1 model; each table is created in the phase that builds it (§9).
 
 **Shared fields on every item** (goal, strategy, project, subtask, to-do, routine): `id` (UUID PK), `title`, `archived`, `created_at`, `last_edited_at`.
 
 - **Goal** — top-level aim; `pinned`. Has many strategies.
-- **Strategy** (child of a goal) — `goal_id` FK, `status` (tried / not tried), `outcome` (worked / didn't / mixed), optional `outcome_detail` (free text — the *why*).
+- **Strategy** (child of a goal) — `goal_id` FK, `status` (tried / not tried), optional `outcome` (worked / didn't / mixed), optional `outcome_detail` (free text — the *why*), `priority` (none / 1 flag / 2 flags), optional `check_in_date`.
 - **Project** — optional `end_date`, optional `goal_id` FK (may serve a goal), `pinned`. Has many subtasks.
-- **Subtask** (child of a project) — `project_id` FK, `done`.
+- **Subtask** (child of a project) — `project_id` FK, `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags).
 - **To-do** — standalone one-off; `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags), `pinned`. (Done → archived.)
-- **Routine** — repeatable, no schedule; `last_done` timestamp, `pinned`. (Done updates `last_done`; never archived.)
+- **Routine** — repeatable, no schedule; `last_done` timestamp (blank until first done), `pinned`. (Done updates `last_done`; ticking never archives it.)
 - **Note** — free-text entry (`content`), with `linked_type` (project / goal / miscellaneous) + optional `linked_id`. Text only in v1. Also carries `id`, `archived`, `created_at`, `last_edited_at`.
 - **Shortlist** — a **separate table** so it can hold any item type: `item_type` + `item_id` (which item it points to), optional `decay_override` (per-item), `last_interaction`, `added_at`. Drives the decaying priority.
-- **Settings** — app-wide: `max_pins` (default 4), `default_decay_days`. Both editable, not hard-coded.
+- **Settings** — app-wide: `max_pins` (default 4), `default_decay_days` (default 5). Both editable, not hard-coded.
 
-**Pins:** any item's `pinned` flag, capped by `settings.max_pins`.
+**Pins:** the `pinned` flag on goals, projects, to-dos, and routines, capped by `settings.max_pins`.
 
 #### Entity-relationship diagram
 
@@ -183,8 +194,9 @@ Eventually: a **proper backend** and a **web version**. Not built in v1+, but a 
 | Concern | Approach |
 |---|---|
 | Error handling | What happens if a save fails, or the app is closed mid-entry? Don't lose the item. |
-| Data integrity | Items and their project links stay consistent; no orphaned subtasks. |
-| Backup / recovery | User-initiated **SQL export** to a location of their choice (e.g. a cloud folder); data survives reinstall / device change. |
+| Data integrity | Items and their project links stay consistent; no orphaned subtasks or strategies (delete rules in §1). |
+| Accidental deletion | A confirmation window before any destructive action. |
+| Backup / recovery | Android's built-in backup as an automatic safety net, plus a user-initiated **SQL export** to a location of their choice (e.g. a cloud folder); data survives reinstall / device change. |
 | Input validation | Handle empty entries, very long text, etc. gracefully. |
 
 ### Checklist
@@ -275,15 +287,15 @@ collector/
 
 ## 9. Build Phases
 
-Build order only — the "what" and the sequence, deliberately **no dates and no detailed steps**. The "how and when" lives in the proposals under `docs/changes/`, so nothing goes stale in two places. Each phase is roughly one numbered change.
+Build order only — the "what" and the sequence, deliberately **no dates and no detailed steps**. The "how and when" lives in the proposals under `docs/changes/`, so nothing goes stale in two places. Each phase is roughly one numbered change, and adds only the tables, fields, and example data it needs.
 
-1. **Skeleton** — Flutter project + Drift + the repository layer. No screens yet.
+1. **Skeleton** — Flutter project + Drift + the repository layer. No item tables or real screens yet.
 2. **To-dos / quick capture** — fast capture of a to-do into the inbox. *(Quick capture and to-dos are the same phase.)*
 3. **Goals & strategies.**
 4. **Projects & subtasks.**
 5. **Routines.**
-6. **Pinning.**
-7. **Shortlist** — with the decaying priority.
+6. **Pinning** — with the pin-limit setting.
+7. **Shortlist** — with the decaying priority and its decay setting.
 8. **Notes.**
 9. **Export** — SQL dump to a location you choose.
 

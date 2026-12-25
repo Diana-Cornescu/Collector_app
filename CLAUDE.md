@@ -28,22 +28,3 @@ Read this first. It defines how this project is organized and how to work in it.
 5. **When I've accepted the change, update `docs/specs/` to match what is now true, and move the change folder to `docs/changes/archive/`.**
 6. **Specs describe behavior. Proposals record decisions. Don't mix them.** (Decisions do not belong in the scoping doc or the specs.)
 7. **Keep the documentation in step with the spec at all times.**
-
-## Current state (keep this short and current)
-
-- **Stage:** scoping. No code written yet. `docs/scoping.md` is the current source of truth.
-- **Planned stack:** Flutter + Drift (local SQLite), fully offline for v1. Repository/data-access layer from day one so the DB can later be swapped for a backend.
-- **`docs/specs/` and `docs/changes/`** are empty scaffolding, ready for the first approved change.
-
-## Repository layout
-
-```
-Collector_app/
-├── CLAUDE.md          ← this file (the only thing at root besides docs/)
-└── docs/
-    ├── scoping.md
-    ├── diagrams/      ← diagram source, e.g. data-model.mmd
-    ├── specs/
-    └── changes/
-        └── archive/
-```

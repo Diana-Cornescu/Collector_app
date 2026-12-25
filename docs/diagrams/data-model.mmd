@@ -15,8 +15,10 @@ erDiagram
     uuid goal_id FK
     string title
     enum status
-    enum outcome
+    enum outcome "optional"
     string outcome_detail "optional"
+    int priority "0 1 or 2 flags"
+    date check_in_date "optional"
     bool archived
     datetime created_at
     datetime last_edited_at
@@ -36,6 +38,8 @@ erDiagram
     uuid project_id FK
     string title
     bool done
+    date due_date "optional"
+    int priority "0 1 or 2 flags"
     bool archived
     datetime created_at
     datetime last_edited_at
@@ -54,7 +58,7 @@ erDiagram
   ROUTINE {
     uuid id PK
     string title
-    datetime last_done
+    datetime last_done "blank until first done"
     bool pinned
     bool archived
     datetime created_at
@@ -71,13 +75,13 @@ erDiagram
   }
   SHORTLIST {
     uuid id PK
-    string item_type
-    uuid item_id
+    string item_type PK
+    uuid item_id PK
     int decay_override "optional"
     datetime last_interaction
     datetime added_at
   }
   SETTINGS {
-    int max_pins
-    int default_decay_days
+    int max_pins "default 4"
+    int default_decay_days "default 5"
   }
