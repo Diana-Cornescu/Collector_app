@@ -11,14 +11,17 @@ class TodoTile extends StatelessWidget {
     required this.todo,
     required this.today,
     required this.leading,
+    required this.onTap,
   });
 
   final Todo todo;
   final Day today;
   final Widget leading;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => ListTile(
+    onTap: onTap,
     leading: leading,
     title: Text(todo.title, maxLines: 2, overflow: TextOverflow.ellipsis),
     subtitle: switch (todo.dueDate) {

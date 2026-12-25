@@ -5,6 +5,7 @@ import '../domain/draft_capture.dart';
 import '../domain/todo.dart';
 import '../domain/todo_data_access.dart';
 import 'capture_bar.dart';
+import 'edit_todo_page.dart';
 import 'message.dart';
 import 'todo_tile.dart';
 
@@ -50,12 +51,36 @@ class _InboxPageState extends State<InboxPage> {
     final messenger = ScaffoldMessenger.of(context);
     final ticked = await tryToSave(messenger, () => widget.todos.tick(todo.id));
     if (!ticked || !messenger.mounted) return;
-    showNotice(
-      messenger,
-      'Done: ${todo.title}',
-      onUndo: () => tryToSave(messenger, () => widget.todos.putBack(todo.id)),
-    );
+    _offerUndo(messenger, 'Done', todo);
   }
+
+  Future<void> _open(BuildContext context, Todo todo) async {
+    final messenger = ScaffoldMessenger.of(context);
+    // Otherwise the keyboard opens again on the way back.
+    FocusManager.instance.primaryFocus?.unfocus();
+    final outcome = await Navigator.push(
+      context,
+      MaterialPageRoute<EditOutcome>(
+        builder: (_) =>
+            EditTodoPage(todo: todo, todos: widget.todos, today: widget.today),
+      ),
+    );
+    if (!messenger.mounted) return;
+    switch (outcome) {
+      case EditOutcome.archived:
+        _offerUndo(messenger, 'Archived', todo);
+      case EditOutcome.deleted:
+        showNotice(messenger, 'Deleted: ${todo.title}');
+      case null:
+    }
+  }
+
+  void _offerUndo(ScaffoldMessengerState messenger, String what, Todo todo) =>
+      showNotice(
+        messenger,
+        '$what: ${todo.title}',
+        onUndo: () => tryToSave(messenger, () => widget.todos.putBack(todo.id)),
+      );
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -116,6 +141,7 @@ class _InboxPageState extends State<InboxPage> {
           key: ValueKey(todo.id),
           todo: todo,
           today: today,
+          onTap: () => _open(context, todo),
           leading: Checkbox(
             value: todo.done,
             semanticLabel: 'Mark as done',

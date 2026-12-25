@@ -20,7 +20,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **6. Quick capture.** The bar at the bottom of the inbox.
   - Tests: the keyboard stays closed until the box is tapped; Enter and the add button both save; the box clears and keeps the keyboard; blank text does nothing; pressing add twice quickly saves once; flags and date are saved, then reset; the draft returns after a restart; a failed save keeps the text and shows a message.
   - Commit: `draft: add quick capture`
-- [ ] **7. Edit page and confirmation window.** Edit, archive and delete.
+- [x] **7. Edit page and confirmation window.** Edit, archive and delete.
   - Tests: changes are saved; a due date can be removed; a blank title cannot be saved; leaving with changes asks first, and leaving without them does not; delete happens only after confirming.
   - Commit: `draft: add to-do editing`
 - [ ] **8. Archive page.** The list, putting back and deleting.
