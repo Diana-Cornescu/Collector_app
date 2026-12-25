@@ -2,15 +2,15 @@
 
 ## Opening the app
 
-- The app opens on one page, titled "Collector". It shows a progress circle while the database opens.
-- When the database is ready, the page says "Database ready" and gives the database version, currently 1.
-- If the database cannot open, the page says "The database could not be opened" and shows the technical cause. A damaged database file is left as it is, not replaced.
+- The app shows a progress circle while the database opens, then the [inbox](todos.md).
+- If the database cannot open, a page says "The database could not be opened" and shows the technical cause. A damaged database file is left as it is, not replaced.
 - The app works without internet.
 
 ## Data
 
 - Data is stored in a database file on the phone and stays there when the app is closed.
-- The database has no tables yet, so nothing can be saved from the app.
+- The database is at version 2. It holds to-dos and the text not yet added from the capture box.
+- Updating the app upgrades an older database to the current version.
 - The database refuses a child item whose parent does not exist.
 - Screens get data only through the data access layer, never from the database directly.
 

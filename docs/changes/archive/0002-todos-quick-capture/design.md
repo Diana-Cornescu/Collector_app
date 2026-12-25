@@ -1,6 +1,6 @@
 # 0002 To-dos and quick capture: design
 
-This follows the layout and the "Conventions for later phases" in the [0001 design](../archive/0001-skeleton/design.md). Only what is new is described here.
+This follows the layout and the "Conventions for later phases" in the [0001 design](../0001-skeleton/design.md). Only what is new is described here.
 
 ## Files
 
@@ -24,7 +24,7 @@ The phase 1 status page becomes the start-up check. It shows the progress circle
 | `id` | text | random UUID, primary key |
 | `title` | text | not empty |
 | `done` | yes/no | starts as no; a done to-do must also be archived |
-| `due_date` | text, `YYYY-MM-DD` | optional |
+| `due_date` | text, `YYYY-MM-DD` | optional; must be a real date |
 | `priority` | number | 0, 1 or 2; starts at 0 |
 | `archived` | yes/no | starts as no |
 | `created_at`, `last_edited_at` | UTC time as ISO text | set by the data access layer, to the millisecond |

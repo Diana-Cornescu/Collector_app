@@ -1,7 +1,7 @@
 # 0002 To-dos and quick capture
 
-**Status:** approved on 25 December 2026. Built, waiting for your manual check.
-**Covers:** phase 2 in [section 9 of the scoping doc](../../scoping.md#9-build-phases).
+**Status:** done. Accepted on 25 December 2026.
+**Covers:** phase 2 in [section 9 of the scoping doc](../../../scoping.md#9-build-phases).
 
 ## Why
 
