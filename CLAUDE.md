@@ -18,13 +18,16 @@ Read this first. It defines how this project is organized and how to work in it.
 
 1. **No implementation code until there is a proposal in `docs/changes/` that I have approved.** If I ask for code without one, write the proposal first and ask.
 2. **Tests first.** For each change, write the unit tests **before** the implementation code — cover expected behavior *and* edge cases, not just the happy path. Writing them up front forces the thinking and avoids weak, always-pass tests bolted on at the end. Add more tests as features grow, and **run the tests after each task**, making them pass before moving to the next task.
-3. **Work the task list in order, straight through. Stop for review at the end of the whole change (one phase), not after every task.**
+3. **Work the task list in order, one task at a time. After each task, stop so I can commit it.** Once its tests pass, tick it in `tasks.md`, tell me it's done, and give me the commit message. I make every commit myself; continue when I say so.
+   - Start the message with `draft: `, then a short present-tense summary, e.g. `draft: add to-do table`.
+   - This stop is only for the commit. The full review is at the end of the change, when I go through the manual checklist and make the commit that confirms the phase.
 4. **At the end of each change, write one file — `manual-check.md`, in the change folder — so nothing important is lost in the console. It contains, in order:**
    - a **very short plain-English summary** of what changed;
    - **how to run it** — the exact commands/steps to rebuild, launch the app, and run the tests on my machine, so I can do the checks myself without asking in another chat. Write this fresh **per change, from what that change actually needs** (judged case by case) — not a fixed block copied forward from an earlier phase; it may match a previous phase or differ;
    - a **manual checklist** — the specific behaviors I should see when I use the app, written so I can tick each one by *using* it, not by reading code;
    - a **test record** — confirmation the automated tests were run, and if any failed, which ones failed and were rewritten to pass.
    I verify by behavior, not by reading code — so keep all of it clear to a non-coder.
-5. **When I've accepted the change, update `docs/specs/` to match what is now true, and move the change folder to `docs/changes/archive/`.**
+5. **When I say the manual checklist passed, update `docs/specs/` to match what is now true, and move the change folder to `docs/changes/archive/`.** Then give me the message for the final commit, without `draft: `, so these edits go into it.
 6. **Specs describe behavior. Proposals record decisions. Don't mix them.** (Decisions do not belong in the scoping doc or the specs.)
 7. **Keep the documentation in step with the spec at all times.**
+8. **`pubspec.yaml` is the package requirements file. Keep it current.** Add, update, or remove a package in the same task that needs it, with a short comment saying what it's for. Remove packages nothing uses. `pubspec.lock` records the exact versions and is committed with it.

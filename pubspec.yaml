@@ -7,17 +7,23 @@ environment:
   sdk: ^3.14.4
 
 dependencies:
+  # Local SQLite database.
   drift: ^2.36.0
+  # Opens the database file on the phone.
   drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
+  # Standard pages, buttons and text styles.
   material_ui: ^1.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Code checks run by flutter analyze.
   flutter_lints: ^6.0.0
+  # Generates the database code from the table definitions.
   drift_dev: ^2.36.0
+  # Runs the drift_dev generator.
   build_runner: ^2.17.2
 
 flutter:
