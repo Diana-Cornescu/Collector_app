@@ -298,34 +298,46 @@ void main() {
     expect(find.text('Your shortlist is empty'), findsOneWidget);
   });
 
-  testWidgets('the circle shows less or more decay than usual', (tester) async {
-    setUpItems(todo: [todo('less'), todo('more'), todo('usual'), todo('same')]);
+  testWidgets('the circle has the days left inside', (tester) async {
+    setUpItems(todo: [todo('less'), todo('more'), todo('usual')]);
     shortlist
-      ..put(ShortlistType.todo, 'less', ownDays: 10)
-      ..put(ShortlistType.todo, 'more', ownDays: 2)
-      ..put(ShortlistType.todo, 'usual')
-      ..put(ShortlistType.todo, 'same', ownDays: 3);
+      ..put(ShortlistType.todo, 'less', ownDays: 30)
+      ..put(ShortlistType.todo, 'more', ownDays: 2, daysAgo: 1)
+      ..put(ShortlistType.todo, 'usual', daysAgo: 1);
     await open(tester);
-    List<IconData?> signs(String title) => [
-      for (final icon in tester.widgetList<Icon>(
-        find.descendant(of: circle(title), matching: find.byType(Icon)),
-      ))
-        icon.icon,
-    ];
-    expect(signs('less'), [Icons.add, Icons.arrow_upward]);
-    expect(signs('more'), [Icons.remove, Icons.arrow_downward]);
-    expect(signs('usual'), isEmpty);
-    expect(signs('same'), isEmpty);
-    expect(spoken(tester, 'less'), '10 days left, less decay');
-    expect(spoken(tester, 'more'), '2 days left, more decay');
+    Finder number(String title, int days) =>
+        find.descendant(of: circle(title), matching: find.text('$days'));
+    expect(number('less', 30), findsOneWidget);
+    expect(number('more', 1), findsOneWidget);
+    expect(number('usual', 2), findsOneWidget);
+    // The rest is only said by screen readers.
+    expect(spoken(tester, 'less'), '30 days left, less decay');
+    expect(spoken(tester, 'more'), '1 day left, more decay');
+    expect(spoken(tester, 'usual'), '2 days left');
 
-    // Compared with the setting, so it follows that.
     shortlist
       ..defaultDays = 10
       ..emit();
     await tester.pump();
-    expect(signs('less'), isEmpty);
-    expect(signs('same'), [Icons.remove, Icons.arrow_downward]);
+    expect(number('usual', 9), findsOneWidget);
+  });
+
+  testWidgets('the number stays inside the circle with very large text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    setUpItems(todo: [todo('a')]);
+    shortlist.put(ShortlistType.todo, 'a', ownDays: 30);
+    await open(tester);
+    final number = tester.getRect(
+      find.descendant(of: circle('a'), matching: find.text('30')),
+    );
+    final ring = tester.getRect(
+      inRow('a', find.byType(CircularProgressIndicator)),
+    );
+    expect(ring.contains(number.topLeft), isTrue);
+    expect(ring.contains(number.bottomRight), isTrue);
   });
 
   group('the window', () {
@@ -680,9 +692,6 @@ void main() {
     await open(tester);
     expect(tester.getSize(find.byType(ListTile)).height, lessThan(150));
     expect(find.text('due today').hitTestable(), findsOneWidget);
-    expect(
-      find.byType(CircularProgressIndicator).hitTestable(),
-      findsOneWidget,
-    );
+    expect(find.byType(DecayCircle).hitTestable(), findsOneWidget);
   });
 }

@@ -37,18 +37,10 @@ class _DecayNoticeState extends State<DecayNotice> {
           when entry.decay != Decay.usual && entry.isListed(widget.today()) =>
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
-          child: Row(
-            spacing: 8,
-            children: [
-              DecaySign(entry.decay, size: 20),
-              Expanded(
-                child: Text(
-                  '${describeDecay(entry.decay)}: '
-                  'stays ${describeDays(entry.days)} '
-                  'instead of ${entry.defaultDays}',
-                ),
-              ),
-            ],
+          child: Text(
+            '${describeDecay(entry.decay)}: '
+            'stays ${describeDays(entry.days)} '
+            'instead of ${entry.defaultDays}',
           ),
         ),
       _ => const SizedBox.shrink(),

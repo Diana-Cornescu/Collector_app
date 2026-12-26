@@ -14,18 +14,16 @@ The other pages hold everything you might do. The shortlist holds only what you 
 1. **A Shortlist page**, as a fifth button at the bottom of the app, after Routines. The app now opens on this page instead of the Inbox.
 2. **A star button** at the top of the edit screen of a to-do, strategy, subtask or routine. One tap puts it on the shortlist, and another takes it off. A whole goal or project cannot be shortlisted, only the strategies and subtasks in it, because those are what you can act on.
 3. **Decay.** An item stays for 3 days after you add it, then drops off. Nothing else about it changes, and it is still on its own page. You can reset its decay once, which gives it its full days again.
-4. **A circle on each row that shows the time left.** It is full at the start and empties a little each day. The row has no day count in words.
+4. **A circle on each row that shows the time left.** It is full at the start and empties a little each day. The number of days left is inside it.
 5. **A decay setting** in Settings, from 1 to 30 days, which starts at 3.
-6. **A different number of days for one item**, if you want it. Tapping its circle opens a small window that says how many days are left. There you can change its days, reset its decay or take it off. The circle then shows how it differs from the setting:
-   - **more days, so less decay:** a plus and an up arrow inside the circle;
-   - **fewer days, so more decay:** a minus and a down arrow inside the circle.
+6. **A different number of days for one item**, if you want it. Tapping its circle opens a small window that says how many days are left. There you can change its days, reset its decay or take it off. More days than the setting is less decay, and fewer days is more decay. The item's own screen then says so.
 
 The page looks roughly like this:
 
 ```
-[done]  Do the laundry                               (half circle, + and up arrow)
+[done]  Do the laundry                               (half circle, 5)
         Routine, last done 5 days ago
-[ ]     Order the wood                    [2 flags]  (full circle)
+[ ]     Order the wood                    [2 flags]  (full circle, 3)
         Subtask of Build a garden bed, due Jan 2
 ```
 
@@ -41,7 +39,7 @@ You can tick a to-do or subtask, or mark a routine as done, right there. Ticking
 | You shortlist something again after it dropped off or you took it off | It starts fresh, with its full days and one reset. |
 | A day passes | The circle empties by one day's share of that item's own number of days, not of the setting. An item with 3 days loses a third each day. One with 7 days loses a seventh, so after 3 days it is still more than half full. The day after its last day, the item is gone from the page. |
 | You open an item that has its own number of days | A message on its screen says how it differs, such as "Less decay: stays 10 days instead of 3" or "More decay: stays 2 days instead of 3". |
-| An item's own number is the same as the setting | It looks like any other item, with no sign in the circle and no message. |
+| An item's own number is the same as the setting | It looks like any other item, with no message. |
 | You tick a to-do or subtask, close a strategy, or archive any item | It is archived as it is now, so it leaves the shortlist. |
 | You mark a routine as done | It leaves the shortlist and stays on the Routines page. |
 | You tap "Undo", which shows for a few seconds after any of these | The item returns to the shortlist as it was, with the same days left. |
@@ -91,7 +89,7 @@ This is database version 8. Everything you have saved is kept, and the shortlist
 - tick it again, put it back from the archive, and see that it is not on the shortlist;
 - mark a routine as done, and see it leave the shortlist but stay on Routines;
 - snooze a project and archive another, and see their shortlisted subtasks stay;
-- give one item 1 day, another 2 and another 10, and see them listed with the fewest days first and the right sign in each circle;
+- give one item 1 day, another 2 and another 10, and see them listed with the fewest days first and the right number in each circle;
 - open the 2-day and 10-day items, and read "More decay" and "Less decay";
 - reset the decay of an item, and see that the button is then off for that item;
 - change a shortlisted item, and see that its days left stay the same;

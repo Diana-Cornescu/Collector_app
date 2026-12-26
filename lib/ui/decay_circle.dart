@@ -4,8 +4,7 @@ import '../domain/day.dart';
 import '../domain/shortlist.dart';
 
 /// How much of its time on the shortlist an item has left: full at the start,
-/// and emptier each day. Has a sign inside if the item has less or more decay
-/// than usual.
+/// and emptier each day, with the number of days inside.
 class DecayCircle extends StatelessWidget {
   const DecayCircle({super.key, required this.entry, required this.today});
 
@@ -13,50 +12,41 @@ class DecayCircle extends StatelessWidget {
   final Day today;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: [
-      describeDaysLeft(entry.daysLeft(today)),
-      ?describeDecay(entry.decay)?.toLowerCase(),
-    ].join(', '),
-    excludeSemantics: true,
-    child: SizedBox.square(
-      dimension: 40,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CircularProgressIndicator(
-            value: entry.fullness(today),
-            backgroundColor: Theme.of(context)
-                .colorScheme
-                .surfaceContainerHighest,
-          ),
-          Center(child: DecaySign(entry.decay, size: 14)),
-        ],
+  Widget build(BuildContext context) {
+    final daysLeft = entry.daysLeft(today);
+    return Semantics(
+      label: [
+        describeDaysLeft(daysLeft),
+        ?describeDecay(entry.decay)?.toLowerCase(),
+      ].join(', '),
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 40,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CircularProgressIndicator(
+              value: entry.fullness(today),
+              backgroundColor: Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerHighest,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              // Keeps the number inside when the phone's text size is large.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$daysLeft',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
-}
-
-/// A plus and an up arrow for less decay, a minus and a down arrow for more, and
-/// nothing for the usual.
-class DecaySign extends StatelessWidget {
-  const DecaySign(this.decay, {super.key, required this.size});
-
-  final Decay decay;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (final icon in switch (decay) {
-        Decay.less => const [Icons.add, Icons.arrow_upward],
-        Decay.usual => const <IconData>[],
-        Decay.more => const [Icons.remove, Icons.arrow_downward],
-      })
-        Icon(icon, size: size),
-    ],
-  );
+    );
+  }
 }
 
 /// "Less decay" or "More decay", or null for the usual.
