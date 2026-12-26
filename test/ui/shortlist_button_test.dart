@@ -237,6 +237,35 @@ void main() {
         expect(add, findsOneWidget);
       });
 
+      testWidgets('says when it has less or more decay', (tester) async {
+        shortlist.put(type, id, ownDays: 10);
+        await open(tester, type);
+        const less = 'Less decay: stays 10 days instead of 3';
+        expect(find.text(less), findsOneWidget);
+        await shortlist.setOwnDays(type, id, 1);
+        await tester.pump();
+        expect(
+          find.text('More decay: stays 1 day instead of 3'),
+          findsOneWidget,
+        );
+        await shortlist.setOwnDays(type, id, 3);
+        await tester.pump();
+        expect(find.textContaining(' decay: '), findsNothing);
+        await shortlist.setOwnDays(type, id, 10);
+        await tester.pump();
+        expect(find.text(less), findsOneWidget);
+        await tap(tester, remove);
+        expect(find.textContaining(' decay: '), findsNothing);
+      });
+
+      testWidgets('says nothing about decay once it dropped off', (
+        tester,
+      ) async {
+        shortlist.put(type, id, ownDays: 2, daysAgo: 2);
+        await open(tester, type);
+        expect(find.textContaining(' decay: '), findsNothing);
+      });
+
       testWidgets('fits next to the title on a small phone', (tester) async {
         tester.view.physicalSize = const Size(320, 640);
         tester.view.devicePixelRatio = 1;

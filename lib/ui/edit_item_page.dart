@@ -5,6 +5,7 @@ import '../domain/item.dart';
 import '../domain/pinnable_item.dart';
 import '../domain/shortlist_data_access.dart';
 import 'confirm.dart';
+import 'decay_notice.dart';
 import 'message.dart';
 import 'open_page.dart';
 import 'pin_button.dart';
@@ -259,6 +260,12 @@ class _EditItemPageState extends State<EditItemPage> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (widget.shortlist case final shortlist? when !widget.item.archived)
+            DecayNotice(
+              item: widget.item,
+              shortlist: shortlist,
+              today: widget.today,
+            ),
           TextField(
             controller: _title,
             minLines: 1,

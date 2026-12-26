@@ -70,6 +70,10 @@ class ShortlistEntry {
 
   ShortlistType get type => ShortlistType.of(item);
 
+  /// Whether this is the entry of [other], perhaps with older details.
+  bool isOf(Item other) =>
+      item.id == other.id && type == ShortlistType.of(other);
+
   bool get wasReset => resetAt != null;
 
   /// When the count started.

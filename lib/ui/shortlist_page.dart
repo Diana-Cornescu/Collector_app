@@ -14,7 +14,7 @@ import '../domain/subtask.dart';
 import '../domain/subtask_data_access.dart';
 import '../domain/todo.dart';
 import '../domain/todo_data_access.dart';
-import 'decay_circle.dart';
+import 'decay_window.dart';
 import 'edit_item_page.dart';
 import 'edit_strategy_page.dart';
 import 'item_fields.dart';
@@ -86,7 +86,11 @@ class _ShortlistPageState extends State<ShortlistPage> {
         );
 
   Widget _row(BuildContext context, ShortlistEntry entry) {
-    final circle = DecayCircle(entry: entry, today: widget.today());
+    final circle = DecayButton(
+      entry: entry,
+      shortlist: widget.shortlist,
+      today: widget.today,
+    );
     final Item item = entry.item;
     return switch (item) {
       Todo() => TaskTile(

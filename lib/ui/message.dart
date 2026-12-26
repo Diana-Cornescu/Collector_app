@@ -54,6 +54,9 @@ void showUndo(
   Future<void> Function() undo,
 ) => showNotice(messenger, what, onUndo: () => tryToSave(messenger, undo));
 
+/// Said when a change could not be saved.
+const notSaved = 'That could not be saved. Try again.';
+
 /// Runs [change] and says so if it fails. Returns whether it worked.
 ///
 /// [explain] gives the message for an error that is a refusal and not a
@@ -70,7 +73,7 @@ Future<bool> tryToSave(
     final refusal = explain?.call(error);
     if (refusal == null) debugPrint('$error\n$stack');
     if (messenger.mounted) {
-      showNotice(messenger, refusal ?? 'That could not be saved. Try again.');
+      showNotice(messenger, refusal ?? notSaved);
     }
     return false;
   }

@@ -2,7 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/pin_limit.dart';
 import '../domain/settings_data_access.dart';
+import '../domain/shortlist.dart';
+import 'item_list.dart';
+import 'join_lists.dart';
 import 'message.dart';
+import 'number_stepper.dart';
 import 'open_page.dart';
 
 /// Opens the settings.
@@ -30,7 +34,11 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  late final _maxPins = widget.settings.watchMaxPins();
+  /// The pin limit and the decay, in this order.
+  late final _numbers = joinLists([
+    widget.settings.watchMaxPins().map((limit) => [limit]),
+    widget.settings.watchDecayDays().map((days) => [days]),
+  ]);
 
   Future<void> _setMaxPins(BuildContext context, int limit) => tryToSave(
     ScaffoldMessenger.of(context),
@@ -39,51 +47,48 @@ class _SettingsPageState extends State<SettingsPage> {
         error is TooManyPins ? _describeTooMany(error.types, limit) : null,
   );
 
+  Future<void> _setDecayDays(BuildContext context, int days) => tryToSave(
+    ScaffoldMessenger.of(context),
+    () => widget.settings.setDecayDays(days),
+  );
+
   @override
   Widget build(BuildContext context) => ScaffoldMessenger(
     // Its own messenger, so a message here does not follow you back.
     child: Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: StreamBuilder(
-        stream: _maxPins,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Message(
-              title: 'Your settings could not be loaded',
-              detail: '${snapshot.error}',
-            );
-          }
-          return switch (snapshot.data) {
-            null => const Center(child: CircularProgressIndicator()),
-            final limit => ListView(children: [_pinLimit(context, limit)]),
-          };
-        },
+      body: LiveList(
+        items: _numbers,
+        failed: 'Your settings could not be loaded',
+        list: (context, numbers) => ListView(
+          children: [
+            ListTile(
+              title: const Text('Pin limit'),
+              subtitle: const Text('How many items you can pin on each page'),
+              trailing: NumberStepper(
+                value: numbers[0],
+                lower: 'Lower the limit',
+                raise: 'Raise the limit',
+                isValid: isValidMaxPins,
+                onChanged: (limit) => _setMaxPins(context, limit),
+              ),
+            ),
+            ListTile(
+              title: const Text('Decay'),
+              subtitle: const Text(
+                'How many days something stays on the shortlist',
+              ),
+              trailing: NumberStepper(
+                value: numbers[1],
+                lower: 'Fewer days',
+                raise: 'More days',
+                isValid: isValidDecayDays,
+                onChanged: (days) => _setDecayDays(context, days),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
-
-  Widget _pinLimit(BuildContext context, int limit) => ListTile(
-    title: const Text('Pin limit'),
-    subtitle: const Text('How many items you can pin on each page'),
-    trailing: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          tooltip: 'Lower the limit',
-          icon: const Icon(Icons.remove),
-          onPressed: isValidMaxPins(limit - 1)
-              ? () => _setMaxPins(context, limit - 1)
-              : null,
-        ),
-        Text('$limit', style: Theme.of(context).textTheme.titleMedium),
-        IconButton(
-          tooltip: 'Raise the limit',
-          icon: const Icon(Icons.add),
-          onPressed: isValidMaxPins(limit + 1)
-              ? () => _setMaxPins(context, limit + 1)
-              : null,
-        ),
-      ],
     ),
   );
 }

@@ -28,11 +28,23 @@ void main() {
 
   final lower = find.byTooltip('Lower the limit');
   final raise = find.byTooltip('Raise the limit');
-  bool isOn(WidgetTester tester, IconData icon) =>
+  final fewer = find.byTooltip('Fewer days');
+  final more = find.byTooltip('More days');
+  bool isOn(WidgetTester tester, Finder button) =>
       tester
-          .widget<IconButton>(find.widgetWithIcon(IconButton, icon))
+          .widget<IconButton>(
+            find.ancestor(of: button, matching: find.byType(IconButton)),
+          )
           .onPressed !=
       null;
+
+  /// The number [value] in the row called [title].
+  Finder number(String title, int value) => find.descendant(
+    of: find.widgetWithText(ListTile, title),
+    matching: find.text('$value'),
+  );
+  Finder limit(int value) => number('Pin limit', value);
+  Finder decay(int value) => number('Decay', value);
 
   testWidgets('shows progress, then says so if they cannot be loaded', (
     tester,
@@ -50,16 +62,16 @@ void main() {
     final settings = FakeSettingsDataAccess();
     await open(tester, settings);
     expect(find.text('Pin limit'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget);
+    expect(limit(4), findsOneWidget);
     await tester.tap(raise);
     await tester.pump();
-    expect(find.text('5'), findsOneWidget);
+    expect(limit(5), findsOneWidget);
     expect(settings.maxPins, 5);
     await tester.tap(lower);
     await tester.pump();
     await tester.tap(lower);
     await tester.pump();
-    expect(find.text('3'), findsOneWidget);
+    expect(limit(3), findsOneWidget);
     expect(settings.maxPins, 3);
   });
 
@@ -67,16 +79,16 @@ void main() {
     await open(tester, FakeSettingsDataAccess(maxPins: 2));
     await tester.tap(lower);
     await tester.pump();
-    expect(find.text('1'), findsOneWidget);
-    expect(isOn(tester, Icons.remove), isFalse);
-    expect(isOn(tester, Icons.add), isTrue);
+    expect(limit(1), findsOneWidget);
+    expect(isOn(tester, lower), isFalse);
+    expect(isOn(tester, raise), isTrue);
     for (var i = 0; i < 9; i++) {
       await tester.tap(raise);
       await tester.pump();
     }
-    expect(find.text('10'), findsOneWidget);
-    expect(isOn(tester, Icons.remove), isTrue);
-    expect(isOn(tester, Icons.add), isFalse);
+    expect(limit(10), findsOneWidget);
+    expect(isOn(tester, lower), isTrue);
+    expect(isOn(tester, raise), isFalse);
   });
 
   for (final (pins, message) in [
@@ -101,7 +113,7 @@ void main() {
       await tester.tap(lower);
       await tester.pumpAndSettle();
       expect(find.text(message), findsOneWidget);
-      expect(find.text('4'), findsOneWidget);
+      expect(limit(4), findsOneWidget);
       expect(settings.maxPins, 4);
     });
   }
@@ -113,6 +125,50 @@ void main() {
     await tester.tap(raise);
     await tester.pumpAndSettle();
     expect(find.text('That could not be saved. Try again.'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget);
+    expect(limit(4), findsOneWidget);
+  });
+
+  testWidgets('shows the decay setting and saves each change', (tester) async {
+    final settings = FakeSettingsDataAccess();
+    await open(tester, settings);
+    expect(decay(3), findsOneWidget);
+    await tester.tap(more);
+    await tester.pump();
+    expect(decay(4), findsOneWidget);
+    expect(settings.decayDays, 4);
+    await tester.tap(fewer);
+    await tester.pump();
+    await tester.tap(fewer);
+    await tester.pump();
+    expect(decay(2), findsOneWidget);
+    expect(settings.decayDays, 2);
+    expect(settings.maxPins, 4);
+  });
+
+  testWidgets('decay stops at 1 and 30 days', (tester) async {
+    await open(tester, FakeSettingsDataAccess(decayDays: 2));
+    await tester.tap(fewer);
+    await tester.pump();
+    expect(decay(1), findsOneWidget);
+    expect(isOn(tester, fewer), isFalse);
+    expect(isOn(tester, more), isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, FakeSettingsDataAccess(decayDays: 29));
+    await tester.tap(more);
+    await tester.pump();
+    expect(decay(30), findsOneWidget);
+    expect(isOn(tester, fewer), isTrue);
+    expect(isOn(tester, more), isFalse);
+  });
+
+  testWidgets('keeps the decay and says so when it cannot be saved', (
+    tester,
+  ) async {
+    await open(tester, FakeSettingsDataAccess()..failing = true);
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    expect(find.text('That could not be saved. Try again.'), findsOneWidget);
+    expect(decay(3), findsOneWidget);
   });
 }

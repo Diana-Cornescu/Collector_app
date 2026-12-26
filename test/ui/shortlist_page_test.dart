@@ -7,6 +7,7 @@ import 'package:collector/domain/shortlist.dart';
 import 'package:collector/domain/strategy.dart';
 import 'package:collector/domain/subtask.dart';
 import 'package:collector/domain/todo.dart';
+import 'package:collector/ui/decay_circle.dart';
 import 'package:collector/ui/shortlist_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -157,6 +158,12 @@ void main() {
       (tile.title! as Text).data!,
   ];
 
+  Finder circle(String title) => inRow(title, find.byTooltip('Change decay'));
+
+  /// What screen readers say for the circle in a row.
+  String spoken(WidgetTester tester, String title) =>
+      tester.getSemantics(inRow(title, find.byType(DecayCircle))).label;
+
   /// How full the circle in a row is.
   double fullness(WidgetTester tester, String title) => tester
       .widget<CircularProgressIndicator>(
@@ -271,8 +278,8 @@ void main() {
       ..put(ShortlistType.todo, 'last', daysAgo: 2)
       ..put(ShortlistType.todo, 'full');
     await open(tester);
-    expect(tester.getSemantics(row('last')).label, contains('\n1 day left'));
-    expect(tester.getSemantics(row('full')).label, contains('\n3 days left'));
+    expect(spoken(tester, 'last'), '1 day left');
+    expect(spoken(tester, 'full'), '3 days left');
   });
 
   testWidgets('works out the days again on return to the app', (tester) async {
@@ -289,6 +296,240 @@ void main() {
     shortlist.now = DateTime(2026, 12, 28, 12);
     await comeBack(tester);
     expect(find.text('Your shortlist is empty'), findsOneWidget);
+  });
+
+  testWidgets('the circle shows less or more decay than usual', (tester) async {
+    setUpItems(todo: [todo('less'), todo('more'), todo('usual'), todo('same')]);
+    shortlist
+      ..put(ShortlistType.todo, 'less', ownDays: 10)
+      ..put(ShortlistType.todo, 'more', ownDays: 2)
+      ..put(ShortlistType.todo, 'usual')
+      ..put(ShortlistType.todo, 'same', ownDays: 3);
+    await open(tester);
+    List<IconData?> signs(String title) => [
+      for (final icon in tester.widgetList<Icon>(
+        find.descendant(of: circle(title), matching: find.byType(Icon)),
+      ))
+        icon.icon,
+    ];
+    expect(signs('less'), [Icons.add, Icons.arrow_upward]);
+    expect(signs('more'), [Icons.remove, Icons.arrow_downward]);
+    expect(signs('usual'), isEmpty);
+    expect(signs('same'), isEmpty);
+    expect(spoken(tester, 'less'), '10 days left, less decay');
+    expect(spoken(tester, 'more'), '2 days left, more decay');
+
+    // Compared with the setting, so it follows that.
+    shortlist
+      ..defaultDays = 10
+      ..emit();
+    await tester.pump();
+    expect(signs('less'), isEmpty);
+    expect(signs('same'), [Icons.remove, Icons.arrow_downward]);
+  });
+
+  group('the window', () {
+    final window = find.byType(AlertDialog);
+    Finder inWindow(String text) =>
+        find.descendant(of: window, matching: find.text(text));
+    final fewer = find.byTooltip('Fewer days');
+    final more = find.byTooltip('More days');
+    bool isOn(WidgetTester tester, Finder button) =>
+        tester
+            .widget<ButtonStyleButton>(
+              find.ancestor(
+                of: button,
+                matching: find.bySubtype<ButtonStyleButton>(),
+              ),
+            )
+            .onPressed !=
+        null;
+    bool isIconOn(WidgetTester tester, Finder button) =>
+        tester
+            .widget<IconButton>(
+              find.ancestor(of: button, matching: find.byType(IconButton)),
+            )
+            .onPressed !=
+        null;
+
+    /// Opens the window of a to-do called "Buy milk".
+    Future<void> openWindow(
+      WidgetTester tester, {
+      int daysAgo = 0,
+      int? ownDays,
+      DateTime? resetAt,
+    }) async {
+      setUpItems(todo: [todo('Buy milk')]);
+      shortlist.put(
+        ShortlistType.todo,
+        'Buy milk',
+        daysAgo: daysAgo,
+        ownDays: ownDays,
+        resetAt: resetAt,
+      );
+      await open(tester);
+      await tap(tester, circle('Buy milk'));
+    }
+
+    testWidgets('opens for each type', (tester) async {
+      setUpOneOfEach();
+      await open(tester);
+      for (final title in [
+        'Buy milk',
+        'Water daily',
+        'Order the wood',
+        'Do the laundry',
+      ]) {
+        await tap(tester, circle(title));
+        expect(inWindow(title), findsOneWidget);
+        await tap(tester, more);
+        expect(shortlist[title]!.ownDays, 4);
+        await tap(tester, inWindow('Done'));
+        expect(window, findsNothing);
+      }
+    });
+
+    testWidgets('says how many days are left and that it follows the setting', (
+      tester,
+    ) async {
+      await openWindow(tester, daysAgo: 1);
+      expect(inWindow('2 days left'), findsOneWidget);
+      expect(inWindow('3'), findsOneWidget);
+      expect(inWindow('The default'), findsOneWidget);
+      expect(isOn(tester, inWindow('Use the default')), isFalse);
+    });
+
+    testWidgets('says one day, and that the item has its own days', (
+      tester,
+    ) async {
+      await openWindow(tester, daysAgo: 4, ownDays: 5);
+      expect(inWindow('1 day left'), findsOneWidget);
+      expect(inWindow('5'), findsOneWidget);
+      expect(inWindow('The default is 3'), findsOneWidget);
+      expect(isOn(tester, inWindow('Use the default')), isTrue);
+    });
+
+    testWidgets('changes the days, and back to the default', (tester) async {
+      await openWindow(tester);
+      await tap(tester, more);
+      expect(shortlist['Buy milk']!.ownDays, 4);
+      expect(inWindow('4 days left'), findsOneWidget);
+      await tap(tester, fewer);
+      await tap(tester, fewer);
+      expect(shortlist['Buy milk']!.ownDays, 2);
+      await tap(tester, inWindow('Use the default'));
+      expect(shortlist['Buy milk']!.ownDays, isNull);
+      expect(inWindow('3 days left'), findsOneWidget);
+    });
+
+    testWidgets('stops at 1 and 30 days', (tester) async {
+      await openWindow(tester, ownDays: 2);
+      await tap(tester, fewer);
+      expect(isIconOn(tester, fewer), isFalse);
+      expect(isIconOn(tester, more), isTrue);
+      await tester.pumpWidget(const SizedBox());
+      await openWindow(tester, ownDays: 29);
+      await tap(tester, more);
+      expect(isIconOn(tester, fewer), isTrue);
+      expect(isIconOn(tester, more), isFalse);
+    });
+
+    testWidgets('days that ran out can be raised until it is closed', (
+      tester,
+    ) async {
+      await openWindow(tester, daysAgo: 2);
+      await tap(tester, fewer);
+      expect(inWindow('No days left'), findsOneWidget);
+      expect(row('Buy milk'), findsNothing);
+      await tap(tester, more);
+      expect(inWindow('1 day left'), findsOneWidget);
+      expect(row('Buy milk'), findsOneWidget);
+    });
+
+    testWidgets('resets the decay once', (tester) async {
+      await openWindow(tester, daysAgo: 2);
+      await tap(tester, inWindow('Reset decay'));
+      expect(inWindow('3 days left'), findsOneWidget);
+      expect(fullness(tester, 'Buy milk'), 1);
+      expect(isOn(tester, inWindow('Decay was reset')), isFalse);
+      expect(inWindow('Reset decay'), findsNothing);
+    });
+
+    testWidgets('cannot reset the decay a second time', (tester) async {
+      await openWindow(
+        tester,
+        daysAgo: 4,
+        resetAt: DateTime(2026, 12, 24, 12).toUtc(),
+      );
+      expect(inWindow('2 days left'), findsOneWidget);
+      expect(isOn(tester, inWindow('Decay was reset')), isFalse);
+    });
+
+    testWidgets('takes the item off and closes', (tester) async {
+      await openWindow(tester);
+      await tap(tester, inWindow('Take off the shortlist'));
+      expect(window, findsNothing);
+      expect(row('Buy milk'), findsNothing);
+      expect(todos['Buy milk']!.archived, isFalse);
+    });
+
+    testWidgets('stays open and says so when a change cannot be saved', (
+      tester,
+    ) async {
+      await openWindow(tester);
+      shortlist.failing = true;
+      for (final button in [
+        more,
+        inWindow('Reset decay'),
+        inWindow('Take off the shortlist'),
+      ]) {
+        await tap(tester, button);
+        expect(inWindow('That could not be saved. Try again.'), findsOneWidget);
+        expect(inWindow('3 days left'), findsOneWidget);
+      }
+      shortlist.failing = false;
+      await tap(tester, more);
+      expect(inWindow('That could not be saved. Try again.'), findsNothing);
+      expect(inWindow('4 days left'), findsOneWidget);
+    });
+
+    testWidgets('fits on a small phone with a long title', (tester) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final long = 'long title ' * 1000;
+      setUpItems(todo: [todo(long)]);
+      shortlist.put(ShortlistType.todo, long);
+      await open(tester);
+      await tap(tester, circle(long));
+      await tester.ensureVisible(inWindow('Take off the shortlist'));
+      await tester.pumpAndSettle();
+      await tap(tester, inWindow('Take off the shortlist'));
+      expect(shortlist[long], isNull);
+    });
+  });
+
+  testWidgets('follows the decay setting, except items with their own days', (
+    tester,
+  ) async {
+    setUpItems(todo: [todo('usual'), todo('own')]);
+    shortlist
+      ..put(ShortlistType.todo, 'usual', daysAgo: 2)
+      ..put(ShortlistType.todo, 'own', daysAgo: 2, ownDays: 4);
+    await open(tester);
+    expect(shown(tester), ['usual', 'own']);
+    shortlist
+      ..defaultDays = 2
+      ..emit();
+    await tester.pump();
+    expect(shown(tester), ['own']);
+    expect(fullness(tester, 'own'), 0.5);
+    shortlist
+      ..defaultDays = 8
+      ..emit();
+    await tester.pumpAndSettle();
+    expect(shown(tester), ['own', 'usual']);
+    expect(fullness(tester, 'usual'), 0.75);
   });
 
   group('finishing', () {

@@ -29,10 +29,7 @@ class _ShortlistButtonState extends State<ShortlistButton> {
   late final _entries = widget.shortlist.watch();
 
   bool _isListed(List<ShortlistEntry> entries) => entries.any(
-    (entry) =>
-        entry.type == _type &&
-        entry.item.id == widget.item.id &&
-        entry.isListed(widget.today()),
+    (entry) => entry.isOf(widget.item) && entry.isListed(widget.today()),
   );
 
   Future<void> _toggle(BuildContext context, bool listed) => tryToSave(
