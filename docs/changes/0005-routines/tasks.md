@@ -19,7 +19,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **6. Routine editing and archive.** Rename, change "last done", archive, put back and delete, and the archive page.
   - Tests: the title and day are saved; the day can be removed; a future day cannot be picked; saving only a new title keeps the exact time; other date pickers still allow future days; a blank title cannot be saved; leaving with changes asks first; archive can be undone; put back and delete from the archive; delete happens only after confirming.
   - Commit: `draft: add routine editing and archive`
-- [ ] **7. Finish.** Run the full test suite and code check, bring the scoping doc, the diagram and `README.md` up to date, and write `manual-check.md`. Then stop for your review.
+- [x] **7. Finish.** Run the full test suite and code check, bring the scoping doc, the diagram and `README.md` up to date, and write `manual-check.md`. Then stop for your review.
   - Commit: `review: update docs for routines`
 
 After you accept: update `docs/specs/`, move this folder to `docs/changes/archive/`, and give you the message for the final commit, `complete phase: routines`.
