@@ -1,0 +1,1 @@
+proposed data structure for settings was just having one row and all the fields its be there own column (long table) as oppose to a more common structure of each row is its own setting field and value. photos included in folder
