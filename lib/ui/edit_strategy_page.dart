@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
+import '../domain/shortlist_data_access.dart';
 import '../domain/strategy.dart';
 import '../domain/strategy_data_access.dart';
 import 'edit_item_page.dart';
@@ -14,11 +15,13 @@ class EditStrategyPage extends StatefulWidget {
     super.key,
     required this.strategy,
     required this.strategies,
+    required this.shortlist,
     required this.today,
   });
 
   final Strategy strategy;
   final StrategyDataAccess strategies;
+  final ShortlistDataAccess shortlist;
   final Day Function() today;
 
   @override
@@ -50,6 +53,8 @@ class _EditStrategyPageState extends State<EditStrategyPage> {
     type: 'strategy',
     item: widget.strategy,
     items: widget.strategies,
+    shortlist: widget.shortlist,
+    today: widget.today,
     fieldsChanged: _changed,
     onSave: (title) => widget.strategies.edit(
       widget.strategy.id,

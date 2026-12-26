@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_routine_data_access.dart';
 import 'fake_settings_data_access.dart';
+import 'fake_shortlist_data_access.dart';
 
 void main() {
   late FakeRoutineDataAccess routines;
@@ -37,6 +38,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: RoutinesPage(
+          shortlist: FakeShortlistDataAccess(),
           routines: routines,
           settings: FakeSettingsDataAccess(),
           today: () => Day(2026, 12, 25),

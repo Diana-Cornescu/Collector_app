@@ -11,7 +11,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **3. Shortlist data access.**
   - Tests: adding and taking off each type; adding twice lists it once and leaves its count as it was; ticking, closing, archiving and marking as done take it off, and undoing each brings it back with the right days; putting an item back from the archive, or unticking it there, never returns it to the shortlist, even with days left; archiving or snoozing a goal or project leaves its strategies or subtasks on the shortlist with the same days left, and others in it can still be added; adding an archived item is refused; changing an item leaves its count as it was; resetting decay works once, is refused the second time and changes nothing then, is still used up after an undo, and works again once the item is added anew; changing the setting; clean-up keeps what is still listed; deleting an item, or a goal or project with its children, leaves no rows behind; actions on something that no longer exists.
   - Commit: `draft: add shortlist data access`
-- [ ] **4. Star button.** On the edit pages of to-dos, strategies, subtasks and routines.
+- [x] **4. Star button.** On the edit pages of to-dos, strategies, subtasks and routines.
   - Tests: it shows whether the item is on the shortlist; it adds and takes off; unsaved changes on the page are kept; it is not shown on archived items, goals or projects; it works when the goal or project is snoozed or archived; a failed save leaves it as it was; the top of each page fits at phone width.
   - Commit: `draft: add shortlist button`
 - [ ] **5. Shortlist page.** The fifth button at the bottom, and the list.

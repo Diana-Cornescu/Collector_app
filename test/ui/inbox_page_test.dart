@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_settings_data_access.dart';
+import 'fake_shortlist_data_access.dart';
 import 'fake_todo_data_access.dart';
 
 /// A list that never arrives, or fails to.
@@ -45,6 +46,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: InboxPage(
+          shortlist: FakeShortlistDataAccess(),
           todos: todos,
           settings: FakeSettingsDataAccess(),
           today: () => today,

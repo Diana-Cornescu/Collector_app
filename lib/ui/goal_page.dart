@@ -6,6 +6,7 @@ import '../domain/goal_data_access.dart';
 import '../domain/item.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
+import '../domain/shortlist_data_access.dart';
 import '../domain/snoozable_item.dart';
 import '../domain/strategy.dart';
 import '../domain/strategy_data_access.dart';
@@ -32,6 +33,7 @@ class GoalPage extends StatefulWidget {
     required this.strategies,
     required this.projects,
     required this.subtasks,
+    required this.shortlist,
     required this.today,
   });
 
@@ -41,6 +43,7 @@ class GoalPage extends StatefulWidget {
   final StrategyDataAccess strategies;
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
+  final ShortlistDataAccess shortlist;
   final Day Function() today;
 
   @override
@@ -79,6 +82,7 @@ class _GoalPageState extends State<GoalPage> {
     EditStrategyPage(
       strategy: strategy,
       strategies: widget.strategies,
+      shortlist: widget.shortlist,
       today: widget.today,
     ),
     undo: (_) => widget.strategies.putBack(
@@ -129,6 +133,7 @@ class _GoalPageState extends State<GoalPage> {
           projects: widget.projects,
           subtasks: widget.subtasks,
           goals: widget.goals,
+          shortlist: widget.shortlist,
           today: widget.today,
         ),
         _ => throw ArgumentError.value(item),

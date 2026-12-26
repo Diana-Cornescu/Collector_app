@@ -4,6 +4,7 @@ import '../domain/day.dart';
 import '../domain/goal_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
+import '../domain/shortlist_data_access.dart';
 import '../domain/subtask.dart';
 import '../domain/subtask_data_access.dart';
 import 'capture_bar.dart';
@@ -25,6 +26,7 @@ class ProjectPage extends StatefulWidget {
     required this.projects,
     required this.subtasks,
     required this.goals,
+    required this.shortlist,
     required this.today,
   });
 
@@ -33,6 +35,7 @@ class ProjectPage extends StatefulWidget {
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final GoalDataAccess goals;
+  final ShortlistDataAccess shortlist;
   final Day Function() today;
 
   @override
@@ -94,6 +97,7 @@ class _ProjectPageState extends State<ProjectPage> {
               type: 'subtask',
               task: subtask,
               tasks: widget.subtasks,
+              shortlist: widget.shortlist,
               today: widget.today,
             ),
           ),

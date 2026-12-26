@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
 import 'fake_project_data_access.dart';
+import 'fake_shortlist_data_access.dart';
 import 'fake_subtask_data_access.dart';
 
 void main() {
@@ -58,6 +59,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: ProjectPage(
+          shortlist: FakeShortlistDataAccess(),
           project: project,
           projects: FakeProjectDataAccess([project]),
           subtasks: subtasks,

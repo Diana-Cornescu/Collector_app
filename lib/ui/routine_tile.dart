@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/day.dart';
 import '../domain/routine.dart';
 import '../domain/routine_data_access.dart';
+import '../domain/shortlist_data_access.dart';
 import 'edit_item_page.dart';
 import 'edit_routine_page.dart';
 import 'item_fields.dart';
@@ -15,11 +16,13 @@ class RoutineTile extends StatelessWidget {
     super.key,
     required this.routine,
     required this.routines,
+    required this.shortlist,
     required this.today,
   });
 
   final Routine routine;
   final RoutineDataAccess routines;
+  final ShortlistDataAccess shortlist;
   final Day Function() today;
 
   Future<void> _markDone(BuildContext context) async {
@@ -36,7 +39,12 @@ class RoutineTile extends StatelessWidget {
 
   Future<void> _open(BuildContext context) => openEditPage(
     context,
-    EditRoutinePage(routine: routine, routines: routines, today: today),
+    EditRoutinePage(
+      routine: routine,
+      routines: routines,
+      shortlist: shortlist,
+      today: today,
+    ),
     undo: (result) =>
         routines.putBack(routine.id, undo: true, pinned: result.pinned),
   );

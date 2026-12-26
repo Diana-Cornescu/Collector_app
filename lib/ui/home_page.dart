@@ -4,6 +4,7 @@ import '../domain/goal_data_access.dart';
 import '../domain/project_data_access.dart';
 import '../domain/routine_data_access.dart';
 import '../domain/settings_data_access.dart';
+import '../domain/shortlist_data_access.dart';
 import '../domain/strategy_data_access.dart';
 import '../domain/subtask_data_access.dart';
 import '../domain/todo_data_access.dart';
@@ -22,6 +23,7 @@ class HomePage extends StatefulWidget {
     required this.projects,
     required this.subtasks,
     required this.routines,
+    required this.shortlist,
     required this.settings,
   });
 
@@ -31,6 +33,7 @@ class HomePage extends StatefulWidget {
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final RoutineDataAccess routines;
+  final ShortlistDataAccess shortlist;
   final SettingsDataAccess settings;
 
   @override
@@ -51,21 +54,31 @@ class _HomePageState extends State<HomePage> {
     body: IndexedStack(
       index: _tab,
       children: [
-        InboxPage(todos: widget.todos, settings: widget.settings),
+        InboxPage(
+          todos: widget.todos,
+          shortlist: widget.shortlist,
+          settings: widget.settings,
+        ),
         GoalsPage(
           goals: widget.goals,
           strategies: widget.strategies,
           projects: widget.projects,
           subtasks: widget.subtasks,
+          shortlist: widget.shortlist,
           settings: widget.settings,
         ),
         ProjectsPage(
           projects: widget.projects,
           subtasks: widget.subtasks,
           goals: widget.goals,
+          shortlist: widget.shortlist,
           settings: widget.settings,
         ),
-        RoutinesPage(routines: widget.routines, settings: widget.settings),
+        RoutinesPage(
+          routines: widget.routines,
+          shortlist: widget.shortlist,
+          settings: widget.settings,
+        ),
       ],
     ),
     bottomNavigationBar: NavigationBar(

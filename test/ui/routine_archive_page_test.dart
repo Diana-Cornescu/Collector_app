@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_routine_data_access.dart';
 import 'fake_settings_data_access.dart';
+import 'fake_shortlist_data_access.dart';
 
 /// Last done on 1 December 2026, and archived at noon on [day] of that month.
 Routine routine(String title, {int day = 2}) => Routine(
@@ -29,6 +30,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: RoutinesPage(
+          shortlist: FakeShortlistDataAccess(),
           routines: routines,
           settings: FakeSettingsDataAccess(),
           today: () => Day(2026, 12, 25),

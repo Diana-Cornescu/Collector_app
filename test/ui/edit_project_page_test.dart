@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_goal_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_settings_data_access.dart';
+import 'fake_shortlist_data_access.dart';
 import 'fake_subtask_data_access.dart';
 
 /// Goals that fail to load.
@@ -88,6 +89,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: ProjectsPage(
+          shortlist: FakeShortlistDataAccess(),
           settings: FakeSettingsDataAccess(),
           projects: projects,
           subtasks: FakeSubtaskDataAccess(),

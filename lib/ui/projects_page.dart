@@ -5,6 +5,7 @@ import '../domain/goal_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
 import '../domain/settings_data_access.dart';
+import '../domain/shortlist_data_access.dart';
 import '../domain/subtask_data_access.dart';
 import 'add_box.dart';
 import 'edit_project_page.dart';
@@ -22,6 +23,7 @@ class ProjectsPage extends StatefulWidget {
     required this.projects,
     required this.subtasks,
     required this.goals,
+    required this.shortlist,
     required this.settings,
     this.today = currentDay,
   });
@@ -29,6 +31,7 @@ class ProjectsPage extends StatefulWidget {
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final GoalDataAccess goals;
+  final ShortlistDataAccess shortlist;
   final SettingsDataAccess settings;
 
   /// The current date. Tests can pass their own.
@@ -71,6 +74,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         projects: widget.projects,
         subtasks: widget.subtasks,
         goals: widget.goals,
+        shortlist: widget.shortlist,
         today: widget.today,
       ),
     ),

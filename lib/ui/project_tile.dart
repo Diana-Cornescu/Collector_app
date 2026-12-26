@@ -4,6 +4,7 @@ import '../domain/day.dart';
 import '../domain/goal_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
+import '../domain/shortlist_data_access.dart';
 import '../domain/subtask_data_access.dart';
 import 'edit_item_page.dart';
 import 'item_fields.dart';
@@ -18,6 +19,7 @@ class ProjectTile extends StatelessWidget {
     required this.projects,
     required this.subtasks,
     required this.goals,
+    required this.shortlist,
     required this.today,
   });
 
@@ -25,6 +27,7 @@ class ProjectTile extends StatelessWidget {
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final GoalDataAccess goals;
+  final ShortlistDataAccess shortlist;
   final Day Function() today;
 
   Future<void> _open(BuildContext context) => openEditPage(
@@ -34,6 +37,7 @@ class ProjectTile extends StatelessWidget {
       projects: projects,
       subtasks: subtasks,
       goals: goals,
+      shortlist: shortlist,
       today: today,
     ),
     undo: (result) =>

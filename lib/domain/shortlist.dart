@@ -9,7 +9,21 @@ import 'todo.dart';
 
 /// The types that can be on the shortlist: the ones that can be acted on. A
 /// whole goal or project cannot.
-enum ShortlistType { todo, strategy, subtask, routine }
+enum ShortlistType {
+  todo,
+  strategy,
+  subtask,
+  routine;
+
+  /// Throws an [ArgumentError] if [item] is of a type that cannot be on it.
+  static ShortlistType of(Item item) => switch (item) {
+    Todo() => todo,
+    Strategy() => strategy,
+    Subtask() => subtask,
+    Routine() => routine,
+    _ => throw ArgumentError.value(item, 'item', 'cannot be shortlisted'),
+  };
+}
 
 /// How many days an item stays on the shortlist, until the user changes it.
 const defaultDecayDays = 3;
@@ -54,13 +68,7 @@ class ShortlistEntry {
   /// Null until the decay is reset, which can be done once.
   final DateTime? resetAt;
 
-  ShortlistType get type => switch (item) {
-    Todo() => ShortlistType.todo,
-    Strategy() => ShortlistType.strategy,
-    Subtask() => ShortlistType.subtask,
-    Routine() => ShortlistType.routine,
-    _ => throw ArgumentError.value(item, 'item', 'cannot be shortlisted'),
-  };
+  ShortlistType get type => ShortlistType.of(item);
 
   bool get wasReset => resetAt != null;
 

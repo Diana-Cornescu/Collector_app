@@ -20,6 +20,9 @@ abstract class FakeItemDataAccess<T extends Item> implements ItemDataAccess {
   /// When set, adding waits for this, to act out slow storage.
   Completer<void>? addWaitsFor;
 
+  /// Emits after every change.
+  Stream<void> get changes => _changes.stream;
+
   Iterable<T> get all => _items.values;
 
   T? operator [](String id) => _items[id];

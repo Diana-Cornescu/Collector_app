@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/day.dart';
 import '../domain/item.dart';
 import '../domain/pinnable_item.dart';
+import '../domain/shortlist_data_access.dart';
 import 'confirm.dart';
 import 'message.dart';
 import 'open_page.dart';
 import 'pin_button.dart';
+import 'shortlist_button.dart';
 
 /// What happened to an item on its edit page, besides being edited.
 enum EditOutcome {
@@ -79,6 +82,8 @@ class EditItemPage extends StatefulWidget {
     required this.fieldsChanged,
     required this.onSave,
     this.pins,
+    this.shortlist,
+    this.today = currentDay,
     this.savedOutcome,
     this.deleteWarning,
   });
@@ -99,6 +104,10 @@ class EditItemPage extends StatefulWidget {
 
   /// Shows a pin button that uses this, for types that are pinned here.
   final PinnableDataAccess? pins;
+
+  /// Shows a shortlist button that uses this, for types that can be on it.
+  final ShortlistDataAccess? shortlist;
+  final Day Function() today;
 
   /// What saving does to the item, if more than editing it.
   final EditOutcome? savedOutcome;
@@ -210,8 +219,18 @@ class _EditItemPageState extends State<EditItemPage> {
 
   Widget _page(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text('Edit ${widget.type}'),
+      // Smaller on a small phone, where the buttons leave little room.
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text('Edit ${widget.type}'),
+      ),
       actions: [
+        if (widget.shortlist case final shortlist? when !widget.item.archived)
+          ShortlistButton(
+            item: widget.item,
+            shortlist: shortlist,
+            today: widget.today,
+          ),
         if (widget.pins case final pins?)
           PinButton(
             type: widget.type,

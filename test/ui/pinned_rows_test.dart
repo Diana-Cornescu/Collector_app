@@ -17,6 +17,7 @@ import 'fake_pinnable_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_routine_data_access.dart';
 import 'fake_settings_data_access.dart';
+import 'fake_shortlist_data_access.dart';
 import 'fake_strategy_data_access.dart';
 import 'fake_subtask_data_access.dart';
 import 'fake_todo_data_access.dart';
@@ -89,10 +90,15 @@ const ids = ['a', 'b', 'c', 'd'];
 void main() {
   final settings = FakeSettingsDataAccess();
 
-  Widget inbox(FakeTodoDataAccess todos) =>
-      InboxPage(todos: todos, settings: settings, today: () => today);
+  Widget inbox(FakeTodoDataAccess todos) => InboxPage(
+    shortlist: FakeShortlistDataAccess(),
+    todos: todos,
+    settings: settings,
+    today: () => today,
+  );
   Widget goalsPage(FakeGoalDataAccess goals, [FakeProjectDataAccess? all]) =>
       GoalsPage(
+        shortlist: FakeShortlistDataAccess(),
         goals: goals,
         strategies: FakeStrategyDataAccess(),
         projects: all ?? FakeProjectDataAccess(),
@@ -101,14 +107,19 @@ void main() {
         today: () => today,
       );
   Widget projectsPage(FakeProjectDataAccess projects) => ProjectsPage(
+    shortlist: FakeShortlistDataAccess(),
     projects: projects,
     subtasks: FakeSubtaskDataAccess(),
     goals: FakeGoalDataAccess(),
     settings: settings,
     today: () => today,
   );
-  Widget routinesPage(FakeRoutineDataAccess routines) =>
-      RoutinesPage(routines: routines, settings: settings, today: () => today);
+  Widget routinesPage(FakeRoutineDataAccess routines) => RoutinesPage(
+    shortlist: FakeShortlistDataAccess(),
+    routines: routines,
+    settings: settings,
+    today: () => today,
+  );
 
   Future<void> show(WidgetTester tester, Widget page) async {
     await tester.pumpWidget(MaterialApp(home: page));

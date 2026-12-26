@@ -15,6 +15,7 @@ import 'fake_pinnable_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_routine_data_access.dart';
 import 'fake_settings_data_access.dart';
+import 'fake_shortlist_data_access.dart';
 import 'fake_strategy_data_access.dart';
 import 'fake_subtask_data_access.dart';
 import 'fake_todo_data_access.dart';
@@ -145,6 +146,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: HomePage(
+          shortlist: FakeShortlistDataAccess(),
           todos: todos,
           goals: goals,
           strategies: strategies,

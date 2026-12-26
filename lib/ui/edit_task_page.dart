@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
 import '../domain/pinnable_item.dart';
+import '../domain/shortlist_data_access.dart';
 import '../domain/task.dart';
 import 'edit_item_page.dart';
 import 'item_fields.dart';
@@ -13,6 +14,7 @@ class EditTaskPage extends StatefulWidget {
     required this.type,
     required this.task,
     required this.tasks,
+    required this.shortlist,
     required this.today,
   });
 
@@ -20,6 +22,7 @@ class EditTaskPage extends StatefulWidget {
   final String type;
   final Task task;
   final TaskDataAccess tasks;
+  final ShortlistDataAccess shortlist;
   final Day Function() today;
 
   @override
@@ -35,6 +38,8 @@ class _EditTaskPageState extends State<EditTaskPage> {
     type: widget.type,
     item: widget.task,
     items: widget.tasks,
+    shortlist: widget.shortlist,
+    today: widget.today,
     pins: switch (widget.tasks) {
       final PinnableDataAccess pins => pins,
       _ => null,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
 import '../domain/settings_data_access.dart';
+import '../domain/shortlist_data_access.dart';
 import '../domain/todo_data_access.dart';
 import 'capture_bar.dart';
 import 'item_archive_page.dart';
@@ -16,11 +17,13 @@ class InboxPage extends StatefulWidget {
   const InboxPage({
     super.key,
     required this.todos,
+    required this.shortlist,
     required this.settings,
     this.today = currentDay,
   });
 
   final TodoDataAccess todos;
+  final ShortlistDataAccess shortlist;
   final SettingsDataAccess settings;
 
   /// The current date. Tests can pass their own.
@@ -61,6 +64,7 @@ class _InboxPageState extends State<InboxPage> {
         type: 'to-do',
         task: todo,
         tasks: widget.todos,
+        shortlist: widget.shortlist,
         today: widget.today,
       ),
     ),

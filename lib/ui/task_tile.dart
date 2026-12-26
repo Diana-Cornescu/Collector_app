@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/day.dart';
 import '../domain/pinnable_item.dart';
 import '../domain/priority.dart';
+import '../domain/shortlist_data_access.dart';
 import '../domain/task.dart';
 import 'edit_item_page.dart';
 import 'edit_task_page.dart';
@@ -18,6 +19,7 @@ class TaskTile extends StatelessWidget {
     required this.type,
     required this.task,
     required this.tasks,
+    required this.shortlist,
     required this.today,
   });
 
@@ -25,6 +27,7 @@ class TaskTile extends StatelessWidget {
   final String type;
   final Task task;
   final TaskDataAccess tasks;
+  final ShortlistDataAccess shortlist;
   final Day Function() today;
 
   bool get _pinned => switch (task) {
@@ -60,7 +63,13 @@ class TaskTile extends StatelessWidget {
 
   Future<void> _open(BuildContext context) => openEditPage(
     context,
-    EditTaskPage(type: type, task: task, tasks: tasks, today: today),
+    EditTaskPage(
+      type: type,
+      task: task,
+      tasks: tasks,
+      shortlist: shortlist,
+      today: today,
+    ),
     undo: (result) => _undo(pinned: result.pinned),
   );
 

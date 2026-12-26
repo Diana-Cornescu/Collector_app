@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/day.dart';
 import '../domain/routine_data_access.dart';
 import '../domain/settings_data_access.dart';
+import '../domain/shortlist_data_access.dart';
 import 'add_box.dart';
 import 'item_archive_page.dart';
 import 'item_list.dart';
@@ -16,11 +17,13 @@ class RoutinesPage extends StatefulWidget {
   const RoutinesPage({
     super.key,
     required this.routines,
+    required this.shortlist,
     required this.settings,
     this.today = currentDay,
   });
 
   final RoutineDataAccess routines;
+  final ShortlistDataAccess shortlist;
   final SettingsDataAccess settings;
 
   /// The current date. Tests can pass their own.
@@ -59,6 +62,7 @@ class _RoutinesPageState extends State<RoutinesPage> {
       row: (_, routine) => RoutineTile(
         routine: routine,
         routines: widget.routines,
+        shortlist: widget.shortlist,
         today: widget.today,
       ),
     ),
