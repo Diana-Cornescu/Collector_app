@@ -38,12 +38,16 @@ class DayButton extends StatelessWidget {
     required this.label,
     required this.day,
     required this.today,
+    this.allowFuture = true,
     required this.onChanged,
   });
 
   final String label;
   final Day? day;
   final Day Function() today;
+
+  /// Whether days after today can be picked.
+  final bool allowFuture;
   final ValueChanged<Day?> onChanged;
 
   @override
@@ -51,7 +55,12 @@ class DayButton extends StatelessWidget {
     tooltip: label,
     icon: const Icon(Icons.event),
     onPressed: () async {
-      final picked = await pickDay(context, selected: day, today: today());
+      final picked = await pickDay(
+        context,
+        selected: day,
+        today: today(),
+        allowFuture: allowFuture,
+      );
       if (picked != null && context.mounted) onChanged(picked);
     },
   );
@@ -88,6 +97,7 @@ class DayField extends StatelessWidget {
     required this.label,
     required this.day,
     required this.today,
+    this.allowFuture = true,
     required this.onChanged,
   });
 
@@ -95,13 +105,22 @@ class DayField extends StatelessWidget {
   final String label;
   final Day? day;
   final Day Function() today;
+
+  /// As in [DayButton].
+  final bool allowFuture;
   final ValueChanged<Day?> onChanged;
 
   @override
   Widget build(BuildContext context) => Wrap(
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      DayButton(label: label, day: day, today: today, onChanged: onChanged),
+      DayButton(
+        label: label,
+        day: day,
+        today: today,
+        allowFuture: allowFuture,
+        onChanged: onChanged,
+      ),
       if (day case final day?)
         DayChip(
           label: label,

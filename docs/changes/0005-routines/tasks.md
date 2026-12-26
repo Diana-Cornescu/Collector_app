@@ -16,7 +16,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **5. Routines page.** The fourth tab, the list, the add box, marking as done and undo.
   - Tests: the app still opens on the Inbox; switching tabs keeps typed text; loading, error, empty and filled states; the wording for never, today, yesterday and longer ago; the date catches up when the app returns to the screen; adding, blank titles and a failed save keeping the text; marking as done moves the routine down, and undo moves it back; a failed mark leaves it as it was.
   - Commit: `draft: add routines page`
-- [ ] **6. Routine editing and archive.** Rename, change "last done", archive, put back and delete, and the archive page.
+- [x] **6. Routine editing and archive.** Rename, change "last done", archive, put back and delete, and the archive page.
   - Tests: the title and day are saved; the day can be removed; a future day cannot be picked; saving only a new title keeps the exact time; other date pickers still allow future days; a blank title cannot be saved; leaving with changes asks first; archive can be undone; put back and delete from the archive; delete happens only after confirming.
   - Commit: `draft: add routine editing and archive`
 - [ ] **7. Finish.** Run the full test suite and code check, bring the scoping doc, the diagram and `README.md` up to date, and write `manual-check.md`. Then stop for your review.

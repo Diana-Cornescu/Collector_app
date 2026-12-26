@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/day.dart';
 import '../domain/routine.dart';
 import '../domain/routine_data_access.dart';
+import 'edit_item_page.dart';
+import 'edit_routine_page.dart';
 import 'message.dart';
 
 /// One routine in a list: a button to mark it as done, title, and how long ago
-/// it was last done.
+/// it was last done. Tapping it opens its edit page.
 class RoutineTile extends StatelessWidget {
   const RoutineTile({
     super.key,
@@ -31,8 +33,15 @@ class RoutineTile extends StatelessWidget {
     );
   }
 
+  Future<void> _open(BuildContext context) => openEditPage(
+    context,
+    EditRoutinePage(routine: routine, routines: routines, today: today),
+    undo: () => routines.putBack(routine.id),
+  );
+
   @override
   Widget build(BuildContext context) => ListTile(
+    onTap: () => _open(context),
     // Not a checkbox, because a routine never stays ticked.
     leading: IconButton(
       tooltip: 'Mark as done',

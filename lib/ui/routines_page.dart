@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/day.dart';
 import '../domain/routine_data_access.dart';
 import 'add_box.dart';
+import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
@@ -28,9 +29,19 @@ class RoutinesPage extends StatefulWidget {
 class _RoutinesPageState extends State<RoutinesPage> {
   late final _routines = widget.routines.watchOpen();
 
+  Widget _archivePage() => ItemArchivePage(
+    type: 'routine',
+    place: 'routines',
+    archive: widget.routines.watchArchive(),
+    items: widget.routines,
+    today: widget.today,
+    emptyDetail: 'Routines you archive appear here.',
+  );
+
   @override
   Widget build(BuildContext context) => ListPage(
     title: 'Routines',
+    actions: [ArchiveButton(page: _archivePage)],
     list: (_) => ItemList(
       items: _routines,
       failed: 'Your routines could not be loaded',
