@@ -39,4 +39,11 @@ void main() {
     final days = [Day(2027, 1, 1), Day(2026, 12, 31), Day(2026, 2, 28)]..sort();
     expect(days.map((d) => '$d'), ['2026-02-28', '2026-12-31', '2027-01-01']);
   });
+
+  test('counts the days since another day', () {
+    final day = Day(2027, 1, 2);
+    expect(day.daysSince(day), 0);
+    expect(day.daysSince(Day(2026, 12, 31)), 2);
+    expect(Day(2026, 12, 31).daysSince(day), -2);
+  });
 }

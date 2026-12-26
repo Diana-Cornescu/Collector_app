@@ -34,6 +34,9 @@ class Day implements Comparable<Day> {
   int get month => _date.month;
   int get day => _date.day;
 
+  /// How many days this is after [other]. Negative if it is before.
+  int daysSince(Day other) => _date.difference(other._date).inDays;
+
   @override
   int compareTo(Day other) => _date.compareTo(other._date);
 
