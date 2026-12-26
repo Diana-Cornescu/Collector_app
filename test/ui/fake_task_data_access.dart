@@ -47,7 +47,9 @@ abstract class FakeTaskDataAccess<T extends Task> extends FakeItemDataAccess<T>
       _move(id, done: this[id]!.done, archived: true);
 
   @override
-  Future<void> putBack(String id) => _move(id, done: false, archived: false);
+  Future<void> putBack(String id) => reopen(id);
+
+  Future<void> reopen(String id) => _move(id, done: false, archived: false);
 
   Future<void> _move(
     String id, {

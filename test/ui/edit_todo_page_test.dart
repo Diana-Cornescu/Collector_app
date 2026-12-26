@@ -17,6 +17,7 @@ void main() {
       done: false,
       dueDate: Day(2026, 12, 28),
       priority: Priority.oneFlag,
+      pinned: false,
       archived: false,
       createdAt: DateTime.utc(2026, 12),
       lastEditedAt: DateTime.utc(2026, 12),

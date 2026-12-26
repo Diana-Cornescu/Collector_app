@@ -5,8 +5,10 @@ import 'package:collector/domain/project_data_access.dart';
 
 import 'fake_goal_data_access.dart';
 import 'fake_item_data_access.dart';
+import 'fake_pinnable_data_access.dart';
 
 class FakeProjectDataAccess extends FakeItemDataAccess<Project>
+    with FakePinnableDataAccess<Project>
     implements ProjectDataAccess {
   /// Projects can be linked to the given [goals].
   FakeProjectDataAccess([super.projects = const [], this.goals]);
@@ -33,6 +35,7 @@ class FakeProjectDataAccess extends FakeItemDataAccess<Project>
       goal: null,
       endDate: null,
       snooze: false,
+      pinned: false,
       archived: false,
       createdAt: time,
       lastEditedAt: time,
@@ -60,6 +63,7 @@ class FakeProjectDataAccess extends FakeItemDataAccess<Project>
           : (id: goal.id, title: goal.title, archived: goal.archived),
       endDate: endDate,
       snooze: snooze,
+      pinned: old.pinned,
       archived: old.archived,
     );
   }
@@ -68,7 +72,21 @@ class FakeProjectDataAccess extends FakeItemDataAccess<Project>
   Future<void> archive(String id) => _setArchived(id, true);
 
   @override
-  Future<void> putBack(String id) => _setArchived(id, false);
+  Future<void> takeOut(String id) => _setArchived(id, false);
+
+  @override
+  void setPinned(String id, bool pinned) {
+    final old = this[id]!;
+    _save(
+      old,
+      title: old.title,
+      goal: old.goal,
+      endDate: old.endDate,
+      snooze: old.snooze,
+      pinned: pinned,
+      archived: old.archived,
+    );
+  }
 
   Future<void> _setArchived(String id, bool archived) async {
     final old = this[id]!;
@@ -78,6 +96,7 @@ class FakeProjectDataAccess extends FakeItemDataAccess<Project>
       goal: old.goal,
       endDate: old.endDate,
       snooze: old.snooze,
+      pinned: false,
       archived: archived,
     );
   }
@@ -88,6 +107,7 @@ class FakeProjectDataAccess extends FakeItemDataAccess<Project>
     required LinkedGoal? goal,
     required Day? endDate,
     required bool snooze,
+    required bool pinned,
     required bool archived,
   }) => save(
     Project(
@@ -96,6 +116,7 @@ class FakeProjectDataAccess extends FakeItemDataAccess<Project>
       goal: goal,
       endDate: endDate,
       snooze: snooze,
+      pinned: pinned,
       archived: archived,
       createdAt: old.createdAt,
       lastEditedAt: time(),

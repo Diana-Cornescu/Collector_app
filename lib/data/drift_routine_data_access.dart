@@ -5,10 +5,12 @@ import '../domain/routine.dart';
 import '../domain/routine_data_access.dart';
 import 'app_database.dart';
 import 'drift_item_data_access.dart';
+import 'drift_pinnable_data_access.dart';
 import 'tables.dart';
 
 class DriftRoutineDataAccess
     extends DriftItemDataAccess<Routines, RoutineRow, Routine>
+    with DriftPinnableDataAccess
     implements RoutineDataAccess {
   DriftRoutineDataAccess(AppDatabase db, {super.now, super.newId})
     : super(db, db.routines);
@@ -66,6 +68,7 @@ class DriftRoutineDataAccess
       id: row.id,
       title: row.title,
       lastDone: row.lastDone,
+      pinned: row.pinned,
       archived: row.archived,
       createdAt: row.createdAt,
       lastEditedAt: row.lastEditedAt,

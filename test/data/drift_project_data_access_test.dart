@@ -96,6 +96,7 @@ void main() {
           goal: null,
           endDate: null,
           snooze: false,
+          pinned: false,
           archived: false,
           createdAt: now,
           lastEditedAt: now,

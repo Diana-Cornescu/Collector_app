@@ -49,6 +49,7 @@ void main() {
           id: '1',
           title: 'Do the laundry',
           lastDone: null,
+          pinned: false,
           archived: false,
           createdAt: now,
           lastEditedAt: now,

@@ -5,10 +5,12 @@ import '../domain/priority.dart';
 import '../domain/todo.dart';
 import '../domain/todo_data_access.dart';
 import 'app_database.dart';
+import 'drift_pinnable_data_access.dart';
 import 'drift_task_data_access.dart';
 import 'tables.dart';
 
 class DriftTodoDataAccess extends DriftTaskDataAccess<Todos, TodoRow, Todo>
+    with DriftPinnableDataAccess
     implements TodoDataAccess {
   DriftTodoDataAccess(AppDatabase db, {super.now, super.newId})
     : super(db, db.todos);
@@ -44,6 +46,7 @@ class DriftTodoDataAccess extends DriftTaskDataAccess<Todos, TodoRow, Todo>
       done: row.done,
       dueDate: row.dueDate,
       priority: row.priority,
+      pinned: row.pinned,
       archived: row.archived,
       createdAt: row.createdAt,
       lastEditedAt: row.lastEditedAt,

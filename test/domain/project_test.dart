@@ -9,6 +9,7 @@ Project project({
   LinkedGoal? goal,
   Day? endDate,
   bool snooze = false,
+  bool pinned = false,
   bool archived = false,
   DateTime? createdAt,
   int openSubtasks = 0,
@@ -22,6 +23,7 @@ Project project({
     goal: goal,
     endDate: endDate,
     snooze: snooze,
+    pinned: pinned,
     archived: archived,
     createdAt: created,
     lastEditedAt: created,
@@ -45,6 +47,7 @@ void main() {
       project(goal: goal),
       project(endDate: Day(2026, 1, 1)),
       project(snooze: true),
+      project(pinned: true),
       project(archived: true),
       project(createdAt: DateTime.utc(2020)),
       project(openSubtasks: 1),
@@ -53,6 +56,23 @@ void main() {
     ]) {
       expect(other, isNot(project()));
     }
+  });
+
+  test('pinned projects come first among the active and the snoozed', () {
+    final projects = [
+      project(id: 'a', title: 'A'),
+      project(id: 'z', title: 'Z', pinned: true),
+      project(id: 'y', title: 'Y', pinned: true),
+      project(id: 'b', title: 'B', snooze: true),
+      project(id: 'x', title: 'X', snooze: true, pinned: true),
+    ];
+    final (:active, :snoozed) = snoozeOrder(projects);
+    expect([for (final each in active) each.id], ['y', 'z', 'a']);
+    expect([for (final each in snoozed) each.id], ['x', 'b']);
+    expect(
+      [for (final each in titleOrder(projects)) each.id],
+      ['a', 'b', 'x', 'y', 'z'],
+    );
   });
 
   test('projects are alphabetical, with snoozed ones apart', () {

@@ -19,6 +19,7 @@ void main() {
     id: 'a',
     title: 'Get a job',
     snooze: snooze,
+    pinned: false,
     archived: false,
     createdAt: DateTime.utc(2026, 12),
     lastEditedAt: DateTime.utc(2026, 12),

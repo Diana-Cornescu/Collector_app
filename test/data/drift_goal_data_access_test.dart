@@ -90,6 +90,7 @@ void main() {
           id: '1',
           title: 'Get a job',
           snooze: false,
+          pinned: false,
           archived: false,
           createdAt: now,
           lastEditedAt: now,

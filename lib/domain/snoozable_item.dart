@@ -1,11 +1,13 @@
 import 'item.dart';
+import 'pinnable_item.dart';
 
 /// An item that can be put on hold.
-abstract class SnoozableItem extends Item {
+abstract class SnoozableItem extends Item implements PinnableItem {
   const SnoozableItem({
     required super.id,
     required super.title,
     required this.snooze,
+    required this.pinned,
     required super.archived,
     required super.createdAt,
     required super.lastEditedAt,
@@ -13,13 +15,17 @@ abstract class SnoozableItem extends Item {
 
   /// On hold. An item is active when this is false.
   final bool snooze;
+
+  @override
+  final bool pinned;
 }
 
-/// [items] in the order they are shown: by title, with the snoozed ones apart.
+/// [items] in the order they are shown: pinned ones first, then by title, with
+/// the snoozed ones apart.
 ({List<T> active, List<T> snoozed}) snoozeOrder<T extends SnoozableItem>(
   Iterable<T> items,
 ) {
-  final sorted = titleOrder(items);
+  final sorted = pinnedFirst(titleOrder(items));
   return (
     active: [
       for (final item in sorted)

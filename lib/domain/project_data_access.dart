@@ -1,9 +1,9 @@
 import 'day.dart';
-import 'item.dart';
+import 'pinnable_item.dart';
 import 'project.dart';
 
 /// Saves and loads projects.
-abstract interface class ProjectDataAccess implements ItemDataAccess {
+abstract interface class ProjectDataAccess implements PinnableDataAccess {
   /// Projects that are not archived, in no particular order. Emits the new list
   /// after every change to a project, its subtasks or its goal.
   Stream<List<Project>> watchOpen();

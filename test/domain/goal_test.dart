@@ -7,6 +7,7 @@ Goal goal({
   String id = 'a',
   String title = 'Get fit',
   bool snooze = false,
+  bool pinned = false,
   bool archived = false,
   DateTime? createdAt,
   int openStrategies = 0,
@@ -19,6 +20,7 @@ Goal goal({
     id: id,
     title: title,
     snooze: snooze,
+    pinned: pinned,
     archived: archived,
     createdAt: created,
     lastEditedAt: created,
@@ -37,6 +39,7 @@ void main() {
       goal(id: 'b'),
       goal(title: 'Other'),
       goal(snooze: true),
+      goal(pinned: true),
       goal(archived: true),
       goal(createdAt: DateTime.utc(2020)),
       goal(openStrategies: 1),
@@ -46,6 +49,23 @@ void main() {
     ]) {
       expect(other, isNot(goal()));
     }
+  });
+
+  test('pinned goals come first among the active and the snoozed', () {
+    final goals = [
+      goal(id: 'a', title: 'A'),
+      goal(id: 'z', title: 'Z', pinned: true),
+      goal(id: 'y', title: 'Y', pinned: true),
+      goal(id: 'b', title: 'B', snooze: true),
+      goal(id: 'x', title: 'X', snooze: true, pinned: true),
+    ];
+    final (:active, :snoozed) = snoozeOrder(goals);
+    expect([for (final each in active) each.id], ['y', 'z', 'a']);
+    expect([for (final each in snoozed) each.id], ['x', 'b']);
+    expect(
+      [for (final each in titleOrder(goals)) each.id],
+      ['a', 'b', 'x', 'y', 'z'],
+    );
   });
 
   group('goal order', () {

@@ -50,6 +50,7 @@ void main() {
           done: false,
           dueDate: Day(2026, 12, 28),
           priority: Priority.oneFlag,
+          pinned: false,
           archived: false,
           createdAt: now,
           lastEditedAt: now,

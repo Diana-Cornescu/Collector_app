@@ -20,6 +20,7 @@ Project project(
   goal: null,
   endDate: null,
   snooze: snooze,
+  pinned: false,
   archived: true,
   createdAt: DateTime(2026, 11).toUtc(),
   lastEditedAt: DateTime(2026, 12, day, 12).toUtc(),

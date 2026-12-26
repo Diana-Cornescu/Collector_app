@@ -30,6 +30,7 @@ Todo todo(
   done: false,
   dueDate: dueDate,
   priority: priority,
+  pinned: false,
   archived: false,
   createdAt: DateTime.utc(2026, 12, 1, hour),
   lastEditedAt: DateTime.utc(2026, 12, 1, hour),

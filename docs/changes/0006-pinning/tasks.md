@@ -8,7 +8,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **2. Settings data access.**
   - Tests: the limit is 4 until changed; a change is saved, updates the live value and is still there after reopening; 1 and 10 are accepted; 0 and 11 are refused; a saved value that is not a valid limit counts as the default.
   - Commit: `draft: add settings data access`
-- [ ] **3. Pinning rules and data access.**
+- [x] **3. Pinning rules and data access.**
   - Tests: pinning and unpinning each type; each type has its own count, with the same limit; pinning at the limit is refused and changes nothing; pinning something already pinned is allowed; ticking and archiving clear the pin and make room; putting back from the archive never pins; undoing brings the pin back, unless the room was taken; lowering the limit is refused while any type has more pins than that, changes nothing and says which; it works once enough are unpinned, and archived items do not get in the way; editing and marking a routine as done keep the pin; deleting makes room; the order of pins; actions on something that no longer exists.
   - Commit: `draft: add pinning data access`
 - [ ] **4. Settings page.** The gear button on each of the four pages, and the pin limit.

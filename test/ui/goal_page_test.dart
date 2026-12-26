@@ -26,6 +26,7 @@ Goal goal(String title) => Goal(
   id: title,
   title: title,
   snooze: false,
+  pinned: false,
   archived: false,
   createdAt: DateTime.utc(2026, 12),
   lastEditedAt: DateTime.utc(2026, 12),

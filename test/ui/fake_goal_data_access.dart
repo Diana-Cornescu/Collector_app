@@ -3,8 +3,10 @@ import 'package:collector/domain/goal_data_access.dart';
 import 'package:collector/domain/item.dart';
 
 import 'fake_item_data_access.dart';
+import 'fake_pinnable_data_access.dart';
 
 class FakeGoalDataAccess extends FakeItemDataAccess<Goal>
+    with FakePinnableDataAccess<Goal>
     implements GoalDataAccess {
   FakeGoalDataAccess([super.goals = const []]);
 
@@ -21,6 +23,7 @@ class FakeGoalDataAccess extends FakeItemDataAccess<Goal>
       id: id,
       title: cleanTitle(title),
       snooze: false,
+      pinned: false,
       archived: false,
       createdAt: time,
       lastEditedAt: time,
@@ -39,12 +42,16 @@ class FakeGoalDataAccess extends FakeItemDataAccess<Goal>
   Future<void> archive(String id) => _change(id, archived: true);
 
   @override
-  Future<void> putBack(String id) => _change(id, archived: false);
+  Future<void> takeOut(String id) => _change(id, archived: false);
+
+  @override
+  void setPinned(String id, bool pinned) => _change(id, pinned: pinned);
 
   Future<void> _change(
     String id, {
     String? title,
     bool? snooze,
+    bool? pinned,
     bool? archived,
   }) async {
     final goal = this[id]!;
@@ -53,6 +60,7 @@ class FakeGoalDataAccess extends FakeItemDataAccess<Goal>
         id: id,
         title: title ?? goal.title,
         snooze: snooze ?? goal.snooze,
+        pinned: pinned ?? (archived == null && goal.pinned),
         archived: archived ?? goal.archived,
         createdAt: goal.createdAt,
         lastEditedAt: time(),

@@ -6,6 +6,7 @@ Routine routine({
   String id = 'a',
   String title = 'Do the laundry',
   DateTime? lastDone,
+  bool pinned = false,
   bool archived = false,
   DateTime? createdAt,
 }) {
@@ -14,6 +15,7 @@ Routine routine({
     id: id,
     title: title,
     lastDone: lastDone,
+    pinned: pinned,
     archived: archived,
     createdAt: created,
     lastEditedAt: created,
@@ -29,11 +31,27 @@ void main() {
       routine(id: 'b'),
       routine(title: 'Other'),
       routine(lastDone: done),
+      routine(pinned: true),
       routine(archived: true),
       routine(createdAt: DateTime.utc(2020)),
     ]) {
       expect(other, isNot(routine()));
     }
+  });
+
+  test('pinned routines come first, both parts in routine order', () {
+    DateTime at(int day) => DateTime.utc(2026, 12, day);
+    final sorted = routineOrder([
+      routine(id: 'never'),
+      routine(id: 'pinned today', pinned: true, lastDone: at(24)),
+      routine(id: 'stale', lastDone: at(1)),
+      routine(id: 'pinned stale', pinned: true, lastDone: at(2)),
+      routine(id: 'pinned never', pinned: true),
+    ]);
+    expect(
+      [for (final r in sorted) r.id],
+      ['pinned never', 'pinned stale', 'pinned today', 'never', 'stale'],
+    );
   });
 
   group('routine order', () {

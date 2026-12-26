@@ -16,6 +16,7 @@ void main() {
     id: 'goal',
     title: 'Get a job',
     snooze: false,
+    pinned: false,
     archived: false,
     createdAt: DateTime.utc(2026, 12),
     lastEditedAt: DateTime.utc(2026, 12),

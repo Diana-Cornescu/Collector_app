@@ -24,6 +24,7 @@ Todo todo(String id, {bool done = true, int day = 1, String? title}) => Todo(
   done: done,
   dueDate: Day(2026, 11, 30),
   priority: Priority.twoFlags,
+  pinned: false,
   archived: true,
   createdAt: DateTime(2026, 11).toUtc(),
   lastEditedAt: DateTime(2026, 12, day, 12).toUtc(),

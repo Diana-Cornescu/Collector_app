@@ -4,9 +4,11 @@ import '../domain/goal.dart';
 import '../domain/goal_data_access.dart';
 import 'app_database.dart';
 import 'drift_item_data_access.dart';
+import 'drift_pinnable_data_access.dart';
 import 'tables.dart';
 
 class DriftGoalDataAccess extends DriftItemDataAccess<Goals, GoalRow, Goal>
+    with DriftPinnableDataAccess
     implements GoalDataAccess {
   DriftGoalDataAccess(AppDatabase db, {super.now, super.newId})
     : super(db, db.goals);
@@ -72,6 +74,7 @@ class DriftGoalDataAccess extends DriftItemDataAccess<Goals, GoalRow, Goal>
       id: row.id,
       title: row.title,
       snooze: row.snooze,
+      pinned: row.pinned,
       archived: row.archived,
       createdAt: row.createdAt,
       lastEditedAt: row.lastEditedAt,

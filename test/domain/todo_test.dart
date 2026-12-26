@@ -9,6 +9,7 @@ Todo todo({
   bool done = false,
   Day? dueDate,
   Priority priority = Priority.none,
+  bool pinned = false,
   bool archived = false,
   DateTime? createdAt,
 }) {
@@ -19,6 +20,7 @@ Todo todo({
     done: done,
     dueDate: dueDate,
     priority: priority,
+    pinned: pinned,
     archived: archived,
     createdAt: created,
     lastEditedAt: created,
@@ -35,11 +37,32 @@ void main() {
       todo(done: true),
       todo(dueDate: Day(2026, 1, 1)),
       todo(priority: Priority.oneFlag),
+      todo(pinned: true),
       todo(archived: true),
       todo(createdAt: DateTime.utc(2020)),
     ]) {
       expect(other, isNot(todo()));
     }
+  });
+
+  test('pinned to-dos come first, both parts in inbox order', () {
+    DateTime at(int hour) => DateTime.utc(2026, 12, 25, hour);
+    final sorted = inboxOrder([
+      todo(id: 'two flags', priority: Priority.twoFlags, createdAt: at(1)),
+      todo(id: 'pinned old', pinned: true, createdAt: at(2)),
+      todo(id: 'new', createdAt: at(9)),
+      todo(id: 'pinned new', pinned: true, createdAt: at(3)),
+      todo(
+        id: 'pinned one flag',
+        pinned: true,
+        priority: Priority.oneFlag,
+        createdAt: at(1),
+      ),
+    ]);
+    expect(
+      [for (final t in sorted) t.id],
+      ['pinned one flag', 'pinned new', 'pinned old', 'two flags', 'new'],
+    );
   });
 
   group('inbox order', () {

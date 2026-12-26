@@ -1,9 +1,9 @@
 import 'day.dart';
-import 'item.dart';
+import 'pinnable_item.dart';
 import 'routine.dart';
 
 /// Saves and loads routines.
-abstract interface class RoutineDataAccess implements ItemDataAccess {
+abstract interface class RoutineDataAccess implements PinnableDataAccess {
   /// Routines that are not archived, in the order they are shown. Emits the new
   /// list after every change.
   Stream<List<Routine>> watchOpen();

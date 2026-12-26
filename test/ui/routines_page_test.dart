@@ -21,6 +21,7 @@ Routine routine(String title, {int? day}) => Routine(
   id: title,
   title: title,
   lastDone: day == null ? null : DateTime(2026, 12, day, 9).toUtc(),
+  pinned: false,
   archived: false,
   createdAt: DateTime.utc(2026, 11),
   lastEditedAt: DateTime.utc(2026, 11),

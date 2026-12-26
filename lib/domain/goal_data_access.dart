@@ -1,8 +1,8 @@
 import 'goal.dart';
-import 'item.dart';
+import 'pinnable_item.dart';
 
 /// Saves and loads goals.
-abstract interface class GoalDataAccess implements ItemDataAccess {
+abstract interface class GoalDataAccess implements PinnableDataAccess {
   /// Goals that are not archived, in no particular order. Emits the new list
   /// after every change to a goal, its strategies or its projects.
   Stream<List<Goal>> watchOpen();
