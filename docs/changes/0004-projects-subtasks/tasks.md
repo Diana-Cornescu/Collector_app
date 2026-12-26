@@ -25,7 +25,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **8. Project page.** The subtasks, their add box, ticking and undo, and the "Archived" heading.
   - Tests: empty and filled states; order; flags and due dates shown correctly; adding with and without flags and a date; tick and undo; "Archived" starts folded up and shows only when needed; unticking puts a subtask back; a failed save.
   - Commit: `draft: add project page`
-- [ ] **9. Subtask editing.** Edit, archive, put back and delete.
+- [x] **9. Subtask editing.** Edit, archive, put back and delete.
   - Tests: every field is saved and can be cleared; a blank title cannot be saved; leaving with changes asks first; archive can be undone; an archived subtask can be edited and put back; delete happens only after confirming.
   - Commit: `draft: add subtask editing`
 - [ ] **10. Project editing and archive.** Rename, end date, goal, snooze, archive and delete, and the project archive page.
