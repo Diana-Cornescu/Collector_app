@@ -76,14 +76,13 @@ erDiagram
     datetime last_edited_at
   }
   SHORTLIST {
-    uuid id PK
-    string item_type PK
+    string item_type PK "todo strategy subtask or routine"
     uuid item_id PK
     int decay_override "optional"
-    datetime last_interaction
     datetime added_at
+    datetime reset_at "blank until reset"
   }
   SETTINGS {
     string name PK "max_pins or default_decay_days"
-    string value "defaults 4 and 5"
+    string value "defaults 4 and 3"
   }

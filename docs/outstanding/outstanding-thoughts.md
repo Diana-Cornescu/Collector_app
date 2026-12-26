@@ -1,3 +1,5 @@
+Not a fan of the days listed within the shortlist decay in indicator (unclear what the number means) need "days left" or some other UI
+
 
 Inbox order: I put two-flag items first, then one flag, then none, with the newest first in each group. Due dates are shown but don't affect the order.
 Keyboard: it's already open when the app starts, so you can type straight away. It covers part of the list until you press Back.

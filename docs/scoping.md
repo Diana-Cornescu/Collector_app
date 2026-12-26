@@ -86,9 +86,13 @@ Apply across item types:
 - **Links:** optional project ↔ goal linkage.
 
 ### Active shortlist (separate screen)
-A section/screen to **shortlist what's actively on your plate right now** — your current priorities, likely its own screen. Mechanic: **decaying priority** — if a shortlisted item isn't interacted with for a while, it automatically falls back to its source location / the database, so the active list never accumulates clutter. The **decay rate is a configurable setting** (not hard-coded) you can tune over time, with an **optional per-item override** so an individual item can decay faster or slower than the default — e.g. a default of 5 days, but a lower-priority item set to 2.
+A page for **what's actively on your plate right now**, and the one the app opens on. It is part of Collector and not planning: it only shows what you chose, with no dates or times to do things.
 
-> ⚠️ **Scope flag:** this edges toward the *assigner* (planning) side rather than pure capture. Captured here so the idea isn't lost; decide later whether it lives in Collector or in the separate planning tool.
+- **What can be on it:** to-dos, strategies, subtasks and routines, because those are what you can act on. A whole goal or project cannot. A shortlisted item also stays on its own page.
+- **Decaying priority:** an item drops off by itself after a number of days, so the list never accumulates clutter. The days count from when you added it. You can reset them once, and nothing else extends them.
+- **How many days** is a setting, from 1 to 30, that starts at 3. An item can have its **own number of days** instead, so it can decay faster or slower than the rest.
+- **What you see:** the days left on each item, with the fewest first.
+- **Leaving early:** an item also leaves when you take it off, finish it, archive it or delete it. Archiving or snoozing a goal or project has no effect on its shortlisted strategies or subtasks. An item put back from the archive does not return to the shortlist.
 
 ### Input and Output
 - **Input:** items the user types/dictates in — a title, plus any optional attributes for its type (§1), assigned to a project or left loose.
@@ -131,13 +135,13 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 - **Snooze** a goal or project to put it on hold; with snooze off, it is active.
 - Item actions: **archive**, edit, delete — with a confirmation window before anything destructive.
 - Optional per-item attributes: **priority** (none / one flag / two flags) on to-dos, subtasks, and strategies; a **due date** on to-dos and subtasks; a **check-in date** on strategies.
-- **Active shortlist** screen with **decaying priority** — stale items fall back to source automatically *(scope-flagged; see §1)*.
+- **Active shortlist** screen with **decaying priority** — items drop off by themselves after a number of days *(see §1)*.
 - **Export your data** as a **SQL dump** to a location you choose (e.g. a cloud folder like Google Drive) — a portable, durable record you control.
 - **(Wanted, likely later):** home-screen **quick-capture widget** and **local reminders** — see the stack note in §6.
 - **Seed / dummy data (development):** the development version of the app fills empty tables with **example** items, so screens show realistic content while building and I'm not re-typing gibberish every launch. Each type's examples arrive in the phase that builds that type. A **dev convenience** — easy to turn off, and never added to the real version of the app.
 
 ### Navigation & retrieval (how you get items back out)
-- **Primary view = browse by goal and project.** This is the original vision and the main way to find things — opening the app, you scroll through your goals and projects — *not* a search-first design.
+- **Primary view = browse by goal and project.** This is the original vision and the main way to find things — you scroll through your goals and projects — *not* a search-first design. The app itself opens on the shortlist, which holds what you are working on now.
 - **Snoozed goals and projects sit at the bottom**, under a "Snoozed" heading, below the active ones.
 - **User-controlled pins at the top of each page.** You choose which to-dos, goals, projects and routines to pin. A pinned item stays on its own page (Inbox, Goals, Projects or Routines), at the top of the list with a pin icon, so you see it without scrolling. A pinned goal or project that is snoozed is at the top of the "Snoozed" part instead. You can pin and unpin whenever you like. **Up to 4 pins on each page** to start. One limit covers all four pages, and you can change it in Settings, from 1 to 10. An archived item loses its pin.
 - The loose **inbox** (unclassified one-off to-dos) remains its own place to land and clear.
@@ -173,8 +177,8 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 - **To-do** — standalone one-off; `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags), `pinned`. (Done → archived.)
 - **Routine** — repeatable, no schedule; `last_done` timestamp (blank until first done), `pinned`. (Done updates `last_done`; ticking never archives it.)
 - **Note** — free-text entry (`content`), with `linked_type` (project / goal / miscellaneous) + optional `linked_id`. Text only in v1. Also carries `id`, `archived`, `created_at`, `last_edited_at`.
-- **Shortlist** — a **separate table** so it can hold any item type: `item_type` + `item_id` (which item it points to), optional `decay_override` (per-item), `last_interaction`, `added_at`. Drives the decaying priority.
-- **Settings** — app-wide, one row per setting: `name` (PK) and `value` (text). The settings are `max_pins` (default 4) and `default_decay_days` (default 5). Both editable, not hard-coded. A setting that was never changed has no row, and its default applies.
+- **Shortlist** — a **separate table** so it can hold several item types: `item_type` (to-do / strategy / subtask / routine) + `item_id` (which item it points to), which together are its PK, optional `decay_override` (per-item), `added_at`, and `reset_at` (blank until its decay is reset). Drives the decaying priority.
+- **Settings** — app-wide, one row per setting: `name` (PK) and `value` (text). The settings are `max_pins` (default 4) and `default_decay_days` (default 3). Both editable, not hard-coded. A setting that was never changed has no row, and its default applies.
 
 **Pins:** the `pinned` flag on goals, projects, to-dos, and routines. Each of the four types can have up to `max_pins` pinned items.
 
@@ -182,7 +186,7 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 
 The diagram source lives in its own file — **[`diagrams/data-model.mmd`](diagrams/data-model.mmd)** — so the code is easy to edit and re-render without touching this doc. It's [Mermaid](https://mermaid.js.org) `erDiagram` syntax; open it in any Mermaid-aware viewer (VS Code with the Mermaid extension, GitHub, or paste into mermaid.live) to view or update it.
 
-*`NOTE` and `SHORTLIST` reference any item polymorphically (a type label + id) rather than a fixed foreign key, so they stand alone in the diagram.*
+*`NOTE` and `SHORTLIST` reference items polymorphically (a type label + id) rather than a fixed foreign key, so they stand alone in the diagram.*
 ### Future direction & migration path
 Eventually: a **proper backend** and a **web version**. Not built in v1+, but a few cheap choices now keep that door open without slowing the prototype down:
 
