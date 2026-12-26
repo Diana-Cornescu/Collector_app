@@ -13,7 +13,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
   - Commit: `draft: add routine data access`
 - [x] **4. Example routines.** No tests, as this is development tooling.
   - Commit: `draft: add example routines`
-- [ ] **5. Routines page.** The fourth tab, the list, the add box, marking as done and undo.
+- [x] **5. Routines page.** The fourth tab, the list, the add box, marking as done and undo.
   - Tests: the app still opens on the Inbox; switching tabs keeps typed text; loading, error, empty and filled states; the wording for never, today, yesterday and longer ago; the date catches up when the app returns to the screen; adding, blank titles and a failed save keeping the text; marking as done moves the routine down, and undo moves it back; a failed mark leaves it as it was.
   - Commit: `draft: add routines page`
 - [ ] **6. Routine editing and archive.** Rename, change "last done", archive, put back and delete, and the archive page.

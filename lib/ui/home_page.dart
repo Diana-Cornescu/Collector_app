@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/goal_data_access.dart';
 import '../domain/project_data_access.dart';
+import '../domain/routine_data_access.dart';
 import '../domain/strategy_data_access.dart';
 import '../domain/subtask_data_access.dart';
 import '../domain/todo_data_access.dart';
 import 'goals_page.dart';
 import 'inbox_page.dart';
 import 'projects_page.dart';
+import 'routines_page.dart';
 
 /// The tabs at the bottom of the app and the page of the chosen one.
 class HomePage extends StatefulWidget {
@@ -18,6 +20,7 @@ class HomePage extends StatefulWidget {
     required this.strategies,
     required this.projects,
     required this.subtasks,
+    required this.routines,
   });
 
   final TodoDataAccess todos;
@@ -25,6 +28,7 @@ class HomePage extends StatefulWidget {
   final StrategyDataAccess strategies;
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
+  final RoutineDataAccess routines;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -56,6 +60,7 @@ class _HomePageState extends State<HomePage> {
           subtasks: widget.subtasks,
           goals: widget.goals,
         ),
+        RoutinesPage(routines: widget.routines),
       ],
     ),
     bottomNavigationBar: NavigationBar(
@@ -73,6 +78,7 @@ class _HomePageState extends State<HomePage> {
           selectedIcon: Icon(Icons.folder),
           label: 'Projects',
         ),
+        NavigationDestination(icon: Icon(Icons.repeat), label: 'Routines'),
       ],
     ),
   );

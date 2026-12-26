@@ -1,0 +1,49 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/day.dart';
+import '../domain/routine_data_access.dart';
+import 'add_box.dart';
+import 'item_list.dart';
+import 'list_page.dart';
+import 'message.dart';
+import 'routine_tile.dart';
+
+/// The routines, stalest first, with a box at the bottom to add more.
+class RoutinesPage extends StatefulWidget {
+  const RoutinesPage({
+    super.key,
+    required this.routines,
+    this.today = currentDay,
+  });
+
+  final RoutineDataAccess routines;
+
+  /// The current date. Tests can pass their own.
+  final Day Function() today;
+
+  @override
+  State<RoutinesPage> createState() => _RoutinesPageState();
+}
+
+class _RoutinesPageState extends State<RoutinesPage> {
+  late final _routines = widget.routines.watchOpen();
+
+  @override
+  Widget build(BuildContext context) => ListPage(
+    title: 'Routines',
+    list: (_) => ItemList(
+      items: _routines,
+      failed: 'Your routines could not be loaded',
+      empty: const Message(
+        title: 'You have no routines yet',
+        detail: 'Add one below.',
+      ),
+      row: (_, routine) => RoutineTile(
+        routine: routine,
+        routines: widget.routines,
+        today: widget.today,
+      ),
+    ),
+    box: (_) => AddBox(hint: 'Add a routine', onAdd: widget.routines.add),
+  );
+}

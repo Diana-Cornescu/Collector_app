@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
 import 'fake_project_data_access.dart';
+import 'fake_routine_data_access.dart';
 import 'fake_strategy_data_access.dart';
 import 'fake_subtask_data_access.dart';
 import 'fake_todo_data_access.dart';
@@ -18,6 +19,7 @@ void main() {
           strategies: FakeStrategyDataAccess(),
           projects: FakeProjectDataAccess(),
           subtasks: FakeSubtaskDataAccess(),
+          routines: FakeRoutineDataAccess(),
         ),
       ),
     );
@@ -43,6 +45,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(title('Projects'), findsOneWidget);
     expect(title('Goals'), findsNothing);
+    await tester.tap(tab('Routines'));
+    await tester.pumpAndSettle();
+    expect(title('Routines'), findsOneWidget);
+    expect(title('Projects'), findsNothing);
   });
 
   testWidgets('switching keeps what was typed and closes the keyboard', (
@@ -59,6 +65,9 @@ void main() {
     await tester.tap(tab('Projects'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Paint th');
+    await tester.tap(tab('Routines'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Do the l');
 
     await tester.tap(tab('Inbox'));
     await tester.pumpAndSettle();
@@ -69,6 +78,9 @@ void main() {
     await tester.tap(tab('Projects'));
     await tester.pumpAndSettle();
     expect(find.text('Paint th'), findsOneWidget);
+    await tester.tap(tab('Routines'));
+    await tester.pumpAndSettle();
+    expect(find.text('Do the l'), findsOneWidget);
   });
 
   testWidgets('the box sits right above the keyboard', (tester) async {
