@@ -20,13 +20,16 @@ abstract class ItemTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('TodoRow')
-class Todos extends ItemTable {
+/// The columns every task has.
+mixin TaskTable on ItemTable {
   BoolColumn get done => boolean().withDefault(const Constant(false))();
   TextColumn get dueDate => text().map(const DayConverter()).nullable()();
   IntColumn get priority =>
       integer().map(const PriorityConverter()).withDefault(const Constant(0))();
+}
 
+@DataClassName('TodoRow')
+class Todos extends ItemTable with TaskTable {
   @override
   List<String> get customConstraints => [
     "CHECK (trim(title) <> '')",

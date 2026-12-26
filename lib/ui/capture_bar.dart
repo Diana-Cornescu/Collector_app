@@ -2,15 +2,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
 import '../domain/priority.dart';
-import '../domain/todo_data_access.dart';
 import 'add_box.dart';
 import 'item_fields.dart';
 
-/// The box for adding to-dos, with flags and a due date.
+/// The box for adding tasks, with flags and a due date.
 class CaptureBar extends StatefulWidget {
-  const CaptureBar({super.key, required this.todos, required this.today});
+  const CaptureBar({
+    super.key,
+    required this.hint,
+    required this.onAdd,
+    required this.today,
+  });
 
-  final TodoDataAccess todos;
+  final String hint;
+
+  /// Saves a task, as in [AddBox].
+  final Future<void> Function(
+    String title, {
+    required Priority priority,
+    required Day? dueDate,
+  })
+  onAdd;
   final Day Function() today;
 
   @override
@@ -24,7 +36,7 @@ class _CaptureBarState extends State<CaptureBar> {
   Future<void> _add(String title) async {
     final priority = _priority;
     final dueDate = _dueDate;
-    await widget.todos.add(title, priority: priority, dueDate: dueDate);
+    await widget.onAdd(title, priority: priority, dueDate: dueDate);
     if (!mounted) return;
     setState(() {
       // Keeps anything chosen while it was being saved.
@@ -35,7 +47,7 @@ class _CaptureBarState extends State<CaptureBar> {
 
   @override
   Widget build(BuildContext context) => AddBox(
-    hint: 'Add a to-do',
+    hint: widget.hint,
     onAdd: _add,
     above: switch (_dueDate) {
       null => null,

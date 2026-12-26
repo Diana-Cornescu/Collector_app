@@ -1,16 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
-import '../domain/todo.dart';
 import '../domain/todo_data_access.dart';
 import 'capture_bar.dart';
-import 'edit_item_page.dart';
-import 'edit_todo_page.dart';
 import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
-import 'todo_tile.dart';
+import 'task_tile.dart';
 
 /// The open to-dos, with a box at the bottom to add more.
 class InboxPage extends StatefulWidget {
@@ -27,21 +24,6 @@ class InboxPage extends StatefulWidget {
 
 class _InboxPageState extends State<InboxPage> {
   late final _inbox = widget.todos.watchInbox();
-
-  Future<void> _tick(BuildContext context, Todo todo) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final ticked = await tryToSave(messenger, () => widget.todos.tick(todo.id));
-    if (!ticked || !messenger.mounted) return;
-    showUndo(messenger, 'Done: ${todo.title}', () => _putBack(todo));
-  }
-
-  Future<void> _putBack(Todo todo) => widget.todos.putBack(todo.id);
-
-  Future<void> _open(BuildContext context, Todo todo) => openEditPage(
-    context,
-    EditTodoPage(todo: todo, todos: widget.todos, today: widget.today),
-    undo: () => _putBack(todo),
-  );
 
   Widget _archivePage() => ItemArchivePage(
     type: 'to-do',
@@ -64,17 +46,17 @@ class _InboxPageState extends State<InboxPage> {
         title: 'Your inbox is empty',
         detail: 'Add a to-do below.',
       ),
-      row: (context, todo) => TodoTile(
-        todo: todo,
-        today: widget.today(),
-        onTap: () => _open(context, todo),
-        leading: Checkbox(
-          value: todo.done,
-          semanticLabel: 'Mark as done',
-          onChanged: (_) => _tick(context, todo),
-        ),
+      row: (_, todo) => TaskTile(
+        type: 'to-do',
+        task: todo,
+        tasks: widget.todos,
+        today: widget.today,
       ),
     ),
-    box: (_) => CaptureBar(todos: widget.todos, today: widget.today),
+    box: (_) => CaptureBar(
+      hint: 'Add a to-do',
+      onAdd: widget.todos.add,
+      today: widget.today,
+    ),
   );
 }

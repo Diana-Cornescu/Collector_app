@@ -1,10 +1,10 @@
 import 'day.dart';
-import 'item.dart';
 import 'priority.dart';
+import 'task.dart';
 import 'todo.dart';
 
 /// Saves and loads to-dos.
-abstract interface class TodoDataAccess implements ItemDataAccess {
+abstract interface class TodoDataAccess implements TaskDataAccess {
   /// Open to-dos in inbox order. Emits the new list after every change.
   Stream<List<Todo>> watchInbox();
 
@@ -18,23 +18,4 @@ abstract interface class TodoDataAccess implements ItemDataAccess {
     Priority priority = Priority.none,
     Day? dueDate,
   });
-
-  /// Throws an [ArgumentError] if the title is blank.
-  Future<void> edit(
-    String id, {
-    required String title,
-    required Priority priority,
-    required Day? dueDate,
-  });
-
-  /// Marks a to-do as done, which archives it.
-  Future<void> tick(String id);
-
-  /// Archives a to-do without marking it as done.
-  @override
-  Future<void> archive(String id);
-
-  /// Returns an archived to-do to the inbox as open. Also undoes [tick].
-  @override
-  Future<void> putBack(String id);
 }
