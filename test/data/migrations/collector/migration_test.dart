@@ -35,7 +35,7 @@ void main() {
     }
   });
 
-  for (final version in [2, 3]) {
+  for (final version in [2, 3, 4]) {
     test(
       'everything but the draft survives the upgrade from $version',
       () async {
@@ -47,8 +47,10 @@ void main() {
           "VALUES ('a', 'Buy milk', '2026-12-28', 2, "
           "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
         );
-        old.execute("INSERT INTO draft_capture (title) VALUES ('Buy mi')");
-        if (version == 3) {
+        if (version < 4) {
+          old.execute("INSERT INTO draft_capture (title) VALUES ('Buy mi')");
+        }
+        if (version >= 3) {
           old.execute(
             'INSERT INTO goals (id, title, snooze, created_at, last_edited_at) '
             "VALUES ('g', 'Get a job', 1, "
@@ -69,7 +71,7 @@ void main() {
         expect(todo.dueDate, Day(2026, 12, 28));
         expect(todo.priority, Priority.twoFlags);
         expect(todo.lastEditedAt, DateTime.utc(2026, 12, 26));
-        if (version == 3) {
+        if (version >= 3) {
           final goal = await db.select(db.goals).getSingle();
           expect((goal.title, goal.snooze), ('Get a job', true));
           final strategy = await db.select(db.strategies).getSingle();

@@ -71,6 +71,36 @@ class Strategies extends ItemTable {
   ];
 }
 
+@DataClassName('ProjectRow')
+@TableIndex(name: 'projects_goal_id', columns: {#goalId})
+class Projects extends ItemTable {
+  TextColumn get goalId =>
+      text().nullable().references(Goals, #id, onDelete: KeyAction.setNull)();
+  TextColumn get endDate => text().map(const DayConverter()).nullable()();
+  BoolColumn get snooze => boolean().withDefault(const Constant(false))();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (trim(title) <> '')",
+    'CHECK (end_date IS date(end_date))',
+  ];
+}
+
+@DataClassName('SubtaskRow')
+@TableIndex(name: 'subtasks_project_id', columns: {#projectId})
+class Subtasks extends ItemTable with TaskTable {
+  TextColumn get projectId =>
+      text().references(Projects, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (trim(title) <> '')",
+    'CHECK (archived OR NOT done)',
+    'CHECK (priority IN (0, 1, 2))',
+    'CHECK (due_date IS date(due_date))',
+  ];
+}
+
 class DayConverter extends TypeConverter<Day, String> {
   const DayConverter();
 

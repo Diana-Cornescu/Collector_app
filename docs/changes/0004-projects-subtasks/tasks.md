@@ -11,7 +11,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **3. Project and subtask models and rules.**
   - Tests: subtask order with mixed flags and equal times; projects in alphabetical order, with snoozed ones apart; end dates and due dates yesterday, today and tomorrow; "Subtask overdue" for active and snoozed projects.
   - Commit: `draft: add project and subtask models`
-- [ ] **4. Database version 5.** The two tables, the upgrade and its snapshot.
+- [x] **4. Database version 5.** The two tables, the upgrade and its snapshot.
   - Tests: a new database starts at version 5; every earlier version upgrades to it and keeps its to-dos, goals and strategies; empty titles, invalid dates and flags, a done subtask that is not archived, a subtask without a project, and a project linked to a goal that does not exist are all refused.
   - Commit: `draft: add project and subtask tables`
 - [ ] **5. Data access.** Projects and subtasks, and the project count on goals.

@@ -13,7 +13,7 @@ void main() {
     final status = await DriftDatabaseStatusDataAccess(db).check();
 
     expect(status, isA<DatabaseReady>());
-    expect((status as DatabaseReady).schemaVersion, 4);
+    expect((status as DatabaseReady).schemaVersion, 5);
   });
 
   test('reports a failure, with the cause, when it cannot open', () async {

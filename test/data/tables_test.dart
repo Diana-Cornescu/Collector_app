@@ -46,6 +46,23 @@ void main() {
         ...changes,
       });
 
+  Future<void> insertProject([Map<String, String> changes = const {}]) =>
+      insert('projects', {
+        'id': "'p'",
+        'title': "'Paint the hallway'",
+        ...times,
+        ...changes,
+      });
+
+  Future<void> insertSubtask([Map<String, String> changes = const {}]) =>
+      insert('subtasks', {
+        'id': "'s'",
+        'project_id': "'p'",
+        'title': "'Buy paint'",
+        ...times,
+        ...changes,
+      });
+
   final refused = throwsA(isA<SqliteException>());
 
   group('todos', () {
@@ -251,6 +268,158 @@ void main() {
       await insertStrategy({'id': "'kept'", 'goal_id': "'other'"});
       await db.customStatement("DELETE FROM goals WHERE id = 'g'");
       expect((await only('strategies'))['id'], 'kept');
+    });
+  });
+
+  group('projects', () {
+    setUp(insertGoal);
+
+    test('starts active, with no goal or end date', () async {
+      await insertProject();
+      final row = await only('projects');
+      expect(row['snooze'], 0);
+      expect(row['archived'], 0);
+      expect(row['goal_id'], isNull);
+      expect(row['end_date'], isNull);
+    });
+
+    test('stores every field in a readable form', () async {
+      await db
+          .into(db.projects)
+          .insert(
+            ProjectsCompanion.insert(
+              id: 'p',
+              goalId: const Value('g'),
+              title: 'Paint the hallway',
+              endDate: Value(Day(2026, 12, 28)),
+              snooze: const Value(true),
+              archived: const Value(true),
+              createdAt: DateTime.utc(2026, 12, 25, 10, 30, 0, 123),
+              lastEditedAt: DateTime.utc(2026, 12, 26),
+            ),
+          );
+      expect(await only('projects'), {
+        'id': 'p',
+        'goal_id': 'g',
+        'title': 'Paint the hallway',
+        'end_date': '2026-12-28',
+        'snooze': 1,
+        'archived': 1,
+        'created_at': '2026-12-25T10:30:00.123Z',
+        'last_edited_at': '2026-12-26T00:00:00.000Z',
+      });
+    });
+
+    test('refuses anything that is not valid', () async {
+      for (final (column, value) in [
+        ('id', 'NULL'),
+        ('title', "''"),
+        ('title', "'  '"),
+        ('title', 'NULL'),
+        ('end_date', "'soon'"),
+        ('end_date', "'2026-02-30'"),
+        ('goal_id', "'missing'"),
+      ]) {
+        await expectLater(
+          insertProject({column: value}),
+          refused,
+          reason: '$column = $value',
+        );
+      }
+      await insertProject();
+      await expectLater(insertProject(), refused, reason: 'repeated id');
+    });
+
+    test('stay without a goal when theirs is deleted', () async {
+      await insertProject({'goal_id': "'g'"});
+      await db.customStatement("DELETE FROM goals WHERE id = 'g'");
+      final row = await only('projects');
+      expect(row['goal_id'], isNull);
+      expect(row['title'], 'Paint the hallway');
+    });
+  });
+
+  group('subtasks', () {
+    setUp(insertProject);
+
+    test('starts open, with no flags or due date', () async {
+      await insertSubtask();
+      final row = await only('subtasks');
+      expect(row['done'], 0);
+      expect(row['archived'], 0);
+      expect(row['priority'], 0);
+      expect(row['due_date'], isNull);
+    });
+
+    test('stores every field in a readable form', () async {
+      await db
+          .into(db.subtasks)
+          .insert(
+            SubtasksCompanion.insert(
+              id: 's',
+              projectId: 'p',
+              title: 'Buy paint',
+              done: const Value(true),
+              dueDate: Value(Day(2026, 12, 28)),
+              priority: const Value(Priority.twoFlags),
+              archived: const Value(true),
+              createdAt: DateTime.utc(2026, 12, 25, 10, 30, 0, 123),
+              lastEditedAt: DateTime.utc(2026, 12, 26),
+            ),
+          );
+      expect(await only('subtasks'), {
+        'id': 's',
+        'project_id': 'p',
+        'title': 'Buy paint',
+        'done': 1,
+        'due_date': '2026-12-28',
+        'priority': 2,
+        'archived': 1,
+        'created_at': '2026-12-25T10:30:00.123Z',
+        'last_edited_at': '2026-12-26T00:00:00.000Z',
+      });
+    });
+
+    test('refuses anything that is not valid', () async {
+      for (final (column, value) in [
+        ('id', 'NULL'),
+        ('title', "''"),
+        ('title', "'  '"),
+        ('title', 'NULL'),
+        ('priority', '-1'),
+        ('priority', '3'),
+        ('due_date', "'soon'"),
+        ('due_date', "'2026-02-30'"),
+        ('project_id', "'missing'"),
+        ('project_id', 'NULL'),
+      ]) {
+        await expectLater(
+          insertSubtask({column: value}),
+          refused,
+          reason: '$column = $value',
+        );
+      }
+      await insertSubtask();
+      await expectLater(insertSubtask(), refused, reason: 'repeated id');
+    });
+
+    test('refuses a done subtask that is not archived', () async {
+      await expectLater(insertSubtask({'done': '1'}), refused);
+      await insertSubtask({'done': '1', 'archived': '1'});
+      await expectLater(
+        db.customStatement('UPDATE subtasks SET archived = 0'),
+        refused,
+      );
+      await insertSubtask({'id': "'by hand'", 'archived': '1'});
+    });
+
+    test('are deleted with their project, and no others', () async {
+      await insertProject({'id': "'other'"});
+      await insertSubtask();
+      await insertSubtask({'id': "'archived'", 'archived': '1'});
+      await insertSubtask({'id': "'kept'", 'project_id': "'other'"});
+      await db.customStatement("DELETE FROM projects WHERE id = 'p'");
+      expect((await only('subtasks'))['id'], 'kept');
     });
   });
 }
