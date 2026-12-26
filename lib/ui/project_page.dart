@@ -1,0 +1,116 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/day.dart';
+import '../domain/project.dart';
+import '../domain/project_data_access.dart';
+import '../domain/subtask.dart';
+import '../domain/subtask_data_access.dart';
+import 'capture_bar.dart';
+import 'item_list.dart';
+import 'list_page.dart';
+import 'message.dart';
+import 'project_tile.dart';
+import 'task_tile.dart';
+
+/// One project, with its subtasks.
+class ProjectPage extends StatefulWidget {
+  const ProjectPage({
+    super.key,
+    required this.project,
+    required this.projects,
+    required this.subtasks,
+    required this.today,
+  });
+
+  /// The project as it was when the page was opened.
+  final Project project;
+  final ProjectDataAccess projects;
+  final SubtaskDataAccess subtasks;
+  final Day Function() today;
+
+  @override
+  State<ProjectPage> createState() => _ProjectPageState();
+}
+
+class _ProjectPageState extends State<ProjectPage> {
+  // Leaves out the null sent on deletion, so the title stays while closing.
+  late final _project = widget.projects
+      .watchOne(widget.project.id)
+      .where((project) => project != null);
+  late final _subtasks = widget.subtasks
+      .watchProject(widget.project.id)
+      .map((subtasks) => [...subtasks.open, ...subtasks.archived]);
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder(
+    stream: _project,
+    builder: (_, snapshot) => _page(snapshot.data ?? widget.project),
+  );
+
+  Widget _page(Project project) => ListPage(
+    title: project.title,
+    list: (_) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Details(project: project, today: widget.today()),
+        Expanded(
+          child: ItemList<Subtask>(
+            items: _subtasks,
+            failed: 'The subtasks could not be loaded',
+            empty: const Message(
+              title: 'No open subtasks',
+              detail: 'Add a step of this project below.',
+            ),
+            sections: archivedSections,
+            row: (_, subtask) => TaskTile(
+              type: 'subtask',
+              task: subtask,
+              tasks: widget.subtasks,
+              today: widget.today,
+            ),
+          ),
+        ),
+      ],
+    ),
+    box: (_) => CaptureBar(
+      hint: 'Add a subtask',
+      onAdd: (title, {required priority, required dueDate}) => widget.subtasks
+          .add(project.id, title, priority: priority, dueDate: dueDate),
+      today: widget.today,
+    ),
+  );
+}
+
+/// The end date and goal of a project, if it has them.
+class _Details extends StatelessWidget {
+  const _Details({required this.project, required this.today});
+
+  final Project project;
+  final Day today;
+
+  @override
+  Widget build(BuildContext context) {
+    final Project(:goal, :endDate) = project;
+    if (goal == null && endDate == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          if (endDate != null)
+            Text(
+              describeEndDate(context, endDate, today: today),
+              style: endDateStyle(context, project, today: today),
+            ),
+          if (goal != null)
+            Text(
+              'Goal: ${goal.title}${goal.archived ? ' (archived)' : ''}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+  }
+}

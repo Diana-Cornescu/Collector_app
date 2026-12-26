@@ -11,16 +11,15 @@ class ProjectTile extends StatelessWidget {
     super.key,
     required this.project,
     required this.today,
-    this.onTap,
+    required this.onTap,
   });
 
   final Project project;
   final Day today;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final red = TextStyle(color: Theme.of(context).colorScheme.error);
     final subtasks = describeOpen(
       project.openSubtasks,
       one: 'subtask',
@@ -36,16 +35,32 @@ class ProjectTile extends StatelessWidget {
             text: '$subtasks · ',
             children: [
               TextSpan(
-                text: 'End date: ${describeDay(context, date, today: today)}',
-                style: project.isPastEnd(today) ? red : null,
+                text: describeEndDate(context, date, today: today),
+                style: endDateStyle(context, project, today: today),
               ),
             ],
           ),
         ),
       },
       trailing: project.hasOverdueSubtask(today)
-          ? Text('Subtask overdue', style: red)
+          ? Text(
+              'Subtask overdue',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            )
           : null,
     );
   }
 }
+
+/// The end date of a project, such as "End date: Tomorrow".
+String describeEndDate(BuildContext context, Day date, {required Day today}) =>
+    'End date: ${describeDay(context, date, today: today)}';
+
+/// Red if the end date has passed.
+TextStyle? endDateStyle(
+  BuildContext context,
+  Project project, {
+  required Day today,
+}) => project.isPastEnd(today)
+    ? TextStyle(color: Theme.of(context).colorScheme.error)
+    : null;

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_project_data_access.dart';
+import 'fake_subtask_data_access.dart';
 
 /// A list that never arrives, or fails to.
 class BrokenProjectDataAccess extends FakeProjectDataAccess {
@@ -44,7 +45,11 @@ void main() {
   Future<void> open(WidgetTester tester, FakeProjectDataAccess projects) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: ProjectsPage(projects: projects, today: () => today),
+        home: ProjectsPage(
+          projects: projects,
+          subtasks: FakeSubtaskDataAccess(),
+          today: () => today,
+        ),
       ),
     );
     await tester.pump();

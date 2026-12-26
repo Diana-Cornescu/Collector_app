@@ -8,8 +8,9 @@ import 'edit_task_page.dart';
 import 'item_fields.dart';
 import 'message.dart';
 
-/// One open task in a list: a checkbox to tick it off, title, due date and
-/// flags. Tapping it opens its edit page.
+/// One task in a list: a checkbox to tick it off or put it back, title, due date
+/// and flags. One archived by hand has an icon in place of the checkbox. Tapping
+/// it opens its edit page.
 class TaskTile extends StatelessWidget {
   const TaskTile({
     super.key,
@@ -32,6 +33,14 @@ class TaskTile extends StatelessWidget {
     showUndo(messenger, 'Done: ${task.title}', _putBack);
   }
 
+  Future<void> _untick(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final worked = await tryToSave(messenger, _putBack);
+    if (worked && messenger.mounted) {
+      showNotice(messenger, '${EditOutcome.putBack.label}: ${task.title}');
+    }
+  }
+
   Future<void> _putBack() => tasks.putBack(task.id);
 
   Future<void> _open(BuildContext context) => openEditPage(
@@ -46,11 +55,16 @@ class TaskTile extends StatelessWidget {
     final overdue = task.isOverdue(today);
     return ListTile(
       onTap: () => _open(context),
-      leading: Checkbox(
-        value: task.done,
-        semanticLabel: 'Mark as done',
-        onChanged: (_) => _tick(context),
-      ),
+      leading: task.archived && !task.done
+          ? const SizedBox.square(
+              dimension: kMinInteractiveDimension,
+              child: Icon(Icons.archive_outlined),
+            )
+          : Checkbox(
+              value: task.done,
+              semanticLabel: task.done ? 'Put back' : 'Mark as done',
+              onChanged: (_) => task.done ? _untick(context) : _tick(context),
+            ),
       title: Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: switch (task.dueDate) {
         null => null,

@@ -22,7 +22,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **7. Projects page.** The third tab, the list, the "Snoozed" heading and the add box.
   - Tests: the app still opens on the Inbox; switching tabs keeps typed text; loading, error, empty and filled states; subtask count, end date and "Subtask overdue" shown correctly; adding, blank titles and a failed save keeping the text.
   - Commit: `draft: add projects page`
-- [ ] **8. Project page.** The subtasks, their add box, ticking and undo, and the "Archived" heading.
+- [x] **8. Project page.** The subtasks, their add box, ticking and undo, and the "Archived" heading.
   - Tests: empty and filled states; order; flags and due dates shown correctly; adding with and without flags and a date; tick and undo; "Archived" starts folded up and shows only when needed; unticking puts a subtask back; a failed save.
   - Commit: `draft: add project page`
 - [ ] **9. Subtask editing.** Edit, archive, put back and delete.

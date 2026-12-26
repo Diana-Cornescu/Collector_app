@@ -95,8 +95,12 @@ void main() {
       expect(todo(dueDate: Day(2027, 1, 2)).isOverdue(today), isFalse);
     });
 
-    test('never without a due date', () {
+    test('never without a due date or when archived', () {
       expect(todo().isOverdue(today), isFalse);
+      expect(
+        todo(archived: true, dueDate: Day(2026, 12, 31)).isOverdue(today),
+        isFalse,
+      );
     });
   });
 }

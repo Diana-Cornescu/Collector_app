@@ -18,8 +18,9 @@ abstract class Task extends FlaggedItem {
   final bool done;
   final Day? dueDate;
 
-  /// Whether the due date is before [today]. Due today is not overdue.
-  bool isOverdue(Day today) => hasPassed(dueDate, today);
+  /// Whether the due date is before [today]. Due today is not overdue, and
+  /// neither is an archived task.
+  bool isOverdue(Day today) => !archived && hasPassed(dueDate, today);
 }
 
 /// The changes that work the same for every type of task.
