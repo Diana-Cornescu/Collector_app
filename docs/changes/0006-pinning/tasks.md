@@ -5,7 +5,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **1. Database version 7.** The `pinned` columns, the settings table, the upgrade and its snapshot.
   - Tests: a new database starts at version 7; every earlier version upgrades to it and keeps everything in it, with nothing pinned; a second row for the same setting and an empty value are refused.
   - Commit: `draft: add pins and settings to database`
-- [ ] **2. Settings data access.**
+- [x] **2. Settings data access.**
   - Tests: the limit is 4 until changed; a change is saved, updates the live value and is still there after reopening; 1 and 10 are accepted; 0 and 11 are refused; a saved value that is not a valid limit counts as the default.
   - Commit: `draft: add settings data access`
 - [ ] **3. Pinning rules and data access.**
