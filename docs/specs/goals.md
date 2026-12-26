@@ -6,7 +6,7 @@ A strategy is one way to reach a goal and always belongs to one. It has a title 
 
 ## Goals page
 
-- The Goals tab lists the active goals, then the snoozed ones under a "Snoozed" heading. Both are in alphabetical order, ignoring capital letters.
+- The Goals tab lists the active goals, then the snoozed ones under a "Snoozed" heading. Both are in alphabetical order, ignoring capital letters, with [pinned](pinning.md) goals first in each.
 - Each row shows the first two lines of the title and how many open strategies the goal has.
 - A row says "Check-in due" when a strategy that is not archived has a check-in date of today or earlier. Snoozed goals never say this.
 - The page says so when there are no goals.

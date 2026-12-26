@@ -1,6 +1,6 @@
 # 0006 Pinning
 
-**Status:** approved on 26 December 2026. In progress.
+**Status:** approved on 26 December 2026. Built. The manual check has been put off.
 **Covers:** phase 6 in [section 9 of the scoping doc](../../scoping.md#9-build-phases).
 
 "Page" below means what opens when you tap Inbox, Goals, Projects or Routines at the bottom of the app.

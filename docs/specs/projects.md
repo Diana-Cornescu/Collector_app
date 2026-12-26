@@ -6,7 +6,7 @@ A subtask is one step of a project and always belongs to one. Like a [to-do](tod
 
 ## Projects page
 
-- The Projects tab lists the active projects, then the snoozed ones under a "Snoozed" heading. Both are in alphabetical order, ignoring capital letters.
+- The Projects tab lists the active projects, then the snoozed ones under a "Snoozed" heading. Both are in alphabetical order, ignoring capital letters, with [pinned](pinning.md) projects first in each.
 - Each row shows the first two lines of the title, how many open subtasks the project has, and the end date.
 - An end date before today is red. A row says "Subtask overdue" when an open subtask has a due date before today. Snoozed projects show neither. This is worked out again when the app returns to the screen.
 - The page says so when there are no projects.

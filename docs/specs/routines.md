@@ -5,7 +5,7 @@ A routine is something you do again and again, with no schedule. It has a title 
 ## Routines page
 
 - The Routines tab lists the routines that are not archived.
-- Routines that were never done come first, the first added at the top. Then comes the longest since last done, so one just done is at the bottom.
+- Routines that were never done come first, the first added at the top. Then comes the longest since last done, so one just done is at the bottom. [Pinned](pinning.md) routines are above the rest, in the same order.
 - Each row shows the first two lines of the title and "Not done yet", "Last done today", "Last done yesterday" or, for example, "Last done 12 days ago".
 - Calendar days are counted, not 24-hour periods. This is worked out again when the app returns to the screen.
 - Nothing turns red and nothing notifies you, however long ago a routine was done.

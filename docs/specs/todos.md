@@ -5,7 +5,7 @@ A to-do is a one-off item. It has a title, and can have one or two flags and a d
 ## Inbox
 
 - The app opens on the inbox, which lists the open to-dos.
-- To-dos with two flags come first, then one flag, then none. In each group the newest is first. Due dates do not affect the order.
+- To-dos with two flags come first, then one flag, then none. In each group the newest is first. Due dates do not affect the order. [Pinned](pinning.md) to-dos are above the rest.
 - Each row shows the first two lines of the title, the due date and the flags.
 - A due date before today is red. Today's is not. This is worked out again when the app returns to the screen.
 - An empty inbox says so.
@@ -33,7 +33,7 @@ A to-do is a one-off item. It has a title, and can have one or two flags and a d
 ## Archive
 
 - The button at the top right of the inbox opens the archive. It lists done and hand-archived to-dos, latest first, with different icons and the date.
-- Putting a to-do back returns it to the inbox as open, with its flags and due date unchanged.
+- Putting a to-do back returns it to the inbox as open, with its flags and due date unchanged, but not [pinned](pinning.md).
 - A to-do can be deleted from here. It cannot be opened or edited.
 
 ## Deleting
