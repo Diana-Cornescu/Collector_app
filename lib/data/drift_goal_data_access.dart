@@ -21,16 +21,25 @@ class DriftGoalDataAccess extends DriftItemDataAccess<Goals, GoalRow, Goal>
     db.strategies.checkInDate.min(filter: db.strategies.archived.not()),
   );
 
-  /// [value] worked out from the strategies of each goal.
-  Expression<V> _ofStrategies<V extends Object>(Expression<V> value) =>
-      subqueryExpression(
-        db.selectOnly(db.strategies)
-          ..addColumns([value])
-          ..where(db.strategies.goalId.equalsExp(db.goals.id)),
-      );
+  late final _projects = related(
+    db.projects,
+    db.projects.id.count(),
+    db.projects.goalId.equalsExp(db.goals.id),
+  );
+
+  Expression<V> _ofStrategies<V extends Object>(Expression<V> value) => related(
+    db.strategies,
+    value,
+    db.strategies.goalId.equalsExp(db.goals.id),
+  );
 
   @override
-  List<Expression> get extraColumns => [_open, _archived, _nextCheckIn];
+  List<Expression> get extraColumns => [
+    _open,
+    _archived,
+    _nextCheckIn,
+    _projects,
+  ];
 
   @override
   Future<void> add(String title) async {
@@ -71,6 +80,7 @@ class DriftGoalDataAccess extends DriftItemDataAccess<Goals, GoalRow, Goal>
       nextCheckIn: nextCheckIn == null
           ? null
           : const DayConverter().fromSql(nextCheckIn),
+      linkedProjects: result.read(_projects)!,
     );
   }
 }

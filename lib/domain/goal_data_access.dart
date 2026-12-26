@@ -4,7 +4,7 @@ import 'item.dart';
 /// Saves and loads goals.
 abstract interface class GoalDataAccess implements ItemDataAccess {
   /// Goals that are not archived, in no particular order. Emits the new list
-  /// after every change to a goal or its strategies.
+  /// after every change to a goal, its strategies or its projects.
   Stream<List<Goal>> watchOpen();
 
   /// Archived goals, latest change first.
@@ -19,8 +19,8 @@ abstract interface class GoalDataAccess implements ItemDataAccess {
   /// Throws an [ArgumentError] if the title is blank.
   Future<void> edit(String id, {required String title, required bool snooze});
 
-  /// Removes a goal and all its strategies for good. Does nothing if it is
-  /// already gone.
+  /// Removes a goal and all its strategies for good. Its projects stay, without
+  /// a goal. Does nothing if it is already gone.
   @override
   Future<void> delete(String id);
 }

@@ -96,6 +96,7 @@ void main() {
           openStrategies: 0,
           archivedStrategies: 0,
           nextCheckIn: null,
+          linkedProjects: 0,
         ),
       ]);
       expect(await archivedGoals(), isEmpty);

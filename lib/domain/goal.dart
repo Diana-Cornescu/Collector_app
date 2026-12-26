@@ -1,8 +1,8 @@
 import 'day.dart';
 import 'snoozable_item.dart';
 
-/// A long-term aim. Its strategies are saved separately; the counts and
-/// [nextCheckIn] are worked out from them.
+/// A long-term aim. Its strategies and projects are saved separately; the
+/// counts and [nextCheckIn] are worked out from them.
 class Goal extends SnoozableItem {
   const Goal({
     required super.id,
@@ -14,6 +14,7 @@ class Goal extends SnoozableItem {
     required this.openStrategies,
     required this.archivedStrategies,
     required this.nextCheckIn,
+    required this.linkedProjects,
   });
 
   /// How many strategies are not archived.
@@ -22,6 +23,9 @@ class Goal extends SnoozableItem {
 
   /// The earliest check-in date of the open strategies.
   final Day? nextCheckIn;
+
+  /// How many projects serve this goal, archived ones included.
+  final int linkedProjects;
 
   /// Whether to point out a check-in. Never for a snoozed goal.
   bool isCheckInDue(Day today) => !snooze && hasArrived(nextCheckIn, today);
@@ -37,5 +41,6 @@ class Goal extends SnoozableItem {
     openStrategies,
     archivedStrategies,
     nextCheckIn,
+    linkedProjects,
   );
 }

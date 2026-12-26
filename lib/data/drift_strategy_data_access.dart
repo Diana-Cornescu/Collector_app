@@ -16,15 +16,7 @@ class DriftStrategyDataAccess
 
   @override
   Stream<GoalStrategies> watchGoal(String goalId) =>
-      watch((t) => t.goalId.equals(goalId)).map(
-        (all) => (
-          open: strategyOrder(all.where((s) => !s.archived)),
-          archived: [
-            for (final s in all)
-              if (s.archived) s,
-          ],
-        ),
-      );
+      watchChildren((t) => t.goalId.equals(goalId), strategyOrder);
 
   @override
   Future<void> add(String goalId, String title) async {

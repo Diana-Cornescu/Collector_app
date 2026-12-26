@@ -33,6 +33,7 @@ Goal goal(
   openStrategies: strategies,
   archivedStrategies: archivedStrategies,
   nextCheckIn: nextCheckIn,
+  linkedProjects: 0,
 );
 
 void main() {

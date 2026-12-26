@@ -18,6 +18,7 @@ void main() {
     openStrategies: open,
     archivedStrategies: archived,
     nextCheckIn: null,
+    linkedProjects: 0,
   );
 
   final editPage = find.widgetWithText(AppBar, 'Edit goal');

@@ -27,6 +27,7 @@ class FakeGoalDataAccess extends FakeItemDataAccess<Goal>
       openStrategies: 0,
       archivedStrategies: 0,
       nextCheckIn: null,
+      linkedProjects: 0,
     ),
   );
 
@@ -58,6 +59,7 @@ class FakeGoalDataAccess extends FakeItemDataAccess<Goal>
         openStrategies: goal.openStrategies,
         archivedStrategies: goal.archivedStrategies,
         nextCheckIn: goal.nextCheckIn,
+        linkedProjects: goal.linkedProjects,
       ),
     );
   }

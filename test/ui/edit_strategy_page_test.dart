@@ -20,6 +20,7 @@ void main() {
     openStrategies: 1,
     archivedStrategies: 0,
     nextCheckIn: null,
+    linkedProjects: 0,
   );
 
   Strategy strategy({

@@ -29,6 +29,17 @@ abstract class DriftItemDataAccess<T extends ItemTable, R, I extends Item>
   /// The item in [result], which holds its row and the [extraColumns].
   I toItem(TypedResult result);
 
+  /// [value] worked out from the rows of [other] that match [where].
+  Expression<V> related<V extends Object>(
+    TableInfo other,
+    Expression<V> value,
+    Expression<bool> where,
+  ) => subqueryExpression(
+    db.selectOnly(other)
+      ..addColumns([value])
+      ..where(where),
+  );
+
   /// Items that match [where], latest change first.
   Stream<List<I>> watch(Expression<bool> Function(T) where) {
     final columns = table.asDslTable;
@@ -45,6 +56,21 @@ abstract class DriftItemDataAccess<T extends ItemTable, R, I extends Item>
   Stream<List<I>> watchOpen() => watch((t) => t.archived.not());
 
   Stream<List<I>> watchArchive() => watch((t) => t.archived);
+
+  /// The items of one parent, found by [where]: the open ones sorted by [order],
+  /// and the archived ones with the latest change first.
+  Stream<({List<I> open, List<I> archived})> watchChildren(
+    Expression<bool> Function(T) where,
+    List<I> Function(Iterable<I>) order,
+  ) => watch(where).map(
+    (all) => (
+      open: order(all.where((item) => !item.archived)),
+      archived: [
+        for (final item in all)
+          if (item.archived) item,
+      ],
+    ),
+  );
 
   /// One item, or null once it no longer exists.
   Stream<I?> watchOne(String id) =>

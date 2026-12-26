@@ -14,7 +14,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **4. Database version 5.** The two tables, the upgrade and its snapshot.
   - Tests: a new database starts at version 5; every earlier version upgrades to it and keeps its to-dos, goals and strategies; empty titles, invalid dates and flags, a done subtask that is not archived, a subtask without a project, and a project linked to a goal that does not exist are all refused.
   - Commit: `draft: add project and subtask tables`
-- [ ] **5. Data access.** Projects and subtasks, and the project count on goals.
+- [x] **5. Data access.** Projects and subtasks, and the project count on goals.
   - Tests: every action, and that the live lists update after it; deleting a project removes its subtasks and leaves other projects and its goal alone; deleting a goal keeps its projects, without a goal; snoozing or archiving a goal leaves its projects linked; archiving and putting back a project leaves its subtasks unchanged; ticking, undoing and hand-archiving a subtask; counts and "Subtask overdue"; actions on something that no longer exists; everything is still there after reopening.
   - Commit: `draft: add project and subtask data access`
 - [ ] **6. Example projects and subtasks.** No tests, as this is development tooling.

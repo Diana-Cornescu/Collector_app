@@ -23,6 +23,7 @@ Goal goal(
   openStrategies: strategies,
   archivedStrategies: 0,
   nextCheckIn: null,
+  linkedProjects: 0,
 );
 
 void main() {
