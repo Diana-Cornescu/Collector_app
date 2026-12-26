@@ -3523,6 +3523,390 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
   }
 }
 
+class $ShortlistTable extends Shortlist
+    with TableInfo<$ShortlistTable, ShortlistRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ShortlistTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<ShortlistType, String> itemType =
+      GeneratedColumn<String>(
+        'item_type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<ShortlistType>($ShortlistTable.$converteritemType);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _decayOverrideMeta = const VerificationMeta(
+    'decayOverride',
+  );
+  @override
+  late final GeneratedColumn<int> decayOverride = GeneratedColumn<int>(
+    'decay_override',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resetAtMeta = const VerificationMeta(
+    'resetAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> resetAt = GeneratedColumn<DateTime>(
+    'reset_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    itemType,
+    itemId,
+    decayOverride,
+    addedAt,
+    resetAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'shortlist';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ShortlistRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('decay_override')) {
+      context.handle(
+        _decayOverrideMeta,
+        decayOverride.isAcceptableOrUnknown(
+          data['decay_override']!,
+          _decayOverrideMeta,
+        ),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    if (data.containsKey('reset_at')) {
+      context.handle(
+        _resetAtMeta,
+        resetAt.isAcceptableOrUnknown(data['reset_at']!, _resetAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {itemType, itemId};
+  @override
+  ShortlistRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ShortlistRow(
+      itemType: $ShortlistTable.$converteritemType.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}item_type'],
+        )!,
+      ),
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      decayOverride: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}decay_override'],
+      ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+      resetAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reset_at'],
+      ),
+    );
+  }
+
+  @override
+  $ShortlistTable createAlias(String alias) {
+    return $ShortlistTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ShortlistType, String, String> $converteritemType =
+      const EnumNameConverter<ShortlistType>(ShortlistType.values);
+}
+
+class ShortlistRow extends DataClass implements Insertable<ShortlistRow> {
+  final ShortlistType itemType;
+  final String itemId;
+
+  /// The item's own number of days, if it does not follow the setting.
+  final int? decayOverride;
+  final DateTime addedAt;
+
+  /// When the decay was reset, which can be done once.
+  final DateTime? resetAt;
+  const ShortlistRow({
+    required this.itemType,
+    required this.itemId,
+    this.decayOverride,
+    required this.addedAt,
+    this.resetAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['item_type'] = Variable<String>(
+        $ShortlistTable.$converteritemType.toSql(itemType),
+      );
+    }
+    map['item_id'] = Variable<String>(itemId);
+    if (!nullToAbsent || decayOverride != null) {
+      map['decay_override'] = Variable<int>(decayOverride);
+    }
+    map['added_at'] = Variable<DateTime>(addedAt);
+    if (!nullToAbsent || resetAt != null) {
+      map['reset_at'] = Variable<DateTime>(resetAt);
+    }
+    return map;
+  }
+
+  ShortlistCompanion toCompanion(bool nullToAbsent) {
+    return ShortlistCompanion(
+      itemType: Value(itemType),
+      itemId: Value(itemId),
+      decayOverride: decayOverride == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decayOverride),
+      addedAt: Value(addedAt),
+      resetAt: resetAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resetAt),
+    );
+  }
+
+  factory ShortlistRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ShortlistRow(
+      itemType: $ShortlistTable.$converteritemType.fromJson(
+        serializer.fromJson<String>(json['itemType']),
+      ),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      decayOverride: serializer.fromJson<int?>(json['decayOverride']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      resetAt: serializer.fromJson<DateTime?>(json['resetAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'itemType': serializer.toJson<String>(
+        $ShortlistTable.$converteritemType.toJson(itemType),
+      ),
+      'itemId': serializer.toJson<String>(itemId),
+      'decayOverride': serializer.toJson<int?>(decayOverride),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+      'resetAt': serializer.toJson<DateTime?>(resetAt),
+    };
+  }
+
+  ShortlistRow copyWith({
+    ShortlistType? itemType,
+    String? itemId,
+    Value<int?> decayOverride = const Value.absent(),
+    DateTime? addedAt,
+    Value<DateTime?> resetAt = const Value.absent(),
+  }) => ShortlistRow(
+    itemType: itemType ?? this.itemType,
+    itemId: itemId ?? this.itemId,
+    decayOverride: decayOverride.present
+        ? decayOverride.value
+        : this.decayOverride,
+    addedAt: addedAt ?? this.addedAt,
+    resetAt: resetAt.present ? resetAt.value : this.resetAt,
+  );
+  ShortlistRow copyWithCompanion(ShortlistCompanion data) {
+    return ShortlistRow(
+      itemType: data.itemType.present ? data.itemType.value : this.itemType,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      decayOverride: data.decayOverride.present
+          ? data.decayOverride.value
+          : this.decayOverride,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      resetAt: data.resetAt.present ? data.resetAt.value : this.resetAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShortlistRow(')
+          ..write('itemType: $itemType, ')
+          ..write('itemId: $itemId, ')
+          ..write('decayOverride: $decayOverride, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('resetAt: $resetAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(itemType, itemId, decayOverride, addedAt, resetAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ShortlistRow &&
+          other.itemType == this.itemType &&
+          other.itemId == this.itemId &&
+          other.decayOverride == this.decayOverride &&
+          other.addedAt == this.addedAt &&
+          other.resetAt == this.resetAt);
+}
+
+class ShortlistCompanion extends UpdateCompanion<ShortlistRow> {
+  final Value<ShortlistType> itemType;
+  final Value<String> itemId;
+  final Value<int?> decayOverride;
+  final Value<DateTime> addedAt;
+  final Value<DateTime?> resetAt;
+  final Value<int> rowid;
+  const ShortlistCompanion({
+    this.itemType = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.decayOverride = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.resetAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ShortlistCompanion.insert({
+    required ShortlistType itemType,
+    required String itemId,
+    this.decayOverride = const Value.absent(),
+    required DateTime addedAt,
+    this.resetAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : itemType = Value(itemType),
+       itemId = Value(itemId),
+       addedAt = Value(addedAt);
+  static Insertable<ShortlistRow> custom({
+    Expression<String>? itemType,
+    Expression<String>? itemId,
+    Expression<int>? decayOverride,
+    Expression<DateTime>? addedAt,
+    Expression<DateTime>? resetAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (itemType != null) 'item_type': itemType,
+      if (itemId != null) 'item_id': itemId,
+      if (decayOverride != null) 'decay_override': decayOverride,
+      if (addedAt != null) 'added_at': addedAt,
+      if (resetAt != null) 'reset_at': resetAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ShortlistCompanion copyWith({
+    Value<ShortlistType>? itemType,
+    Value<String>? itemId,
+    Value<int?>? decayOverride,
+    Value<DateTime>? addedAt,
+    Value<DateTime?>? resetAt,
+    Value<int>? rowid,
+  }) {
+    return ShortlistCompanion(
+      itemType: itemType ?? this.itemType,
+      itemId: itemId ?? this.itemId,
+      decayOverride: decayOverride ?? this.decayOverride,
+      addedAt: addedAt ?? this.addedAt,
+      resetAt: resetAt ?? this.resetAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (itemType.present) {
+      map['item_type'] = Variable<String>(
+        $ShortlistTable.$converteritemType.toSql(itemType.value),
+      );
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (decayOverride.present) {
+      map['decay_override'] = Variable<int>(decayOverride.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (resetAt.present) {
+      map['reset_at'] = Variable<DateTime>(resetAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShortlistCompanion(')
+          ..write('itemType: $itemType, ')
+          ..write('itemId: $itemId, ')
+          ..write('decayOverride: $decayOverride, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('resetAt: $resetAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3533,6 +3917,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SubtasksTable subtasks = $SubtasksTable(this);
   late final $RoutinesTable routines = $RoutinesTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $ShortlistTable shortlist = $ShortlistTable(this);
   late final Index strategiesGoalId = Index(
     'strategies_goal_id',
     'CREATE INDEX strategies_goal_id ON strategies (goal_id)',
@@ -3557,6 +3942,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     subtasks,
     routines,
     settings,
+    shortlist,
     strategiesGoalId,
     projectsGoalId,
     subtasksProjectId,
@@ -5996,6 +6382,216 @@ typedef $$SettingsTableProcessedTableManager =
       SettingRow,
       PrefetchHooks Function()
     >;
+typedef $$ShortlistTableCreateCompanionBuilder = ShortlistCompanion Function({
+  required ShortlistType itemType,
+  required String itemId,
+  Value<int?> decayOverride,
+  required DateTime addedAt,
+  Value<DateTime?> resetAt,
+  Value<int> rowid,
+});
+typedef $$ShortlistTableUpdateCompanionBuilder = ShortlistCompanion Function({
+  Value<ShortlistType> itemType,
+  Value<String> itemId,
+  Value<int?> decayOverride,
+  Value<DateTime> addedAt,
+  Value<DateTime?> resetAt,
+  Value<int> rowid,
+});
+
+class $$ShortlistTableFilterComposer
+    extends Composer<_$AppDatabase, $ShortlistTable> {
+  $$ShortlistTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<ShortlistType, ShortlistType, String>
+  get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get decayOverride => $composableBuilder(
+    column: $table.decayOverride,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get resetAt => $composableBuilder(
+    column: $table.resetAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ShortlistTableOrderingComposer
+    extends Composer<_$AppDatabase, $ShortlistTable> {
+  $$ShortlistTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get decayOverride => $composableBuilder(
+    column: $table.decayOverride,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get resetAt => $composableBuilder(
+    column: $table.resetAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ShortlistTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ShortlistTable> {
+  $$ShortlistTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<ShortlistType, String> get itemType =>
+      $composableBuilder(column: $table.itemType, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get decayOverride => $composableBuilder(
+    column: $table.decayOverride,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get resetAt =>
+      $composableBuilder(column: $table.resetAt, builder: (column) => column);
+}
+
+class $$ShortlistTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ShortlistTable,
+          ShortlistRow,
+          $$ShortlistTableFilterComposer,
+          $$ShortlistTableOrderingComposer,
+          $$ShortlistTableAnnotationComposer,
+          $$ShortlistTableCreateCompanionBuilder,
+          $$ShortlistTableUpdateCompanionBuilder,
+          (
+            ShortlistRow,
+            BaseReferences<_$AppDatabase, $ShortlistTable, ShortlistRow>,
+          ),
+          ShortlistRow,
+          PrefetchHooks Function()
+        > {
+  $$ShortlistTableTableManager(_$AppDatabase db, $ShortlistTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ShortlistTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ShortlistTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ShortlistTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<ShortlistType> itemType = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<int?> decayOverride = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<DateTime?> resetAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ShortlistCompanion(
+                itemType: itemType,
+                itemId: itemId,
+                decayOverride: decayOverride,
+                addedAt: addedAt,
+                resetAt: resetAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required ShortlistType itemType,
+                required String itemId,
+                Value<int?> decayOverride = const Value.absent(),
+                required DateTime addedAt,
+                Value<DateTime?> resetAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ShortlistCompanion.insert(
+                itemType: itemType,
+                itemId: itemId,
+                decayOverride: decayOverride,
+                addedAt: addedAt,
+                resetAt: resetAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ShortlistTable, ShortlistRow>(table),
+                  BaseReferences<_$AppDatabase, $ShortlistTable, ShortlistRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ShortlistTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ShortlistTable,
+      ShortlistRow,
+      $$ShortlistTableFilterComposer,
+      $$ShortlistTableOrderingComposer,
+      $$ShortlistTableAnnotationComposer,
+      $$ShortlistTableCreateCompanionBuilder,
+      $$ShortlistTableUpdateCompanionBuilder,
+      (
+        ShortlistRow,
+        BaseReferences<_$AppDatabase, $ShortlistTable, ShortlistRow>,
+      ),
+      ShortlistRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6014,4 +6610,6 @@ class $AppDatabaseManager {
       $$RoutinesTableTableManager(_db, _db.routines);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$ShortlistTableTableManager get shortlist =>
+      $$ShortlistTableTableManager(_db, _db.shortlist);
 }

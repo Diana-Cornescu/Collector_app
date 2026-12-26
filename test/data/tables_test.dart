@@ -1,6 +1,7 @@
 import 'package:collector/data/app_database.dart';
 import 'package:collector/domain/day.dart';
 import 'package:collector/domain/priority.dart';
+import 'package:collector/domain/shortlist.dart';
 import 'package:collector/domain/strategy.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
@@ -519,6 +520,90 @@ void main() {
           insertSetting("'max_pins'", empty),
           refused,
           reason: 'value $empty',
+        );
+      }
+    });
+  });
+
+  group('shortlist', () {
+    Future<void> insertShortlisted([Map<String, String> changes = const {}]) =>
+        insert('shortlist', {
+          'item_type': "'todo'",
+          'item_id': "'a'",
+          'added_at': "'2026-12-25T10:30:00.123Z'",
+          ...changes,
+        });
+
+    test('starts with the default decay, not reset', () async {
+      await insertShortlisted();
+      final row = await db.select(db.shortlist).getSingle();
+      expect(row.decayOverride, isNull);
+      expect(row.resetAt, isNull);
+    });
+
+    test('stores every field in a readable form', () async {
+      await db
+          .into(db.shortlist)
+          .insert(
+            ShortlistCompanion.insert(
+              itemType: ShortlistType.strategy,
+              itemId: 's',
+              decayOverride: const Value(7),
+              addedAt: DateTime.utc(2026, 12, 25, 10, 30, 0, 123),
+              resetAt: Value(DateTime.utc(2026, 12, 26)),
+            ),
+          );
+      expect(await only('shortlist'), {
+        'item_type': 'strategy',
+        'item_id': 's',
+        'decay_override': 7,
+        'added_at': '2026-12-25T10:30:00.123Z',
+        'reset_at': '2026-12-26T00:00:00.000Z',
+      });
+    });
+
+    test('accepts to-dos, strategies, subtasks and routines only', () async {
+      for (final type in ['todo', 'strategy', 'subtask', 'routine']) {
+        await insertShortlisted({'item_type': "'$type'"});
+      }
+      expect([
+        for (final row in await db.select(db.shortlist).get()) row.itemType,
+      ], unorderedEquals(ShortlistType.values));
+      for (final type in ["'goal'", "'project'", "'note'", "''", 'NULL']) {
+        await expectLater(
+          insertShortlisted({'item_type': type}),
+          refused,
+          reason: type,
+        );
+      }
+    });
+
+    test('lists an item once', () async {
+      await insertShortlisted();
+      await expectLater(insertShortlisted(), refused);
+      await insertShortlisted({'item_id': "'b'"});
+      expect(await db.select(db.shortlist).get(), hasLength(2));
+    });
+
+    test('accepts 1 to 30 days and nothing else', () async {
+      for (final days in ['1', '30']) {
+        await insertShortlisted({'item_id': "'$days'", 'decay_override': days});
+      }
+      for (final days in ['0', '31', '-1', "'soon'"]) {
+        await expectLater(
+          insertShortlisted({'decay_override': days}),
+          refused,
+          reason: days,
+        );
+      }
+    });
+
+    test('refuses a missing id or time', () async {
+      for (final column in ['item_id', 'added_at']) {
+        await expectLater(
+          insertShortlisted({column: 'NULL'}),
+          refused,
+          reason: column,
         );
       }
     });

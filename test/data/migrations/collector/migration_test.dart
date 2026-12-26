@@ -35,7 +35,7 @@ void main() {
     }
   });
 
-  for (final version in [2, 3, 4, 5, 6]) {
+  for (final version in [2, 3, 4, 5, 6, 7]) {
     test(
       'everything but the draft survives the upgrade from $version',
       () async {
@@ -86,18 +86,26 @@ void main() {
           );
         }
 
+        if (version >= 7) {
+          for (final table in ['todos', 'goals', 'projects', 'routines']) {
+            old.execute('UPDATE $table SET pinned = 1');
+          }
+          old.execute("INSERT INTO settings VALUES ('max_pins', '6')");
+        }
+
         final db = AppDatabase(schema.newConnection());
         await verifier.migrateAndValidate(db, db.schemaVersion);
+        final pinned = version >= 7;
         final todo = await db.select(db.todos).getSingle();
         expect(todo.title, 'Buy milk');
         expect(todo.dueDate, Day(2026, 12, 28));
         expect(todo.priority, Priority.twoFlags);
         expect(todo.lastEditedAt, DateTime.utc(2026, 12, 26));
-        expect(todo.pinned, isFalse);
+        expect(todo.pinned, pinned);
         if (version >= 3) {
           final goal = await db.select(db.goals).getSingle();
           expect((goal.title, goal.snooze), ('Get a job', true));
-          expect(goal.pinned, isFalse);
+          expect(goal.pinned, pinned);
           final strategy = await db.select(db.strategies).getSingle();
           expect((strategy.goalId, strategy.title), ('g', 'Ask friends'));
           expect(strategy.status, StrategyStatus.closed);
@@ -108,7 +116,7 @@ void main() {
           final project = await db.select(db.projects).getSingle();
           expect((project.goalId, project.title), ('g', 'Paint the hallway'));
           expect(project.endDate, Day(2027, 1, 31));
-          expect(project.pinned, isFalse);
+          expect(project.pinned, pinned);
           final subtask = await db.select(db.subtasks).getSingle();
           expect((subtask.projectId, subtask.title), ('p', 'Buy paint'));
           expect((subtask.done, subtask.archived), (true, true));
@@ -117,9 +125,16 @@ void main() {
           final routine = await db.select(db.routines).getSingle();
           expect(routine.title, 'Do the laundry');
           expect(routine.lastDone, DateTime.utc(2026, 12, 24, 18, 5, 0, 7));
-          expect(routine.pinned, isFalse);
+          expect(routine.pinned, pinned);
         }
-        expect(await db.select(db.settings).get(), isEmpty);
+        expect(
+          [
+            for (final row in await db.select(db.settings).get())
+              (row.name, row.value),
+          ],
+          [if (version >= 7) ('max_pins', '6')],
+        );
+        expect(await db.select(db.shortlist).get(), isEmpty);
         await db.close();
       },
     );

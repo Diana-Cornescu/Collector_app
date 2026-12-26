@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../domain/day.dart';
 import '../domain/priority.dart';
+import '../domain/shortlist.dart';
 import '../domain/strategy.dart';
 
 // Write each constraint below as plain text, not a shared constant: the schema
@@ -127,6 +128,30 @@ class Settings extends Table {
   List<String> get customConstraints => [
     "CHECK (trim(name) <> '')",
     "CHECK (trim(value) <> '')",
+  ];
+}
+
+/// One row per item put on the shortlist. The database cannot check that the
+/// item exists, because [itemId] can be in any of four tables.
+@DataClassName('ShortlistRow')
+class Shortlist extends Table {
+  TextColumn get itemType => textEnum<ShortlistType>()();
+  TextColumn get itemId => text()();
+
+  /// The item's own number of days, if it does not follow the setting.
+  IntColumn get decayOverride => integer().nullable()();
+  DateTimeColumn get addedAt => dateTime()();
+
+  /// When the decay was reset, which can be done once.
+  DateTimeColumn get resetAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {itemType, itemId};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (item_type IN ('todo', 'strategy', 'subtask', 'routine'))",
+    'CHECK (decay_override BETWEEN 1 AND 30)',
   ];
 }
 

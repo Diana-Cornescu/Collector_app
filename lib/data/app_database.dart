@@ -5,6 +5,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../domain/day.dart';
 import '../domain/priority.dart';
+import '../domain/shortlist.dart';
 import '../domain/strategy.dart';
 import 'app_database.steps.dart';
 import 'tables.dart';
@@ -12,7 +13,16 @@ import 'tables.dart';
 part 'app_database.g.dart';
 
 @DriftDatabase(
-  tables: [Todos, Goals, Strategies, Projects, Subtasks, Routines, Settings],
+  tables: [
+    Todos,
+    Goals,
+    Strategies,
+    Projects,
+    Subtasks,
+    Routines,
+    Settings,
+    Shortlist,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// Uses the app's own database file unless given another [executor].
@@ -32,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +74,9 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.projects, schema.projects.pinned);
         await m.addColumn(schema.routines, schema.routines.pinned);
         await m.createTable(schema.settings);
+      },
+      from7To8: (m, schema) async {
+        await m.createTable(schema.shortlist);
       },
     ),
     beforeOpen: (_) async {
