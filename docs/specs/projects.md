@@ -36,6 +36,7 @@ A subtask is one step of a project and always belongs to one. Like a [to-do](tod
 - The pencil on a project's page opens it for changing the title, end date and goal, and for snoozing, archiving or deleting. Snoozing does not change its subtasks.
 - The goal is chosen from "None" and the goals that are not archived, in alphabetical order, snoozed ones included. A linked goal that is archived stays chosen until another choice is saved.
 - Tapping a subtask opens it. The title, flags and due date can be changed, also when it is archived.
+- The star button on a subtask's page puts it on the [shortlist](shortlist.md). A project has no star.
 - Changes are kept only when saved. Leaving, archiving or putting back with unsaved changes asks before discarding them.
 
 ## Archiving

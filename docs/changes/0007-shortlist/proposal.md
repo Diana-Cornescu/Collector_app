@@ -1,6 +1,6 @@
 # 0007 Shortlist
 
-**Status:** approved on 26 December 2026. In progress.
+**Status:** approved on 26 December 2026. Built. The manual check has been put off.
 **Covers:** phase 7 in [section 9 of the scoping doc](../../scoping.md#9-build-phases).
 
 "Decay" below is the scoping doc's word for this: an item drops off the shortlist by itself after a number of days.

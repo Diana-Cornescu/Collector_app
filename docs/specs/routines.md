@@ -25,6 +25,7 @@ A routine is something you do again and again, with no schedule. It has a title 
 ## Editing
 
 - Tapping a routine opens it. The title and the day it was last done can be changed, and the day can be removed. Days after today cannot be picked.
+- The star button puts it on the [shortlist](shortlist.md), which it leaves when it is marked as done.
 - Changes are kept only when saved. Leaving or archiving with unsaved changes asks before discarding them.
 
 ## Archiving

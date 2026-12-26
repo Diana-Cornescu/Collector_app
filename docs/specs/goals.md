@@ -31,6 +31,7 @@ A strategy is one way to reach a goal and always belongs to one. It has a title 
 
 - The pencil on a goal's page opens it for renaming, snoozing, archiving or deleting. Snoozing does not change its strategies or projects.
 - Tapping a strategy opens it. All of its details can be changed, and the outcome and notes can be filled in at any status.
+- The star button on a strategy's page puts it on the [shortlist](shortlist.md), where it can also be closed by ticking it. A goal has no star.
 - Changes are kept only when saved. Leaving, archiving or putting back with unsaved changes asks before discarding them.
 
 ## Closing and archiving
