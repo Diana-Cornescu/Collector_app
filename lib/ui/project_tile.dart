@@ -9,8 +9,8 @@ import 'edit_item_page.dart';
 import 'item_fields.dart';
 import 'project_page.dart';
 
-/// One project in a list: title, number of open subtasks, end date, and whether
-/// a subtask is overdue.
+/// One project in a list: title, number of open subtasks, end date, whether a
+/// subtask is overdue, and whether it is pinned.
 class ProjectTile extends StatelessWidget {
   const ProjectTile({
     super.key,
@@ -64,12 +64,15 @@ class ProjectTile extends StatelessWidget {
           ),
         ),
       },
-      trailing: project.hasOverdueSubtask(today)
-          ? Text(
-              'Subtask overdue',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            )
-          : null,
+      trailing: rowEnd(
+        project.hasOverdueSubtask(today)
+            ? Text(
+                'Subtask overdue',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              )
+            : null,
+        pinned: project.pinned,
+      ),
     );
   }
 }

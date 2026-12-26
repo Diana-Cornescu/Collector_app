@@ -204,6 +204,19 @@ class Flags extends StatelessWidget {
   );
 }
 
+/// The end of a row: [trailing] if there is any, then a pin icon if the item is
+/// [pinned].
+Widget? rowEnd(Widget? trailing, {required bool pinned}) => pinned
+    ? Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          ?trailing,
+          const Icon(Icons.push_pin, size: 20, semanticLabel: 'Pinned'),
+        ],
+      )
+    : trailing;
+
 /// How many children are open, such as "3 subtasks". A child is called [one], and
 /// several are called [many].
 String describeOpen(int count, {required String one, required String many}) =>

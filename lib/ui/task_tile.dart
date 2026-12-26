@@ -9,9 +9,9 @@ import 'edit_task_page.dart';
 import 'item_fields.dart';
 import 'message.dart';
 
-/// One task in a list: a checkbox to tick it off or put it back, title, due date
-/// and flags. One archived by hand has an icon in place of the checkbox. Tapping
-/// it opens its edit page.
+/// One task in a list: a checkbox to tick it off or put it back, title, due date,
+/// flags and whether it is pinned. One archived by hand has an icon in place of
+/// the checkbox. Tapping it opens its edit page.
 class TaskTile extends StatelessWidget {
   const TaskTile({
     super.key,
@@ -27,15 +27,16 @@ class TaskTile extends StatelessWidget {
   final TaskDataAccess tasks;
   final Day Function() today;
 
+  bool get _pinned => switch (task) {
+    PinnableItem(:final pinned) => pinned,
+    _ => false,
+  };
+
   Future<void> _tick(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final ticked = await tryToSave(messenger, () => tasks.tick(task.id));
     if (!ticked || !messenger.mounted) return;
-    final pinned = switch (task) {
-      PinnableItem(:final pinned) => pinned,
-      _ => false,
-    };
-    showUndo(messenger, 'Done: ${task.title}', () => _undo(pinned: pinned));
+    showUndo(messenger, 'Done: ${task.title}', () => _undo(pinned: _pinned));
   }
 
   Future<void> _untick(BuildContext context) async {
@@ -89,7 +90,10 @@ class TaskTile extends StatelessWidget {
               : null,
         ),
       },
-      trailing: task.priority == Priority.none ? null : Flags(task.priority),
+      trailing: rowEnd(
+        task.priority == Priority.none ? null : Flags(task.priority),
+        pinned: _pinned,
+      ),
     );
   }
 }

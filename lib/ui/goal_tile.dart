@@ -4,8 +4,8 @@ import '../domain/day.dart';
 import '../domain/goal.dart';
 import 'item_fields.dart';
 
-/// One goal in a list: title, number of open strategies, and whether a check-in
-/// is due.
+/// One goal in a list: title, number of open strategies, whether a check-in is
+/// due, and whether it is pinned.
 class GoalTile extends StatelessWidget {
   const GoalTile({
     super.key,
@@ -25,11 +25,14 @@ class GoalTile extends StatelessWidget {
     subtitle: Text(
       describeOpen(goal.openStrategies, one: 'strategy', many: 'strategies'),
     ),
-    trailing: goal.isCheckInDue(today)
-        ? Text(
-            'Check-in due',
-            style: TextStyle(color: Theme.of(context).colorScheme.primary),
-          )
-        : null,
+    trailing: rowEnd(
+      goal.isCheckInDue(today)
+          ? Text(
+              'Check-in due',
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            )
+          : null,
+      pinned: goal.pinned,
+    ),
   );
 }

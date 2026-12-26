@@ -5,10 +5,11 @@ import '../domain/routine.dart';
 import '../domain/routine_data_access.dart';
 import 'edit_item_page.dart';
 import 'edit_routine_page.dart';
+import 'item_fields.dart';
 import 'message.dart';
 
-/// One routine in a list: a button to mark it as done, title, and how long ago
-/// it was last done. Tapping it opens its edit page.
+/// One routine in a list: a button to mark it as done, title, how long ago it was
+/// last done, and whether it is pinned. Tapping it opens its edit page.
 class RoutineTile extends StatelessWidget {
   const RoutineTile({
     super.key,
@@ -55,5 +56,6 @@ class RoutineTile extends StatelessWidget {
       1 => 'Last done yesterday',
       final days => 'Last done $days days ago',
     }),
+    trailing: rowEnd(null, pinned: routine.pinned),
   );
 }
