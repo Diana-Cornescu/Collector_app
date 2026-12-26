@@ -26,13 +26,13 @@ The upgrade from version 8 creates the table and its indexes and changes nothing
 
 Notes archive, put back, delete and list like the other types, but their title is optional and they also have `content`. So that nothing is written twice:
 
-- **Tables:** `title` moves out of the columns every table shares, into a layer that all types except notes use. The existing tables must come out exactly as they are, which the saved snapshots check.
+- **Tables:** the notes table uses the columns every table shares, but lets `title` be blank. The existing tables do not change.
 - **Domain:** messages and the delete window need a name for every item. A note's name is its title or, without one, the first line of its text that is not blank, such as "Archived: Cedar lasts longer than pine". The name is worked out and never saved as the title.
 - **Edit page:** the title box can be made optional, and each type can decide what is needed to save. For the other types a title stays required. Unsaved changes, archiving, putting back and deleting stay shared.
 
 ## Rules in `domain/`
 
-- **Title:** cleaned up like every other title. A blank one is saved as no title.
+- **Title:** cleaned up like every other title. A blank one is saved as no title, and read back as empty text.
 - **Text:** spaces and blank lines at both ends are removed. Everything between is kept as typed, line breaks included. There is no length limit.
 - **A note needs a title or some text.** Saving one with neither is refused.
 - **Link:** a goal, a project or nothing, as one value, so code outside the data layer cannot give a note both.

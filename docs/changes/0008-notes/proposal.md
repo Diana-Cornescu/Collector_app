@@ -1,6 +1,6 @@
 # 0008 Notes
 
-**Status:** proposed on 26 December 2026. Waiting for your approval.
+**Status:** approved on 26 December 2026. In progress.
 **Covers:** phase 8 in [section 9 of the scoping doc](../../scoping.md#9-build-phases).
 
 ## Why

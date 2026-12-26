@@ -18,6 +18,9 @@ abstract class Item {
   final DateTime createdAt;
   final DateTime lastEditedAt;
 
+  /// What messages call the item.
+  String get name => title;
+
   /// Every field as one record. Two items of the same type are equal when these
   /// are.
   Object get fields;

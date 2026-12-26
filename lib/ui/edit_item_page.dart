@@ -25,9 +25,9 @@ enum EditOutcome {
   final String label;
 }
 
-/// What an edit page closes with if the item left its list. [title] is the
-/// item's latest title, and [pinned] is whether it was pinned until then.
-typedef EditResult = ({EditOutcome outcome, String title, bool pinned});
+/// What an edit page closes with if the item left its list. [name] is the
+/// item's latest name, and [pinned] is whether it was pinned until then.
+typedef EditResult = ({EditOutcome outcome, String name, bool pinned});
 
 /// Opens [page], which closes with an [EditResult] or null. Afterwards, says so
 /// if the item left its list. Archiving and closing can be undone with [undo],
@@ -40,7 +40,7 @@ Future<void> openEditPage(
   final messenger = ScaffoldMessenger.of(context);
   final result = await openPage<EditResult>(context, page);
   if (result == null || !messenger.mounted) return;
-  final what = '${result.outcome.label}: ${result.title}';
+  final what = '${result.outcome.label}: ${result.name}';
   switch (result.outcome) {
     case EditOutcome.archived || EditOutcome.closed:
       showUndo(messenger, what, () => undo(result));
@@ -82,6 +82,8 @@ class EditItemPage extends StatefulWidget {
     required this.fields,
     required this.fieldsChanged,
     required this.onSave,
+    this.titleOptional = false,
+    this.fieldsSuffice = true,
     this.pins,
     this.shortlist,
     this.today = currentDay,
@@ -102,6 +104,11 @@ class EditItemPage extends StatefulWidget {
 
   /// Saves this title together with the [fields].
   final Future<void> Function(String title) onSave;
+
+  /// Whether the title can be left blank. If so, [fieldsSuffice] says whether
+  /// the [fields] hold enough to save without one.
+  final bool titleOptional;
+  final bool fieldsSuffice;
 
   /// Shows a pin button that uses this, for types that are pinned here.
   final PinnableDataAccess? pins;
@@ -129,6 +136,9 @@ class _EditItemPageState extends State<EditItemPage> {
   var _busy = false;
 
   bool get _hasTitle => cleanTitle(_title.text).isNotEmpty;
+
+  bool get _complete =>
+      _hasTitle || (widget.titleOptional && widget.fieldsSuffice);
 
   bool get _changed =>
       cleanTitle(_title.text) != widget.item.title || widget.fieldsChanged;
@@ -159,7 +169,7 @@ class _EditItemPageState extends State<EditItemPage> {
     switch (widget.savedOutcome) {
       final outcome? => (
         outcome: outcome,
-        title: cleanTitle(_title.text),
+        name: cleanTitle(_title.text),
         pinned: _pinned,
       ),
       null => null,
@@ -170,13 +180,13 @@ class _EditItemPageState extends State<EditItemPage> {
   Future<void> _move(BuildContext context) async {
     if (_changed && !await _confirmDiscard()) return;
     if (!context.mounted) return;
-    final Item(:id, :title, :archived) = widget.item;
+    final Item(:id, :name, :archived) = widget.item;
     await _finish(
       context,
       () => archived ? widget.items.putBack(id) : widget.items.archive(id),
       (
         outcome: archived ? EditOutcome.putBack : EditOutcome.archived,
-        title: title,
+        name: name,
         pinned: _pinned,
       ),
     );
@@ -186,13 +196,13 @@ class _EditItemPageState extends State<EditItemPage> {
     final confirmed = await confirmDelete(
       context,
       type: widget.type,
-      title: widget.item.title,
+      title: widget.item.name,
       warning: widget.deleteWarning,
     );
     if (!confirmed || !context.mounted) return;
     await _finish(context, () => widget.items.delete(widget.item.id), (
       outcome: EditOutcome.deleted,
-      title: widget.item.title,
+      name: widget.item.name,
       pinned: _pinned,
     ));
   }
@@ -270,14 +280,19 @@ class _EditItemPageState extends State<EditItemPage> {
             controller: _title,
             minLines: 1,
             maxLines: null,
-            // Not multiline, so Enter closes the keyboard.
+            // Not multiline, so Enter closes the keyboard, or moves on to the
+            // fields if the title is optional.
             keyboardType: TextInputType.text,
-            textInputAction: TextInputAction.done,
+            textInputAction: widget.titleOptional
+                ? TextInputAction.next
+                : TextInputAction.done,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: 'Title',
+              labelText: widget.titleOptional ? 'Title (optional)' : 'Title',
               border: const OutlineInputBorder(),
-              errorText: _hasTitle ? null : 'A ${widget.type} needs a title',
+              errorText: _hasTitle || widget.titleOptional
+                  ? null
+                  : 'A ${widget.type} needs a title',
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -285,7 +300,7 @@ class _EditItemPageState extends State<EditItemPage> {
           widget.fields,
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: _changed && _hasTitle && !_busy
+            onPressed: _changed && _complete && !_busy
                 ? () => _save(context)
                 : null,
             child: const Text('Save'),
