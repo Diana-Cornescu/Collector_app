@@ -22,4 +22,6 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **7. Finish.** Run the full test suite and code check, bring the scoping doc, the diagram and `README.md` up to date, and write `manual-check.md`. Then stop for your review.
   - Commit: `review: update docs for routines`
 
-After you accept: update `docs/specs/`, move this folder to `docs/changes/archive/`, and give you the message for the final commit, `complete phase: routines`.
+The specs were updated on 26 December 2026, ahead of the manual check, because you put the check off.
+
+After you accept: correct `docs/specs/` if the check changed anything, move this folder to `docs/changes/archive/`, and give you the message for the final commit, `complete phase: routines`.
