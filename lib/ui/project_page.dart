@@ -12,6 +12,7 @@ import 'edit_project_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'pin_button.dart';
 import 'project_tile.dart';
 import 'task_tile.dart';
 
@@ -39,6 +40,8 @@ class ProjectPage extends StatefulWidget {
 }
 
 class _ProjectPageState extends State<ProjectPage> {
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
   // Leaves out the null sent on deletion, so the title stays while closing.
   late final _project = widget.projects
       .watchOne(widget.project.id)
@@ -55,7 +58,15 @@ class _ProjectPageState extends State<ProjectPage> {
 
   Widget _page(Project project) => ListPage(
     title: project.title,
+    messengerKey: _messenger,
     actions: [
+      PinButton(
+        type: 'project',
+        id: project.id,
+        pinned: project.pinned,
+        items: widget.projects,
+        messengerKey: _messenger,
+      ),
       EditButton(
         type: 'project',
         page: () => EditProjectPage(

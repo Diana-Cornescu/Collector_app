@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
+import '../domain/pinnable_item.dart';
 import '../domain/priority.dart';
 import '../domain/task.dart';
 import 'edit_item_page.dart';
@@ -30,7 +31,11 @@ class TaskTile extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final ticked = await tryToSave(messenger, () => tasks.tick(task.id));
     if (!ticked || !messenger.mounted) return;
-    showUndo(messenger, 'Done: ${task.title}', _putBack);
+    final pinned = switch (task) {
+      PinnableItem(:final pinned) => pinned,
+      _ => false,
+    };
+    showUndo(messenger, 'Done: ${task.title}', () => _undo(pinned: pinned));
   }
 
   Future<void> _untick(BuildContext context) async {
@@ -43,10 +48,16 @@ class TaskTile extends StatelessWidget {
 
   Future<void> _putBack() => tasks.putBack(task.id);
 
+  /// Puts the task back as it was, together with its pin.
+  Future<void> _undo({required bool pinned}) => switch (tasks) {
+    final PinnableDataAccess pins => pins.putBack(task.id, pinned: pinned),
+    _ => _putBack(),
+  };
+
   Future<void> _open(BuildContext context) => openEditPage(
     context,
     EditTaskPage(type: type, task: task, tasks: tasks, today: today),
-    undo: _putBack,
+    undo: (result) => _undo(pinned: result.pinned),
   );
 
   @override

@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/item.dart';
+import '../domain/pinnable_item.dart';
 import 'confirm.dart';
 import 'message.dart';
 import 'open_page.dart';
+import 'pin_button.dart';
 
 /// What happened to an item on its edit page, besides being edited.
 enum EditOutcome {
@@ -20,15 +22,16 @@ enum EditOutcome {
 }
 
 /// What an edit page closes with if the item left its list. [title] is the
-/// item's latest title.
-typedef EditResult = ({EditOutcome outcome, String title});
+/// item's latest title, and [pinned] is whether it was pinned until then.
+typedef EditResult = ({EditOutcome outcome, String title, bool pinned});
 
 /// Opens [page], which closes with an [EditResult] or null. Afterwards, says so
-/// if the item left its list. Archiving and closing can be undone with [undo].
+/// if the item left its list. Archiving and closing can be undone with [undo],
+/// which gets that result.
 Future<void> openEditPage(
   BuildContext context,
   Widget page, {
-  required Future<void> Function() undo,
+  required Future<void> Function(EditResult result) undo,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final result = await openPage<EditResult>(context, page);
@@ -36,7 +39,7 @@ Future<void> openEditPage(
   final what = '${result.outcome.label}: ${result.title}';
   switch (result.outcome) {
     case EditOutcome.archived || EditOutcome.closed:
-      showUndo(messenger, what, undo);
+      showUndo(messenger, what, () => undo(result));
     case EditOutcome.putBack || EditOutcome.deleted:
       showNotice(messenger, what);
   }
@@ -75,6 +78,7 @@ class EditItemPage extends StatefulWidget {
     required this.fields,
     required this.fieldsChanged,
     required this.onSave,
+    this.pins,
     this.savedOutcome,
     this.deleteWarning,
   });
@@ -93,6 +97,9 @@ class EditItemPage extends StatefulWidget {
   /// Saves this title together with the [fields].
   final Future<void> Function(String title) onSave;
 
+  /// Shows a pin button that uses this, for types that are pinned here.
+  final PinnableDataAccess? pins;
+
   /// What saving does to the item, if more than editing it.
   final EditOutcome? savedOutcome;
 
@@ -105,6 +112,10 @@ class EditItemPage extends StatefulWidget {
 
 class _EditItemPageState extends State<EditItemPage> {
   late final _title = TextEditingController(text: widget.item.title);
+  late var _pinned = switch (widget.item) {
+    PinnableItem(:final pinned) => pinned,
+    _ => false,
+  };
   var _busy = false;
 
   bool get _hasTitle => cleanTitle(_title.text).isNotEmpty;
@@ -136,7 +147,11 @@ class _EditItemPageState extends State<EditItemPage> {
     context,
     () => widget.onSave(_title.text),
     switch (widget.savedOutcome) {
-      final outcome? => (outcome: outcome, title: cleanTitle(_title.text)),
+      final outcome? => (
+        outcome: outcome,
+        title: cleanTitle(_title.text),
+        pinned: _pinned,
+      ),
       null => null,
     },
   );
@@ -152,6 +167,7 @@ class _EditItemPageState extends State<EditItemPage> {
       (
         outcome: archived ? EditOutcome.putBack : EditOutcome.archived,
         title: title,
+        pinned: _pinned,
       ),
     );
   }
@@ -167,6 +183,7 @@ class _EditItemPageState extends State<EditItemPage> {
     await _finish(context, () => widget.items.delete(widget.item.id), (
       outcome: EditOutcome.deleted,
       title: widget.item.title,
+      pinned: _pinned,
     ));
   }
 
@@ -195,6 +212,14 @@ class _EditItemPageState extends State<EditItemPage> {
     appBar: AppBar(
       title: Text('Edit ${widget.type}'),
       actions: [
+        if (widget.pins case final pins?)
+          PinButton(
+            type: widget.type,
+            id: widget.item.id,
+            pinned: _pinned,
+            items: pins,
+            onChanged: (pinned) => setState(() => _pinned = pinned),
+          ),
         IconButton(
           tooltip: widget.item.archived ? 'Put back' : 'Archive',
           icon: Icon(

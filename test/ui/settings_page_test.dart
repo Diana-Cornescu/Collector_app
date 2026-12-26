@@ -82,17 +82,17 @@ void main() {
   for (final (pins, message) in [
     (
       {PinnableType.routine: 4},
-      'Routines has more than 3 pins. Unpin something there first.',
+      'Routines has more than 3 pins. Unpin some first.',
     ),
     (
       {PinnableType.todo: 4, PinnableType.goal: 3, PinnableType.project: 4},
       'Inbox and Projects have more than 3 pins. '
-          'Unpin something there first.',
+          'Unpin some first.',
     ),
     (
       {for (final type in PinnableType.values) type: 4},
       'Inbox, Goals, Projects and Routines have more than 3 pins. '
-          'Unpin something there first.',
+          'Unpin some first.',
     ),
   ]) {
     testWidgets('refuses a limit below the pins: $message', (tester) async {

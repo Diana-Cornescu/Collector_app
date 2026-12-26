@@ -9,7 +9,7 @@ mixin FakePinnableDataAccess<T extends PinnableItem> on FakeItemDataAccess<T>
   int maxPins = defaultMaxPins;
 
   /// Saves the item with these changes and a new edit time.
-  void setPinned(String id, bool pinned);
+  Future<void> setPinned(String id, bool pinned);
 
   /// Puts the item back, unpinned.
   Future<void> takeOut(String id);
@@ -19,11 +19,11 @@ mixin FakePinnableDataAccess<T extends PinnableItem> on FakeItemDataAccess<T>
     if (this[id]!.pinned) return;
     final pins = all.where((item) => item.pinned && !item.archived);
     if (pins.length >= maxPins) throw PinLimitReached(maxPins);
-    setPinned(id, true);
+    await setPinned(id, true);
   }
 
   @override
-  Future<void> unpin(String id) async => setPinned(id, false);
+  Future<void> unpin(String id) => setPinned(id, false);
 
   @override
   Future<void> putBack(String id, {bool pinned = false}) async {

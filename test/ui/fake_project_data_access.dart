@@ -75,7 +75,7 @@ class FakeProjectDataAccess extends FakeItemDataAccess<Project>
   Future<void> takeOut(String id) => _setArchived(id, false);
 
   @override
-  void setPinned(String id, bool pinned) {
+  Future<void> setPinned(String id, bool pinned) async {
     final old = this[id]!;
     _save(
       old,

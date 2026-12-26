@@ -56,7 +56,7 @@ class _GoalsPageState extends State<GoalsPage> {
       subtasks: widget.subtasks,
       today: widget.today,
     ),
-    undo: () => widget.goals.putBack(goal.id),
+    undo: (result) => widget.goals.putBack(goal.id, pinned: result.pinned),
   );
 
   Widget _archivePage() => ItemArchivePage(

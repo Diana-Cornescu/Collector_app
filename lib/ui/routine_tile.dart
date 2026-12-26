@@ -36,7 +36,7 @@ class RoutineTile extends StatelessWidget {
   Future<void> _open(BuildContext context) => openEditPage(
     context,
     EditRoutinePage(routine: routine, routines: routines, today: today),
-    undo: () => routines.putBack(routine.id),
+    undo: (result) => routines.putBack(routine.id, pinned: result.pinned),
   );
 
   @override

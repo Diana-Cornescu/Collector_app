@@ -35,6 +35,7 @@ class _EditRoutinePageState extends State<EditRoutinePage> {
     type: 'routine',
     item: widget.routine,
     items: widget.routines,
+    pins: widget.routines,
     fieldsChanged: _lastDone != _before,
     onSave: (title) => widget.routines.edit(
       widget.routine.id,

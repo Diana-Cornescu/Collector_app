@@ -45,7 +45,7 @@ class FakeGoalDataAccess extends FakeItemDataAccess<Goal>
   Future<void> takeOut(String id) => _change(id, archived: false);
 
   @override
-  void setPinned(String id, bool pinned) => _change(id, pinned: pinned);
+  Future<void> setPinned(String id, bool pinned) => _change(id, pinned: pinned);
 
   Future<void> _change(
     String id, {

@@ -8,6 +8,7 @@ class ListPage extends StatefulWidget {
     this.actions = const [],
     required this.list,
     required this.box,
+    this.messengerKey,
   });
 
   final String title;
@@ -19,6 +20,9 @@ class ListPage extends StatefulWidget {
   /// changed. The same goes for [box].
   final WidgetBuilder list;
   final WidgetBuilder box;
+
+  /// Lets the [actions] show messages above the box too.
+  final GlobalKey<ScaffoldMessengerState>? messengerKey;
 
   @override
   State<ListPage> createState() => _ListPageState();
@@ -45,6 +49,7 @@ class _ListPageState extends State<ListPage> {
     // Messages belong to the inner Scaffold, so they show above the box and not
     // over it.
     body: ScaffoldMessenger(
+      key: widget.messengerKey,
       child: Column(
         children: [
           Expanded(

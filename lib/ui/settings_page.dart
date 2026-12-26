@@ -103,5 +103,5 @@ String _describeTooMany(List<PinnableType> types, int limit) {
       ? pages.single
       : '${pages.take(pages.length - 1).join(', ')} and ${pages.last}';
   return '$names ${pages.length == 1 ? 'has' : 'have'} more than $limit '
-      'pins. Unpin something there first.';
+      'pins. Unpin some first.';
 }

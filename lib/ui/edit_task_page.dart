@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
+import '../domain/pinnable_item.dart';
 import '../domain/task.dart';
 import 'edit_item_page.dart';
 import 'item_fields.dart';
@@ -34,6 +35,10 @@ class _EditTaskPageState extends State<EditTaskPage> {
     type: widget.type,
     item: widget.task,
     items: widget.tasks,
+    pins: switch (widget.tasks) {
+      final PinnableDataAccess pins => pins,
+      _ => null,
+    },
     fieldsChanged:
         _priority != widget.task.priority || _dueDate != widget.task.dueDate,
     onSave: (title) => widget.tasks.edit(

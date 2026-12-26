@@ -18,6 +18,7 @@ import 'item_list.dart';
 import 'join_lists.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'pin_button.dart';
 import 'project_tile.dart';
 import 'strategy_tile.dart';
 
@@ -47,6 +48,8 @@ class GoalPage extends StatefulWidget {
 }
 
 class _GoalPageState extends State<GoalPage> {
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
   // Leaves out the null sent on deletion, so the title stays while closing.
   late final _goal = widget.goals
       .watchOne(widget.goal.id)
@@ -78,7 +81,8 @@ class _GoalPageState extends State<GoalPage> {
       strategies: widget.strategies,
       today: widget.today,
     ),
-    undo: () => widget.strategies.putBack(strategy.id, status: strategy.status),
+    undo: (_) =>
+        widget.strategies.putBack(strategy.id, status: strategy.status),
   );
 
   @override
@@ -89,7 +93,15 @@ class _GoalPageState extends State<GoalPage> {
 
   Widget _page(Goal goal) => ListPage(
     title: goal.title,
+    messengerKey: _messenger,
     actions: [
+      PinButton(
+        type: 'goal',
+        id: goal.id,
+        pinned: goal.pinned,
+        items: widget.goals,
+        messengerKey: _messenger,
+      ),
       EditButton(
         type: 'goal',
         page: () => EditGoalPage(goal: goal, goals: widget.goals),

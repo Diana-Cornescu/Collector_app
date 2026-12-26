@@ -14,7 +14,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **4. Settings page.** The gear button on each of the four pages, and the pin limit.
   - Tests: it opens from all four pages; the current limit is shown; plus and minus save it; they are off at 10 and 1; the message when pins prevent a lower limit names the right page; loading and error states; a failed save leaves the limit as it was.
   - Commit: `draft: add settings page`
-- [ ] **5. Pin button.** On the pages of all four types.
+- [x] **5. Pin button.** On the pages of all four types.
   - Tests: it shows whether the item is pinned; it pins and unpins; unsaved changes on the page are kept; the message at the limit gives the right number; a failed save leaves the pin as it was; strategies and subtasks have no pin button.
   - Commit: `draft: add pin button`
 - [ ] **6. Pinned items at the top.** The order and the pin icon on Inbox, Goals, Projects and Routines.

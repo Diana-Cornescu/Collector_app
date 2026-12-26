@@ -60,7 +60,7 @@ class FakeTodoDataAccess extends FakeTaskDataAccess<Todo>
   Future<void> takeOut(String id) => reopen(id);
 
   @override
-  void setPinned(String id, bool pinned) {
+  Future<void> setPinned(String id, bool pinned) async {
     final old = this[id]!;
     save(
       copy(
