@@ -68,12 +68,14 @@ void main() {
     expect(title('Routines'), findsNothing);
   });
 
-  testWidgets('all five tabs fit on a small phone', (tester) async {
+  testWidgets('all five tabs are in order and fit on a small phone', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await open(tester);
-    final names = ['Inbox', 'Goals', 'Projects', 'Routines', 'Shortlist'];
+    final names = ['Goals', 'Projects', 'Routines', 'Inbox', 'Shortlist'];
     var right = 0.0;
     for (final name in names) {
       final tile = tester.getRect(

@@ -83,11 +83,6 @@ class _HomePageState extends State<HomePage> {
     body: IndexedStack(
       index: _tab,
       children: [
-        InboxPage(
-          todos: widget.todos,
-          shortlist: widget.shortlist,
-          settings: widget.settings,
-        ),
         GoalsPage(
           goals: widget.goals,
           strategies: widget.strategies,
@@ -108,6 +103,11 @@ class _HomePageState extends State<HomePage> {
           shortlist: widget.shortlist,
           settings: widget.settings,
         ),
+        InboxPage(
+          todos: widget.todos,
+          shortlist: widget.shortlist,
+          settings: widget.settings,
+        ),
         ShortlistPage(
           shortlist: widget.shortlist,
           todos: widget.todos,
@@ -122,11 +122,6 @@ class _HomePageState extends State<HomePage> {
       selectedIndex: _tab,
       onDestinationSelected: _open,
       destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.inbox_outlined),
-          selectedIcon: Icon(Icons.inbox),
-          label: 'Inbox',
-        ),
         NavigationDestination(icon: Icon(Icons.track_changes), label: 'Goals'),
         NavigationDestination(
           icon: Icon(Icons.folder_outlined),
@@ -134,6 +129,11 @@ class _HomePageState extends State<HomePage> {
           label: 'Projects',
         ),
         NavigationDestination(icon: Icon(Icons.repeat), label: 'Routines'),
+        NavigationDestination(
+          icon: Icon(Icons.inbox_outlined),
+          selectedIcon: Icon(Icons.inbox),
+          label: 'Inbox',
+        ),
         NavigationDestination(
           icon: Icon(Icons.star_outline),
           selectedIcon: Icon(Icons.star),
