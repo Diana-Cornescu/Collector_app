@@ -42,6 +42,9 @@ Future<void> addExamples(
           ..insertAll(db.subtasks, subtasks),
       );
     }
+    if (await db.routines.count().getSingle() == 0) {
+      await db.batch((batch) => batch.insertAll(db.routines, _routines(time)));
+    }
   });
 }
 
@@ -334,4 +337,45 @@ List<TodosCompanion> _todos(DateTime now) {
   subtask('Assemble the desk', hoursAgo: 1590, done: true);
 
   return (projects, subtasks);
+}
+
+List<RoutinesCompanion> _routines(DateTime now) {
+  RoutinesCompanion example(
+    String title, {
+    int? doneDaysAgo,
+    bool archived = false,
+  }) {
+    final created = _hoursBefore(now, 1200);
+    final lastDone = doneDaysAgo == null
+        ? null
+        : DateTime(
+            now.year,
+            now.month,
+            now.day - doneDaysAgo,
+            now.hour,
+            now.minute,
+          ).toUtc();
+    return RoutinesCompanion.insert(
+      id: const Uuid().v4(),
+      title: title,
+      lastDone: Value(lastDone),
+      archived: Value(archived),
+      createdAt: created,
+      lastEditedAt: lastDone ?? created,
+    );
+  }
+
+  return [
+    example('Descale the kettle'),
+    example('Do the dishes', doneDaysAgo: 0),
+    example('Take out the recycling', doneDaysAgo: 1),
+    example('Do the laundry', doneDaysAgo: 5),
+    example(
+      'Clean the bathroom, including the mirror, the shower drain, the floor '
+      'behind the door and the shelf where the dust always comes back first',
+      doneDaysAgo: 12,
+    ),
+    example('Back up the photos on the phone', doneDaysAgo: 40),
+    example('Stretch before bed', doneDaysAgo: 25, archived: true),
+  ];
 }
