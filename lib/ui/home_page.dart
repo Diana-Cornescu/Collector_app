@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/goal_data_access.dart';
@@ -12,6 +14,7 @@ import 'goals_page.dart';
 import 'inbox_page.dart';
 import 'projects_page.dart';
 import 'routines_page.dart';
+import 'shortlist_page.dart';
 
 /// The tabs at the bottom of the app and the page of the chosen one.
 class HomePage extends StatefulWidget {
@@ -41,7 +44,33 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  var _tab = 0;
+  /// The app opens on the shortlist, which is the last tab.
+  var _tab = 4;
+
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_cleanUp());
+    _lifecycle = AppLifecycleListener(onResume: _cleanUp);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Forgets what dropped off the shortlist. Nothing to tell the user if it
+  /// fails: those items are not shown anyway, and the next time tries again.
+  Future<void> _cleanUp() async {
+    try {
+      await widget.shortlist.cleanUp();
+    } catch (error, stack) {
+      debugPrint('$error\n$stack');
+    }
+  }
 
   void _open(int tab) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -79,6 +108,14 @@ class _HomePageState extends State<HomePage> {
           shortlist: widget.shortlist,
           settings: widget.settings,
         ),
+        ShortlistPage(
+          shortlist: widget.shortlist,
+          todos: widget.todos,
+          strategies: widget.strategies,
+          subtasks: widget.subtasks,
+          routines: widget.routines,
+          settings: widget.settings,
+        ),
       ],
     ),
     bottomNavigationBar: NavigationBar(
@@ -97,6 +134,11 @@ class _HomePageState extends State<HomePage> {
           label: 'Projects',
         ),
         NavigationDestination(icon: Icon(Icons.repeat), label: 'Routines'),
+        NavigationDestination(
+          icon: Icon(Icons.star_outline),
+          selectedIcon: Icon(Icons.star),
+          label: 'Shortlist',
+        ),
       ],
     ),
   );

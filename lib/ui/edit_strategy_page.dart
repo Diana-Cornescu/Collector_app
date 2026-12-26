@@ -8,6 +8,25 @@ import 'edit_item_page.dart';
 import 'item_fields.dart';
 import 'strategy_tile.dart';
 
+/// Opens the edit page of [strategy]. Archiving and closing can be undone.
+Future<void> openStrategy(
+  BuildContext context,
+  Strategy strategy, {
+  required StrategyDataAccess strategies,
+  required ShortlistDataAccess shortlist,
+  required Day Function() today,
+}) => openEditPage(
+  context,
+  EditStrategyPage(
+    strategy: strategy,
+    strategies: strategies,
+    shortlist: shortlist,
+    today: today,
+  ),
+  undo: (_) =>
+      strategies.putBack(strategy.id, status: strategy.status, undo: true),
+);
+
 /// The edit page for a strategy: title, status, outcome, notes, flags and
 /// check-in date. The status of an archived one is shown but cannot be changed.
 class EditStrategyPage extends StatefulWidget {

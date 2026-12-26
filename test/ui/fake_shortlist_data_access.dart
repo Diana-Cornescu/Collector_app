@@ -132,5 +132,8 @@ class FakeShortlistDataAccess implements ShortlistDataAccess {
   }
 
   @override
-  Future<void> cleanUp() async => cleanUps++;
+  Future<void> cleanUp() async {
+    if (failing) throw StateError('storage unavailable');
+    cleanUps++;
+  }
 }

@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A page with a list and a box below it for adding to the list.
+/// A page with a list and, if things can be added here, a box below it for that.
 class ListPage extends StatefulWidget {
   const ListPage({
     super.key,
     required this.title,
     this.actions = const [],
     required this.list,
-    required this.box,
+    this.box,
     this.messengerKey,
   });
 
@@ -19,7 +19,7 @@ class ListPage extends StatefulWidget {
   /// Built again when the app returns to the screen, because the date may have
   /// changed. The same goes for [box].
   final WidgetBuilder list;
-  final WidgetBuilder box;
+  final WidgetBuilder? box;
 
   /// Lets the [actions] show messages above the box too.
   final GlobalKey<ScaffoldMessengerState>? messengerKey;
@@ -63,7 +63,7 @@ class _ListPageState extends State<ListPage> {
               ),
             ),
           ),
-          widget.box(context),
+          ?widget.box?.call(context),
         ],
       ),
     ),

@@ -205,17 +205,43 @@ class Flags extends StatelessWidget {
 }
 
 /// The end of a row: [trailing] if there is any, then a pin icon if the item is
-/// [pinned].
-Widget? rowEnd(Widget? trailing, {required bool pinned}) => pinned
+/// [pinned], then [last] if there is any.
+Widget? rowEnd(Widget? trailing, {bool pinned = false, Widget? last}) =>
+    pinned || last != null
     ? Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
           ?trailing,
-          const Icon(Icons.push_pin, size: 20, semanticLabel: 'Pinned'),
+          if (pinned)
+            const Icon(Icons.push_pin, size: 20, semanticLabel: 'Pinned'),
+          ?last,
         ],
       )
     : trailing;
+
+/// What [kind] of item a row is about, in a list with several types, and a
+/// [detail] such as its date. On two lines if they do not fit on one.
+class KindLine extends StatelessWidget {
+  const KindLine({super.key, required this.kind, this.detail});
+
+  /// Such as "To-do" or "Subtask of Paint the fence".
+  final String kind;
+  final Widget? detail;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 4,
+    children: [
+      Text(
+        detail == null ? kind : '$kind,',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      ?detail,
+    ],
+  );
+}
 
 /// How many children are open, such as "3 subtasks". A child is called [one], and
 /// several are called [many].
@@ -227,11 +253,16 @@ String describeOpen(int count, {required String one, required String many}) =>
     };
 
 /// [day] in a short form: "Today", "Tomorrow", "Mon, Dec 28", or "Jan 3, 2027"
-/// in another year.
-String describeDay(BuildContext context, Day day, {required Day today}) {
-  if (day == today) return 'Today';
+/// in another year. "Today" and "Tomorrow" have no capital if [inSentence].
+String describeDay(
+  BuildContext context,
+  Day day, {
+  required Day today,
+  bool inSentence = false,
+}) {
+  if (day == today) return inSentence ? 'today' : 'Today';
   if (day == Day.of(DateTime.utc(today.year, today.month, today.day + 1))) {
-    return 'Tomorrow';
+    return inSentence ? 'tomorrow' : 'Tomorrow';
   }
   final date = DateTime(day.year, day.month, day.day);
   final format = MaterialLocalizations.of(context);

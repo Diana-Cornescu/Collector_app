@@ -77,19 +77,12 @@ class _GoalPageState extends State<GoalPage> {
     ];
   }
 
-  Future<void> _open(BuildContext context, Strategy strategy) => openEditPage(
+  Future<void> _open(BuildContext context, Strategy strategy) => openStrategy(
     context,
-    EditStrategyPage(
-      strategy: strategy,
-      strategies: widget.strategies,
-      shortlist: widget.shortlist,
-      today: widget.today,
-    ),
-    undo: (_) => widget.strategies.putBack(
-      strategy.id,
-      status: strategy.status,
-      undo: true,
-    ),
+    strategy,
+    strategies: widget.strategies,
+    shortlist: widget.shortlist,
+    today: widget.today,
   );
 
   @override

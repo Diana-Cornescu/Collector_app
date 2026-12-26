@@ -29,7 +29,7 @@ The page looks roughly like this:
         Subtask of Build a garden bed, due Jan 2
 ```
 
-You can tick a to-do or subtask, or mark a routine as done, right there. Tapping a row opens that item's own screen.
+You can tick a to-do or subtask, or mark a routine as done, right there. Ticking a strategy closes it, and you can add an outcome later. Tapping a row opens that item's own screen.
 
 ## How it behaves
 

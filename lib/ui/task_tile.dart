@@ -13,6 +13,8 @@ import 'message.dart';
 /// One task in a list: a checkbox to tick it off or put it back, title, due date,
 /// flags and whether it is pinned. One archived by hand has an icon in place of
 /// the checkbox. Tapping it opens its edit page.
+///
+/// With a [kind], it is a row on the shortlist, which has several types.
 class TaskTile extends StatelessWidget {
   const TaskTile({
     super.key,
@@ -21,6 +23,8 @@ class TaskTile extends StatelessWidget {
     required this.tasks,
     required this.shortlist,
     required this.today,
+    this.kind,
+    this.end,
   });
 
   /// What the task is, such as "to-do".
@@ -29,6 +33,12 @@ class TaskTile extends StatelessWidget {
   final TaskDataAccess tasks;
   final ShortlistDataAccess shortlist;
   final Day Function() today;
+
+  /// As in [KindLine].
+  final String? kind;
+
+  /// Shown at the end of the row, in place of the pin.
+  final Widget? end;
 
   bool get _pinned => switch (task) {
     PinnableItem(:final pinned) => pinned,
@@ -73,10 +83,29 @@ class TaskTile extends StatelessWidget {
     undo: (result) => _undo(pinned: result.pinned),
   );
 
-  @override
-  Widget build(BuildContext context) {
+  Widget? _dueDate(BuildContext context) {
+    final date = task.dueDate;
+    if (date == null) return null;
     final today = this.today();
     final overdue = task.isOverdue(today);
+    final day = describeDay(
+      context,
+      date,
+      today: today,
+      inSentence: kind != null,
+    );
+    return Text(
+      kind == null ? day : 'due $day',
+      semanticsLabel: '${overdue ? 'Overdue' : 'Due'} $day',
+      style: overdue
+          ? TextStyle(color: Theme.of(context).colorScheme.error)
+          : null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dueDate = _dueDate(context);
     return ListTile(
       onTap: () => _open(context),
       leading: task.archived && !task.done
@@ -90,21 +119,14 @@ class TaskTile extends StatelessWidget {
               onChanged: (_) => task.done ? _untick(context) : _tick(context),
             ),
       title: Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: switch (task.dueDate) {
-        null => null,
-        final date => Text(
-          describeDay(context, date, today: today),
-          semanticsLabel:
-              '${overdue ? 'Overdue' : 'Due'} '
-              '${describeDay(context, date, today: today)}',
-          style: overdue
-              ? TextStyle(color: Theme.of(context).colorScheme.error)
-              : null,
-        ),
+      subtitle: switch (kind) {
+        null => dueDate,
+        final kind => KindLine(kind: kind, detail: dueDate),
       },
       trailing: rowEnd(
         task.priority == Priority.none ? null : Flags(task.priority),
-        pinned: _pinned,
+        pinned: _pinned && end == null,
+        last: end,
       ),
     );
   }

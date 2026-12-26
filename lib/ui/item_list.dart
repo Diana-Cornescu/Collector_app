@@ -42,6 +42,37 @@ List<ItemSection<T>> archivedSections<T extends Item>(List<T> items) => [
   ),
 ];
 
+/// Shows [list] once the [items] have loaded. Until then shows progress, or what
+/// went wrong.
+class LiveList<T> extends StatelessWidget {
+  const LiveList({
+    super.key,
+    required this.items,
+    required this.failed,
+    required this.list,
+  });
+
+  final Stream<List<T>> items;
+
+  /// The title shown when the items cannot be loaded.
+  final String failed;
+  final Widget Function(BuildContext context, List<T> items) list;
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder(
+    stream: items,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Message(title: failed, detail: '${snapshot.error}');
+      }
+      return switch (snapshot.data) {
+        null => const Center(child: CircularProgressIndicator()),
+        final items => list(context, items),
+      };
+    },
+  );
+}
+
 /// A live list of items, with progress, error and empty states.
 class ItemList<T extends Item> extends StatefulWidget {
   const ItemList({
@@ -80,22 +111,16 @@ class _ItemListState<T extends Item> extends State<ItemList<T>> {
   });
 
   @override
-  Widget build(BuildContext context) => StreamBuilder(
-    stream: widget.items,
-    builder: (context, snapshot) {
-      if (snapshot.hasError) {
-        return Message(title: widget.failed, detail: '${snapshot.error}');
-      }
-      return switch (snapshot.data) {
-        null => const Center(child: CircularProgressIndicator()),
-        [] => widget.empty,
-        final items => _list(
-          context,
-          widget.sections?.call(items) ??
-              [(heading: null, folds: false, items: items)],
-        ),
-      };
-    },
+  Widget build(BuildContext context) => LiveList(
+    items: widget.items,
+    failed: widget.failed,
+    list: (context, items) => items.isEmpty
+        ? widget.empty
+        : _list(
+            context,
+            widget.sections?.call(items) ??
+                [(heading: null, folds: false, items: items)],
+          ),
   );
 
   Widget _list(
