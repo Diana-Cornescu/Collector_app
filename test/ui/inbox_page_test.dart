@@ -192,6 +192,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(ListTile, 'a'), findsOneWidget);
     expect((todos['a']!.done, todos['a']!.archived), (false, false));
+    expect(todos.putBacks, [(id: 'a', undo: true)]);
     expect(find.text('Undo'), findsNothing);
   });
 

@@ -18,7 +18,7 @@ enum NumberSetting {
 
   /// The value saved in [row], or the default if there is none or it is not
   /// valid.
-  int _parse(SettingRow? row) => switch (int.tryParse(row?.value ?? '')) {
+  int parse(SettingRow? row) => switch (int.tryParse(row?.value ?? '')) {
     final value? when isValid(value) => value,
     _ => defaultValue,
   };
@@ -26,10 +26,10 @@ enum NumberSetting {
 
 extension NumberSettings on AppDatabase {
   Future<int> readNumber(NumberSetting setting) async =>
-      setting._parse(await _row(setting).getSingleOrNull());
+      setting.parse(await _row(setting).getSingleOrNull());
 
   Stream<int> watchNumber(NumberSetting setting) =>
-      _row(setting).watchSingleOrNull().map(setting._parse);
+      _row(setting).watchSingleOrNull().map(setting.parse);
 
   /// Saves [value], which must be valid.
   Future<void> saveNumber(NumberSetting setting, int value) => into(settings)

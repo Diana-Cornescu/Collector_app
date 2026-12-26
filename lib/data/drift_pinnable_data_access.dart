@@ -33,9 +33,9 @@ mixin DriftPinnableDataAccess<T extends PinTable, R, I extends PinnableItem>
       change(id, RawValuesInsertable({'pinned': Variable(pinned)}));
 
   @override
-  Future<void> putBack(String id, {bool pinned = false}) =>
+  Future<void> putBack(String id, {bool undo = false, bool pinned = false}) =>
       db.transaction(() async {
-        await super.putBack(id);
+        await super.putBack(id, undo: undo);
         if (!pinned) return;
         try {
           await pin(id);

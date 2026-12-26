@@ -189,6 +189,7 @@ void main() {
     await tap(tester, find.text('Undo'));
     expect(find.text('Last done 4 days ago'), findsOneWidget);
     expect(routines['a']!.lastDone, original.lastDone);
+    expect(routines.putBacks, [(id: 'a', undo: true)]);
   });
 
   testWidgets('deleting happens only after confirming', (tester) async {

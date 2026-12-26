@@ -14,6 +14,9 @@ abstract class FakeItemDataAccess<T extends Item> implements ItemDataAccess {
   /// While true, every change fails and nothing is saved.
   bool failing = false;
 
+  /// The items that were put back, and whether each was an undo.
+  final putBacks = <({String id, bool undo})>[];
+
   /// When set, adding waits for this, to act out slow storage.
   Completer<void>? addWaitsFor;
 

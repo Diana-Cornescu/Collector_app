@@ -1,5 +1,7 @@
 import 'package:collector/domain/day.dart';
+import 'package:collector/domain/priority.dart';
 import 'package:collector/domain/shortlist.dart';
+import 'package:collector/domain/todo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// [added] and [reset] are times shown on the phone's clock.
@@ -10,8 +12,17 @@ ShortlistEntry entry({
   DateTime? added,
   DateTime? reset,
 }) => ShortlistEntry(
-  type: ShortlistType.todo,
-  itemId: id,
+  item: Todo(
+    id: id,
+    title: 'Buy milk',
+    done: false,
+    dueDate: null,
+    priority: Priority.none,
+    pinned: false,
+    archived: false,
+    createdAt: DateTime.utc(2026),
+    lastEditedAt: DateTime.utc(2026),
+  ),
   ownDays: ownDays,
   defaultDays: defaultDays,
   addedAt: (added ?? DateTime(2026, 12, 20, 12)).toUtc(),
@@ -125,7 +136,7 @@ void main() {
 
   group('order', () {
     List<String> order(List<ShortlistEntry> entries, Day today) => [
-      for (final item in shortlistOrder(entries, today)) item.itemId,
+      for (final item in shortlistOrder(entries, today)) item.item.id,
     ];
 
     test('puts the fewest days left first and leaves out the rest', () {

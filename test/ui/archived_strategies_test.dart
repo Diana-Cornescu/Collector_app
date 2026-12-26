@@ -162,6 +162,7 @@ void main() {
       expect(find.text('Put back: a'), findsOneWidget);
       final now = strategies['a']!;
       expect((now.status, now.archived), (after, false));
+      expect(strategies.putBacks, [(id: 'a', undo: false)]);
       expect((now.outcome, now.notes), (StrategyOutcome.mixed, 'Why'));
     });
   }

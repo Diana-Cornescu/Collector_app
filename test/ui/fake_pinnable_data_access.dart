@@ -26,7 +26,12 @@ mixin FakePinnableDataAccess<T extends PinnableItem> on FakeItemDataAccess<T>
   Future<void> unpin(String id) => setPinned(id, false);
 
   @override
-  Future<void> putBack(String id, {bool pinned = false}) async {
+  Future<void> putBack(
+    String id, {
+    bool undo = false,
+    bool pinned = false,
+  }) async {
+    putBacks.add((id: id, undo: undo));
     await takeOut(id);
     if (!pinned) return;
     try {

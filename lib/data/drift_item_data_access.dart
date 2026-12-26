@@ -2,7 +2,9 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../domain/item.dart';
+import '../domain/shortlist.dart';
 import 'app_database.dart';
+import 'shortlist_queries.dart';
 import 'tables.dart';
 
 /// Saves and loads one type of item. Each type adds its own fields and rules.
@@ -22,6 +24,9 @@ abstract class DriftItemDataAccess<T extends ItemTable, R, I extends Item>
   final TableInfo<T, R> table;
   final DateTime Function() _now;
   final String Function() _newId;
+
+  /// What this is on the shortlist, or null for types that cannot be on it.
+  ShortlistType? get shortlistType => null;
 
   /// Values to load with each row, besides its own columns.
   List<Expression> get extraColumns => const [];
@@ -95,17 +100,32 @@ abstract class DriftItemDataAccess<T extends ItemTable, R, I extends Item>
   }
 
   @override
-  Future<void> archive(String id) => _setArchived(id, true);
+  Future<void> archive(String id) =>
+      change(id, const RawValuesInsertable({'archived': Constant(true)}));
 
   @override
-  Future<void> putBack(String id) => _setArchived(id, false);
+  Future<void> putBack(String id, {bool undo = false}) => takeOut(
+    id,
+    const RawValuesInsertable({'archived': Constant(false)}),
+    undo: undo,
+  );
+
+  /// Saves [fields], which take the item out of the archive. Unless this is an
+  /// [undo], it also loses its place on the shortlist.
+  Future<void> takeOut(String id, Insertable<R> fields, {required bool undo}) =>
+      db.transaction(() async {
+        await change(id, fields);
+        if (shortlistType case final type? when !undo) {
+          await db.removeFromShortlist(type, id);
+        }
+      });
 
   @override
-  Future<void> delete(String id) =>
-      (db.delete(table)..where((t) => t.id.equals(id))).go();
-
-  Future<void> _setArchived(String id, bool archived) =>
-      change(id, RawValuesInsertable({'archived': Variable(archived)}));
+  Future<void> delete(String id) => db.transaction(() async {
+    await (db.delete(table)..where((t) => t.id.equals(id))).go();
+    // Also for the items that were deleted with it.
+    await db.removeMissingFromShortlist();
+  });
 
   /// [text] cleaned up. Throws an [ArgumentError] if it is blank.
   String checkedTitle(String text) {

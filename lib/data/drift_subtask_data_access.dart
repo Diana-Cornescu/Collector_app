@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../domain/day.dart';
 import '../domain/priority.dart';
+import '../domain/shortlist.dart';
 import '../domain/subtask.dart';
 import '../domain/subtask_data_access.dart';
 import 'app_database.dart';
@@ -13,6 +14,9 @@ class DriftSubtaskDataAccess
     implements SubtaskDataAccess {
   DriftSubtaskDataAccess(AppDatabase db, {super.now, super.newId})
     : super(db, db.subtasks);
+
+  @override
+  ShortlistType get shortlistType => ShortlistType.subtask;
 
   @override
   Stream<ProjectSubtasks> watchProject(String projectId) =>

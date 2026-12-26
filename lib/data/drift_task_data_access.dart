@@ -30,14 +30,13 @@ abstract class DriftTaskDataAccess<T extends TaskTable, R, I extends Task>
   );
 
   @override
-  Future<void> tick(String id) => _setDone(id, true);
+  Future<void> tick(String id) => change(id, _done(true));
 
   @override
-  Future<void> putBack(String id) => _setDone(id, false);
+  Future<void> putBack(String id, {bool undo = false}) =>
+      takeOut(id, _done(false), undo: undo);
 
   /// A task is archived when it is done, and open when it is not.
-  Future<void> _setDone(String id, bool done) => change(
-    id,
-    RawValuesInsertable({'done': Variable(done), 'archived': Variable(done)}),
-  );
+  Insertable<R> _done(bool done) =>
+      RawValuesInsertable({'done': Variable(done), 'archived': Variable(done)});
 }

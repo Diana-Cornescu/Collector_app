@@ -42,5 +42,5 @@ abstract interface class TaskDataAccess implements ItemDataAccess {
 
   /// Takes a task out of the archive as open. Also undoes [tick].
   @override
-  Future<void> putBack(String id);
+  Future<void> putBack(String id, {bool undo = false});
 }

@@ -24,5 +24,5 @@ abstract interface class PinnableDataAccess implements ItemDataAccess {
   /// Takes an item out of the archive, unpinned. To undo archiving a [pinned]
   /// item, say so, and it is pinned again if there is still room.
   @override
-  Future<void> putBack(String id, {bool pinned = false});
+  Future<void> putBack(String id, {bool undo = false, bool pinned = false});
 }

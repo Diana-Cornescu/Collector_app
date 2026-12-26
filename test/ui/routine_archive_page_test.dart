@@ -63,8 +63,10 @@ void main() {
   });
 
   testWidgets('putting back keeps when it was last done', (tester) async {
-    await open(tester, FakeRoutineDataAccess([routine('a'), routine('b')]));
+    final routines = FakeRoutineDataAccess([routine('a'), routine('b')]);
+    await open(tester, routines);
     await tap(tester, inRow('a', find.byTooltip('Put back in the routines')));
+    expect(routines.putBacks, [(id: 'a', undo: false)]);
     expect(row('a'), findsNothing);
     expect(row('b'), findsOneWidget);
     expect(find.text('Back in your routines: a'), findsOneWidget);

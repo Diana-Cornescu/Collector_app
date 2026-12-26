@@ -36,7 +36,8 @@ class ProjectTile extends StatelessWidget {
       goals: goals,
       today: today,
     ),
-    undo: (result) => projects.putBack(project.id, pinned: result.pinned),
+    undo: (result) =>
+        projects.putBack(project.id, undo: true, pinned: result.pinned),
   );
 
   @override

@@ -217,6 +217,7 @@ void main() {
       expect((todos['a']!.done, todos['a']!.archived), (false, true));
       await tap(tester, find.text('Undo'));
       expect(todos['a']!.archived, isFalse);
+      expect(todos.putBacks, [(id: 'a', undo: true)]);
       expect(find.widgetWithText(ListTile, 'Buy milk'), findsOneWidget);
     });
 

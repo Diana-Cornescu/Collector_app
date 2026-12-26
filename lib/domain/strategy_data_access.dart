@@ -31,5 +31,5 @@ abstract interface class StrategyDataAccess implements ItemDataAccess {
   /// Takes a strategy out of the archive. A closed one becomes trying, or
   /// [status] if that is given, to undo closing it.
   @override
-  Future<void> putBack(String id, {StrategyStatus status});
+  Future<void> putBack(String id, {StrategyStatus status, bool undo = false});
 }

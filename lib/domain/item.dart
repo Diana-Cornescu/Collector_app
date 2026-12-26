@@ -65,8 +65,9 @@ int compareFlagged(FlaggedItem a, FlaggedItem b, {bool newestFirst = true}) {
 abstract interface class ItemDataAccess {
   Future<void> archive(String id);
 
-  /// Takes an item out of the archive.
-  Future<void> putBack(String id);
+  /// Takes an item out of the archive. It does not return to the shortlist,
+  /// unless this is an [undo] of what archived it.
+  Future<void> putBack(String id, {bool undo = false});
 
   /// Removes an item for good. Does nothing if it is already gone.
   Future<void> delete(String id);

@@ -41,18 +41,21 @@ class TaskTile extends StatelessWidget {
 
   Future<void> _untick(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final worked = await tryToSave(messenger, _putBack);
+    final worked = await tryToSave(messenger, () => tasks.putBack(task.id));
     if (worked && messenger.mounted) {
       showNotice(messenger, '${EditOutcome.putBack.label}: ${task.title}');
     }
   }
 
-  Future<void> _putBack() => tasks.putBack(task.id);
-
-  /// Puts the task back as it was, together with its pin.
+  /// Puts the task back as it was, together with its pin and its place on the
+  /// shortlist.
   Future<void> _undo({required bool pinned}) => switch (tasks) {
-    final PinnableDataAccess pins => pins.putBack(task.id, pinned: pinned),
-    _ => _putBack(),
+    final PinnableDataAccess pins => pins.putBack(
+      task.id,
+      undo: true,
+      pinned: pinned,
+    ),
+    _ => tasks.putBack(task.id, undo: true),
   };
 
   Future<void> _open(BuildContext context) => openEditPage(

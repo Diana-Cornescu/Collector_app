@@ -147,6 +147,7 @@ void main() {
     expect(heading, findsNothing);
     expect(row('Buy paint'), findsOneWidget);
     expect(subtasks['a']!.archived, isFalse);
+    expect(subtasks.putBacks, [(id: 'a', undo: true)]);
   });
 
   for (final (name, done) in [('ticked', true), ('archived by hand', false)]) {
@@ -176,6 +177,7 @@ void main() {
         expect(find.text('Put back: Buy paint'), findsOneWidget);
         final back = subtasks['a']!;
         expect((back.done, back.archived), (false, false));
+        expect(subtasks.putBacks, [(id: 'a', undo: false)]);
         expect(
           (back.priority, back.dueDate),
           (Priority.oneFlag, Day(2026, 12, 28)),

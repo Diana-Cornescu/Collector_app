@@ -202,6 +202,7 @@ void main() {
       final back = strategies['a']!;
       expect((back.status, back.archived), (status, false));
       expect(back.notes, 'Finished', reason: 'only the closing is undone');
+      expect(strategies.putBacks, [(id: 'a', undo: true)]);
     });
   }
 
@@ -264,6 +265,7 @@ void main() {
     await tap(tester, find.text('Undo'));
     now = strategies['a']!;
     expect((now.status, now.archived), (StrategyStatus.trying, false));
+    expect(strategies.putBacks, [(id: 'a', undo: true)]);
   });
 
   testWidgets('deleting happens only after confirming', (tester) async {

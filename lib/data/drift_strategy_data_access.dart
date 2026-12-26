@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../domain/day.dart';
 import '../domain/priority.dart';
+import '../domain/shortlist.dart';
 import '../domain/strategy.dart';
 import '../domain/strategy_data_access.dart';
 import 'app_database.dart';
@@ -13,6 +14,9 @@ class DriftStrategyDataAccess
     implements StrategyDataAccess {
   DriftStrategyDataAccess(AppDatabase db, {super.now, super.newId})
     : super(db, db.strategies);
+
+  @override
+  ShortlistType get shortlistType => ShortlistType.strategy;
 
   @override
   Stream<GoalStrategies> watchGoal(String goalId) =>
@@ -60,7 +64,8 @@ class DriftStrategyDataAccess
   Future<void> putBack(
     String id, {
     StrategyStatus status = StrategyStatus.trying,
-  }) => change(
+    bool undo = false,
+  }) => takeOut(
     id,
     RawValuesInsertable({
       'archived': const Constant(false),
@@ -69,6 +74,7 @@ class DriftStrategyDataAccess
         db.strategies.status,
       ),
     }),
+    undo: undo,
   );
 
   @override

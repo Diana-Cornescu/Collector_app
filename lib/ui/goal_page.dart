@@ -81,8 +81,11 @@ class _GoalPageState extends State<GoalPage> {
       strategies: widget.strategies,
       today: widget.today,
     ),
-    undo: (_) =>
-        widget.strategies.putBack(strategy.id, status: strategy.status),
+    undo: (_) => widget.strategies.putBack(
+      strategy.id,
+      status: strategy.status,
+      undo: true,
+    ),
   );
 
   @override

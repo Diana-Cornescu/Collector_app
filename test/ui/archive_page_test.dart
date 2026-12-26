@@ -115,6 +115,7 @@ void main() {
     final todos = FakeTodoDataAccess([todo('a'), todo('b')]);
     await open(tester, todos);
     await tap(tester, inRow('a', find.byTooltip('Put back in the inbox')));
+    expect(todos.putBacks, [(id: 'a', undo: false)]);
     expect(find.widgetWithText(ListTile, 'a'), findsNothing);
     expect(find.widgetWithText(ListTile, 'b'), findsOneWidget);
     expect((todos['a']!.done, todos['a']!.archived), (false, false));

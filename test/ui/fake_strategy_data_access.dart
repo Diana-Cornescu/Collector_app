@@ -72,11 +72,15 @@ class FakeStrategyDataAccess extends FakeItemDataAccess<Strategy>
   Future<void> putBack(
     String id, {
     StrategyStatus status = StrategyStatus.trying,
-  }) => _move(
-    id,
-    archived: false,
-    status: this[id]!.status == StrategyStatus.closed ? status : null,
-  );
+    bool undo = false,
+  }) {
+    putBacks.add((id: id, undo: undo));
+    return _move(
+      id,
+      archived: false,
+      status: this[id]!.status == StrategyStatus.closed ? status : null,
+    );
+  }
 
   Future<void> _move(
     String id, {
