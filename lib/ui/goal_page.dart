@@ -3,18 +3,25 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/day.dart';
 import '../domain/goal.dart';
 import '../domain/goal_data_access.dart';
+import '../domain/item.dart';
+import '../domain/project.dart';
+import '../domain/project_data_access.dart';
+import '../domain/snoozable_item.dart';
 import '../domain/strategy.dart';
 import '../domain/strategy_data_access.dart';
+import '../domain/subtask_data_access.dart';
 import 'add_box.dart';
 import 'edit_goal_page.dart';
 import 'edit_item_page.dart';
 import 'edit_strategy_page.dart';
 import 'item_list.dart';
+import 'join_lists.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'project_tile.dart';
 import 'strategy_tile.dart';
 
-/// One goal, with its strategies. Closes with an [EditResult] if the goal was
+/// One goal, with its strategies and projects. Closes with an [EditResult] if the goal was
 /// archived or deleted.
 class GoalPage extends StatefulWidget {
   const GoalPage({
@@ -22,6 +29,8 @@ class GoalPage extends StatefulWidget {
     required this.goal,
     required this.goals,
     required this.strategies,
+    required this.projects,
+    required this.subtasks,
     required this.today,
   });
 
@@ -29,6 +38,8 @@ class GoalPage extends StatefulWidget {
   final Goal goal;
   final GoalDataAccess goals;
   final StrategyDataAccess strategies;
+  final ProjectDataAccess projects;
+  final SubtaskDataAccess subtasks;
   final Day Function() today;
 
   @override
@@ -40,9 +51,25 @@ class _GoalPageState extends State<GoalPage> {
   late final _goal = widget.goals
       .watchOne(widget.goal.id)
       .where((goal) => goal != null);
-  late final _strategies = widget.strategies
-      .watchGoal(widget.goal.id)
-      .map((strategies) => [...strategies.open, ...strategies.archived]);
+  late final _items = joinLists<Item>([
+    widget.strategies
+        .watchGoal(widget.goal.id)
+        .map((strategies) => [...strategies.open, ...strategies.archived]),
+    widget.projects.watchGoal(widget.goal.id),
+  ]);
+
+  /// The open strategies, the projects, then the archived strategies.
+  List<ItemSection<Item>> _sections(List<Item> items) {
+    final [open, archived] = archivedSections<Item>([
+      ...items.whereType<Strategy>(),
+    ]);
+    final projects = titleOrder(items.whereType<Project>());
+    return [
+      open,
+      (heading: 'Projects', folds: false, items: projects),
+      archived,
+    ];
+  }
 
   Future<void> _open(BuildContext context, Strategy strategy) => openEditPage(
     context,
@@ -68,19 +95,29 @@ class _GoalPageState extends State<GoalPage> {
         page: () => EditGoalPage(goal: goal, goals: widget.goals),
       ),
     ],
-    list: (_) => ItemList<Strategy>(
-      items: _strategies,
-      failed: 'The strategies could not be loaded',
+    list: (_) => ItemList<Item>(
+      items: _items,
+      failed: 'The strategies and projects could not be loaded',
       empty: const Message(
         title: 'No open strategies',
         detail: 'Add a way to reach this goal below.',
       ),
-      sections: archivedSections,
-      row: (context, strategy) => StrategyTile(
-        strategy: strategy,
-        today: widget.today(),
-        onTap: () => _open(context, strategy),
-      ),
+      sections: _sections,
+      row: (context, item) => switch (item) {
+        final Strategy strategy => StrategyTile(
+          strategy: strategy,
+          today: widget.today(),
+          onTap: () => _open(context, strategy),
+        ),
+        final Project project => ProjectTile(
+          project: project,
+          projects: widget.projects,
+          subtasks: widget.subtasks,
+          goals: widget.goals,
+          today: widget.today,
+        ),
+        _ => throw ArgumentError.value(item),
+      },
     ),
     box: (_) => AddBox(
       hint: 'Add a strategy',

@@ -31,7 +31,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **10. Project editing and archive.** Rename, end date, goal, snooze, archive and delete, and the project archive page.
   - Tests: the end date and goal can be set and removed; the goal picker lists active and snoozed goals, and keeps a linked goal that is archived; snoozing moves the project and turning it off moves it back; archive can be undone; put back and delete from the archive; the delete window gives the right number of subtasks, including none and one; delete happens only after confirming.
   - Commit: `draft: add project editing and archive`
-- [ ] **11. Projects on a goal's page.** The "Projects" heading, and the new line in the goal's delete window.
+- [x] **11. Projects on a goal's page.** The "Projects" heading, and the new line in the goal's delete window.
   - Tests: only that goal's open projects are listed; the heading shows only when needed; a project opens from there, and archiving it there can be undone; a goal with projects but no strategies; the delete window says that projects stay, for none, one and several.
   - Commit: `draft: show projects on goal page`
 - [ ] **12. Finish.** Run the full test suite and code check, bring the scoping doc, the diagram and `README.md` up to date, and write `manual-check.md`. Then stop for your review.

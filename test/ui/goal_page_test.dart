@@ -10,7 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
+import 'fake_project_data_access.dart';
 import 'fake_strategy_data_access.dart';
+import 'fake_subtask_data_access.dart';
 
 /// A list that never arrives, or fails to.
 class BrokenStrategyDataAccess extends FakeStrategyDataAccess {
@@ -67,6 +69,8 @@ void main() {
         home: GoalsPage(
           goals: FakeGoalDataAccess([goal('Get a job'), goal('Read more')]),
           strategies: strategies,
+          projects: FakeProjectDataAccess(),
+          subtasks: FakeSubtaskDataAccess(),
           today: () => Day(2026, 12, 25),
         ),
       ),
@@ -97,7 +101,10 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     strategies.strategies.addError(StateError('disk is broken'));
     await tester.pump();
-    expect(find.text('The strategies could not be loaded'), findsOneWidget);
+    expect(
+      find.text('The strategies and projects could not be loaded'),
+      findsOneWidget,
+    );
     expect(find.textContaining('disk is broken'), findsOneWidget);
   });
 

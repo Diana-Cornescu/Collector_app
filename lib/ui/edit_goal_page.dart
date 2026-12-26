@@ -37,10 +37,20 @@ class _EditGoalPageState extends State<EditGoalPage> {
   );
 }
 
-/// Which strategies are deleted together with [goal], or null if it has none.
-String? goalDeleteWarning(Goal goal) => childrenDeleteWarning(
-  open: goal.openStrategies,
-  archived: goal.archivedStrategies,
-  one: 'strategy',
-  many: 'strategies',
-);
+/// Which strategies are deleted together with [goal], and that its projects stay.
+/// Null if it has neither.
+String? goalDeleteWarning(Goal goal) {
+  final strategies = childrenDeleteWarning(
+    open: goal.openStrategies,
+    archived: goal.archivedStrategies,
+    one: 'strategy',
+    many: 'strategies',
+  );
+  final projects = switch (goal.linkedProjects) {
+    0 => null,
+    1 => 'Its project stays, without a goal.',
+    final count => 'Its $count projects stay, without a goal.',
+  };
+  if (strategies == null || projects == null) return strategies ?? projects;
+  return '$strategies $projects';
+}

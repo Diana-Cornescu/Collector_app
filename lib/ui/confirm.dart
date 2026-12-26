@@ -14,7 +14,7 @@ Future<bool> confirm(
       final colors = Theme.of(context).colorScheme;
       return AlertDialog(
         title: Text(title),
-        content: Text(text, maxLines: 6, overflow: TextOverflow.ellipsis),
+        content: Text(text, maxLines: 8, overflow: TextOverflow.ellipsis),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

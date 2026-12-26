@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
+import 'fake_project_data_access.dart';
 import 'fake_strategy_data_access.dart';
+import 'fake_subtask_data_access.dart';
 
 /// Archived at noon on [day] of December 2026, in the phone's time zone.
 Goal goal(
@@ -39,6 +41,8 @@ void main() {
         home: GoalsPage(
           goals: goals,
           strategies: FakeStrategyDataAccess(),
+          projects: FakeProjectDataAccess(),
+          subtasks: FakeSubtaskDataAccess(),
           today: () => Day(2026, 12, 25),
         ),
       ),

@@ -1,8 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
+import '../domain/goal_data_access.dart';
 import '../domain/project.dart';
+import '../domain/project_data_access.dart';
+import '../domain/subtask_data_access.dart';
+import 'edit_item_page.dart';
 import 'item_fields.dart';
+import 'project_page.dart';
 
 /// One project in a list: title, number of open subtasks, end date, and whether
 /// a subtask is overdue.
@@ -10,23 +15,40 @@ class ProjectTile extends StatelessWidget {
   const ProjectTile({
     super.key,
     required this.project,
+    required this.projects,
+    required this.subtasks,
+    required this.goals,
     required this.today,
-    required this.onTap,
   });
 
   final Project project;
-  final Day today;
-  final VoidCallback onTap;
+  final ProjectDataAccess projects;
+  final SubtaskDataAccess subtasks;
+  final GoalDataAccess goals;
+  final Day Function() today;
+
+  Future<void> _open(BuildContext context) => openEditPage(
+    context,
+    ProjectPage(
+      project: project,
+      projects: projects,
+      subtasks: subtasks,
+      goals: goals,
+      today: today,
+    ),
+    undo: () => projects.putBack(project.id),
+  );
 
   @override
   Widget build(BuildContext context) {
+    final today = this.today();
     final subtasks = describeOpen(
       project.openSubtasks,
       one: 'subtask',
       many: 'subtasks',
     );
     return ListTile(
-      onTap: onTap,
+      onTap: () => _open(context),
       title: Text(project.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: switch (project.endDate) {
         null => Text(subtasks),

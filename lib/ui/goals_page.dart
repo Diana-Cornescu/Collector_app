@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/day.dart';
 import '../domain/goal.dart';
 import '../domain/goal_data_access.dart';
+import '../domain/project_data_access.dart';
 import '../domain/strategy_data_access.dart';
+import '../domain/subtask_data_access.dart';
 import 'add_box.dart';
 import 'edit_goal_page.dart';
 import 'edit_item_page.dart';
@@ -20,11 +22,15 @@ class GoalsPage extends StatefulWidget {
     super.key,
     required this.goals,
     required this.strategies,
+    required this.projects,
+    required this.subtasks,
     this.today = currentDay,
   });
 
   final GoalDataAccess goals;
   final StrategyDataAccess strategies;
+  final ProjectDataAccess projects;
+  final SubtaskDataAccess subtasks;
 
   /// The current date. Tests can pass their own.
   final Day Function() today;
@@ -42,6 +48,8 @@ class _GoalsPageState extends State<GoalsPage> {
       goal: goal,
       goals: widget.goals,
       strategies: widget.strategies,
+      projects: widget.projects,
+      subtasks: widget.subtasks,
       today: widget.today,
     ),
     undo: () => widget.goals.putBack(goal.id),

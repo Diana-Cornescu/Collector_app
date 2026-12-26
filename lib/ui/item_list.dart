@@ -12,11 +12,12 @@ typedef ItemSection<T extends Item> = ({
   List<T> items,
 });
 
-/// The active items, then the snoozed ones, in the order they are shown.
+/// The active items if there are any, then the snoozed ones, in the order they
+/// are shown.
 List<ItemSection<T>> snoozeSections<T extends SnoozableItem>(List<T> items) {
   final (:active, :snoozed) = snoozeOrder(items);
   return [
-    (heading: null, folds: false, items: active),
+    if (active.isNotEmpty) (heading: null, folds: false, items: active),
     (heading: 'Snoozed', folds: false, items: snoozed),
   ];
 }
@@ -57,12 +58,13 @@ class ItemList<T extends Item> extends StatefulWidget {
   /// The title shown when the list cannot be loaded.
   final String failed;
 
-  /// Shown when there are no items, other than in sections that fold.
+  /// Shown when there are no items, or in place of the first section when that
+  /// has none.
   final Message empty;
   final Widget Function(BuildContext context, T item) row;
 
   /// Puts the items in order, in one or more sections. Sections with nothing in
-  /// them are left out. Without this, the items are shown as they come.
+  /// them are not shown. Without this, the items are shown as they come.
   final List<ItemSection<T>> Function(List<T> items)? sections;
 
   @override
@@ -96,38 +98,37 @@ class _ItemListState<T extends Item> extends State<ItemList<T>> {
     },
   );
 
-  Widget _list(BuildContext context, List<ItemSection<T>> sections) =>
-      CustomScrollView(
-        slivers: [
-          if (sections.every((s) => s.folds || s.items.isEmpty))
-            SliverToBoxAdapter(child: widget.empty),
-          for (final (:heading, :folds, :items) in sections)
-            if (items.isNotEmpty) ...[
-              if (heading != null)
-                SliverToBoxAdapter(
-                  child: _Heading(
-                    heading,
-                    open: folds ? _opened.contains(heading) : null,
-                    onTap: () => _toggle(heading),
-                  ),
-                ),
-              if (!folds || _opened.contains(heading))
-                SliverList.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, index) => KeyedSubtree(
-                    key: ValueKey(items[index].id),
-                    child: widget.row(context, items[index]),
-                  ),
-                ),
-            ],
-          // Keeps the last row clear of the phone's gesture bar.
-          SliverPadding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.paddingOf(context).bottom,
+  Widget _list(
+    BuildContext context,
+    List<ItemSection<T>> sections,
+  ) => CustomScrollView(
+    slivers: [
+      if (sections.first.items.isEmpty) SliverToBoxAdapter(child: widget.empty),
+      for (final (:heading, :folds, :items) in sections)
+        if (items.isNotEmpty) ...[
+          if (heading != null)
+            SliverToBoxAdapter(
+              child: _Heading(
+                heading,
+                open: folds ? _opened.contains(heading) : null,
+                onTap: () => _toggle(heading),
+              ),
             ),
-          ),
+          if (!folds || _opened.contains(heading))
+            SliverList.builder(
+              itemCount: items.length,
+              itemBuilder: (context, index) => KeyedSubtree(
+                key: ValueKey(items[index].id),
+                child: widget.row(context, items[index]),
+              ),
+            ),
         ],
-      );
+      // Keeps the last row clear of the phone's gesture bar.
+      SliverPadding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+      ),
+    ],
+  );
 }
 
 class _Heading extends StatelessWidget {

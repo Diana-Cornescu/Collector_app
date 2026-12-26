@@ -45,7 +45,12 @@ class _HomePageState extends State<HomePage> {
       index: _tab,
       children: [
         InboxPage(todos: widget.todos),
-        GoalsPage(goals: widget.goals, strategies: widget.strategies),
+        GoalsPage(
+          goals: widget.goals,
+          strategies: widget.strategies,
+          projects: widget.projects,
+          subtasks: widget.subtasks,
+        ),
         ProjectsPage(
           projects: widget.projects,
           subtasks: widget.subtasks,

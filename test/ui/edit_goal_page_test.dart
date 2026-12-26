@@ -5,10 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
+import 'fake_project_data_access.dart';
 import 'fake_strategy_data_access.dart';
+import 'fake_subtask_data_access.dart';
 
 void main() {
-  Goal goal({bool snooze = false, int open = 0, int archived = 0}) => Goal(
+  Goal goal({
+    bool snooze = false,
+    int open = 0,
+    int archived = 0,
+    int projects = 0,
+  }) => Goal(
     id: 'a',
     title: 'Get a job',
     snooze: snooze,
@@ -18,7 +25,7 @@ void main() {
     openStrategies: open,
     archivedStrategies: archived,
     nextCheckIn: null,
-    linkedProjects: 0,
+    linkedProjects: projects,
   );
 
   final editPage = find.widgetWithText(AppBar, 'Edit goal');
@@ -48,6 +55,8 @@ void main() {
         home: GoalsPage(
           goals: goals,
           strategies: FakeStrategyDataAccess(),
+          projects: FakeProjectDataAccess(),
+          subtasks: FakeSubtaskDataAccess(),
           today: () => Day(2026, 12, 25),
         ),
       ),
@@ -172,9 +181,27 @@ void main() {
       expect(inWindow('This cannot be undone.'), findsOneWidget);
       if (text == null) {
         expect(inWindow('strateg'), findsNothing);
+        expect(inWindow('project'), findsNothing);
       } else {
         expect(inWindow(text), findsOneWidget);
       }
+    });
+  }
+
+  for (final (strategies, projects, text) in [
+    (0, 1, 'Its project stays, without a goal. This cannot'),
+    (0, 3, 'Its 3 projects stay, without a goal. This cannot'),
+    (
+      2,
+      1,
+      'This also deletes its 2 strategies. Its project stays, without a goal.',
+    ),
+  ]) {
+    testWidgets('deleting with $strategies strategies says that $projects '
+        'linked projects stay', (tester) async {
+      await open(tester, goal(open: strategies, projects: projects));
+      await tap(tester, find.byTooltip('Delete'));
+      expect(find.textContaining(text), findsOneWidget);
     });
   }
 

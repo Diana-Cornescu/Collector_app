@@ -6,13 +6,11 @@ import '../domain/project.dart';
 import '../domain/project_data_access.dart';
 import '../domain/subtask_data_access.dart';
 import 'add_box.dart';
-import 'edit_item_page.dart';
 import 'edit_project_page.dart';
 import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
-import 'project_page.dart';
 import 'project_tile.dart';
 
 /// The active projects, with the snoozed ones below them.
@@ -39,18 +37,6 @@ class ProjectsPage extends StatefulWidget {
 class _ProjectsPageState extends State<ProjectsPage> {
   late final _projects = widget.projects.watchOpen();
 
-  Future<void> _open(BuildContext context, Project project) => openEditPage(
-    context,
-    ProjectPage(
-      project: project,
-      projects: widget.projects,
-      subtasks: widget.subtasks,
-      goals: widget.goals,
-      today: widget.today,
-    ),
-    undo: () => widget.projects.putBack(project.id),
-  );
-
   Widget _archivePage() => ItemArchivePage(
     type: 'project',
     place: 'projects',
@@ -73,10 +59,12 @@ class _ProjectsPageState extends State<ProjectsPage> {
         detail: 'Add one below.',
       ),
       sections: snoozeSections,
-      row: (context, project) => ProjectTile(
+      row: (_, project) => ProjectTile(
         project: project,
-        today: widget.today(),
-        onTap: () => _open(context, project),
+        projects: widget.projects,
+        subtasks: widget.subtasks,
+        goals: widget.goals,
+        today: widget.today,
       ),
     ),
     box: (_) => AddBox(hint: 'Add a project', onAdd: widget.projects.add),
