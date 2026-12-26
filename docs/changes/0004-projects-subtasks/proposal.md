@@ -1,6 +1,6 @@
 # 0004 Projects and subtasks
 
-**Status:** approved on 25 December 2026. In progress.
+**Status:** approved on 25 December 2026. Built. The manual check has been put off.
 **Covers:** phase 4 in [section 9 of the scoping doc](../../scoping.md#9-build-phases).
 
 ## Why

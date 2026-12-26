@@ -47,12 +47,13 @@ Current workaround: to-dos spread across notes apps, email, and to-do lists. _(O
 Four **top-level types**, all at the same level, all captured into the one consolidated inbox:
 
 - **Goals:** long-term, ongoing aims (finance, health, "get a job"). Children are **strategies** — the different approaches you might take. For "get a job," strategies could be networking, or résumé tailoring, etc. Each strategy is saved as its own line, carrying a **status** (not tried / trying / closed), an **optional outcome** indicator (worked / didn't / mixed), and **optional free-text notes**, such as *why* it worked or didn't — almost an experiment log of approaches. **Closed** means tried and finished with, and closing a strategy archives it. A strategy can also have an optional **check-in date**: a day to look at how it's going, not a deadline. The outcome and notes can be filled in at any status.
-- **Projects:** concrete undertakings with a defined thing to finish (e.g. "build the Collector app"). Children are **subtasks / steps** toward completion. A project **can** have an **end date but doesn't need one** (optional). It can optionally **link to a goal** it serves, but can also stand alone.
+- **Projects:** concrete undertakings with a defined thing to finish (e.g. "build the Collector app"). Children are **subtasks / steps** toward completion. A project **can** have an **end date but doesn't need one** (optional). It can optionally **link to a goal** it serves, and is then listed on that goal's page too, but can also stand alone. Ticking the last subtask doesn't finish the project: you **archive it yourself** when it's done.
 - **To-dos:** one-off loose items that need no umbrella category — "remember to take out this package." Dropped straight into the inbox. **Ticking a to-do off removes it from the pool for good → it goes to archive.**
 - **Routines:** repeatable things with **no fixed schedule** (deliberate — set recurring dates have never worked for you). You tick a routine when you actually do it; instead of vanishing it **returns to the routines list showing "last done X days ago,"** sorted by time-since-last-done so the stalest float to the top and freshly-done ones sink. Nothing nags you on a set day — you just see at a glance what's getting stale (e.g. laundry). Pull one onto the active shortlist when it's time; it slides back afterward.
 
 **What "done" means (this is what keeps the pool clean):**
 - One-off **To-do** ticked → leaves the pool permanently → **archive**.
+- **Subtask** ticked → **archive**, kept with its project.
 - **Routine** ticked → **stays**, its "last done" updates, and it re-sorts by staleness.
 - So the main inbox holds only open things, finished one-offs are archived out of sight, and only routines quietly resurface — no two-month-old "done" clutter mixed in with subtly-repeating items.
 
@@ -168,7 +169,7 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 - **Goal** — top-level aim; `pinned`, `snooze`. Has many strategies.
 - **Strategy** (child of a goal) — `goal_id` FK, `status` (not tried / trying / closed; closed → archived), optional `outcome` (worked / didn't / mixed), optional `outcome_detail` (free-text notes), `priority` (none / 1 flag / 2 flags), optional `check_in_date`.
 - **Project** — optional `end_date`, optional `goal_id` FK (may serve a goal), `pinned`, `snooze`. Has many subtasks.
-- **Subtask** (child of a project) — `project_id` FK, `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags).
+- **Subtask** (child of a project) — `project_id` FK, `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags). (Done → archived.)
 - **To-do** — standalone one-off; `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags), `pinned`. (Done → archived.)
 - **Routine** — repeatable, no schedule; `last_done` timestamp (blank until first done), `pinned`. (Done updates `last_done`; ticking never archives it.)
 - **Note** — free-text entry (`content`), with `linked_type` (project / goal / miscellaneous) + optional `linked_id`. Text only in v1. Also carries `id`, `archived`, `created_at`, `last_edited_at`.

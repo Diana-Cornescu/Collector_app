@@ -3,14 +3,14 @@
 ## Opening the app
 
 - The app shows a progress circle while the database opens, then the [inbox](todos.md).
-- Two tabs at the bottom switch between the inbox and the [goals](goals.md). Each keeps its place while the other is open.
+- Three tabs at the bottom switch between the inbox, the [goals](goals.md) and the [projects](projects.md). Each keeps its place while another is open.
 - If the database cannot open, a page says "The database could not be opened" and shows the technical cause. A damaged database file is left as it is, not replaced.
 - The app works without internet.
 
 ## Data
 
 - Data is stored in a database file on the phone and stays there when the app is closed.
-- The database is at version 4. It holds to-dos, goals and strategies.
+- The database is at version 5. It holds to-dos, goals, strategies, projects and subtasks.
 - Updating the app upgrades an older database to the current version.
 - The database refuses a child item whose parent does not exist.
 - Screens get data only through the data access layer, never from the database directly.
