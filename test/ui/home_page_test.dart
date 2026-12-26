@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
+import 'fake_project_data_access.dart';
 import 'fake_strategy_data_access.dart';
 import 'fake_todo_data_access.dart';
 
@@ -14,6 +15,7 @@ void main() {
           todos: FakeTodoDataAccess(),
           goals: FakeGoalDataAccess(),
           strategies: FakeStrategyDataAccess(),
+          projects: FakeProjectDataAccess(),
         ),
       ),
     );
@@ -35,6 +37,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(title('Goals'), findsOneWidget);
     expect(title('Inbox'), findsNothing);
+    await tester.tap(tab('Projects'));
+    await tester.pumpAndSettle();
+    expect(title('Projects'), findsOneWidget);
+    expect(title('Goals'), findsNothing);
   });
 
   testWidgets('switching keeps what was typed and closes the keyboard', (
@@ -48,6 +54,9 @@ void main() {
     expect(tester.testTextInput.isVisible, isFalse);
     expect(find.text('Buy mi'), findsNothing);
     await tester.enterText(find.byType(TextField), 'Get a j');
+    await tester.tap(tab('Projects'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Paint th');
 
     await tester.tap(tab('Inbox'));
     await tester.pumpAndSettle();
@@ -55,6 +64,9 @@ void main() {
     await tester.tap(tab('Goals'));
     await tester.pumpAndSettle();
     expect(find.text('Get a j'), findsOneWidget);
+    await tester.tap(tab('Projects'));
+    await tester.pumpAndSettle();
+    expect(find.text('Paint th'), findsOneWidget);
   });
 
   testWidgets('the box sits right above the keyboard', (tester) async {

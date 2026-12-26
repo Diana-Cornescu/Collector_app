@@ -142,6 +142,15 @@ class Flags extends StatelessWidget {
   );
 }
 
+/// How many children are open, such as "3 subtasks". A child is called [one], and
+/// several are called [many].
+String describeOpen(int count, {required String one, required String many}) =>
+    switch (count) {
+      0 => 'No open $many',
+      1 => '1 $one',
+      _ => '$count $many',
+    };
+
 /// [day] in a short form: "Today", "Tomorrow", "Mon, Dec 28", or "Jan 3, 2027"
 /// in another year.
 String describeDay(BuildContext context, Day day, {required Day today}) {

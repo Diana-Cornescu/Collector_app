@@ -19,7 +19,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
   - Commit: `draft: add project and subtask data access`
 - [x] **6. Example projects and subtasks.** No tests, as this is development tooling.
   - Commit: `draft: add example projects`
-- [ ] **7. Projects page.** The third tab, the list, the "Snoozed" heading and the add box.
+- [x] **7. Projects page.** The third tab, the list, the "Snoozed" heading and the add box.
   - Tests: the app still opens on the Inbox; switching tabs keeps typed text; loading, error, empty and filled states; subtask count, end date and "Subtask overdue" shown correctly; adding, blank titles and a failed save keeping the text.
   - Commit: `draft: add projects page`
 - [ ] **8. Project page.** The subtasks, their add box, ticking and undo, and the "Archived" heading.
