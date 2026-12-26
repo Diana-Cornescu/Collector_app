@@ -11,7 +11,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **3. Pinning rules and data access.**
   - Tests: pinning and unpinning each type; each type has its own count, with the same limit; pinning at the limit is refused and changes nothing; pinning something already pinned is allowed; ticking and archiving clear the pin and make room; putting back from the archive never pins; undoing brings the pin back, unless the room was taken; lowering the limit is refused while any type has more pins than that, changes nothing and says which; it works once enough are unpinned, and archived items do not get in the way; editing and marking a routine as done keep the pin; deleting makes room; the order of pins; actions on something that no longer exists.
   - Commit: `draft: add pinning data access`
-- [ ] **4. Settings page.** The gear button on each of the four pages, and the pin limit.
+- [x] **4. Settings page.** The gear button on each of the four pages, and the pin limit.
   - Tests: it opens from all four pages; the current limit is shown; plus and minus save it; they are off at 10 and 1; the message when pins prevent a lower limit names the right page; loading and error states; a failed save leaves the limit as it was.
   - Commit: `draft: add settings page`
 - [ ] **5. Pin button.** On the pages of all four types.

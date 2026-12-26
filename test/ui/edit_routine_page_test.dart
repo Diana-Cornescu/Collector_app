@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_routine_data_access.dart';
+import 'fake_settings_data_access.dart';
 
 void main() {
   late FakeRoutineDataAccess routines;
@@ -35,7 +36,11 @@ void main() {
   Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: RoutinesPage(routines: routines, today: () => Day(2026, 12, 25)),
+        home: RoutinesPage(
+          routines: routines,
+          settings: FakeSettingsDataAccess(),
+          today: () => Day(2026, 12, 25),
+        ),
       ),
     );
     await tester.pumpAndSettle();

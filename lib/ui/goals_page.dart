@@ -4,6 +4,7 @@ import '../domain/day.dart';
 import '../domain/goal.dart';
 import '../domain/goal_data_access.dart';
 import '../domain/project_data_access.dart';
+import '../domain/settings_data_access.dart';
 import '../domain/strategy_data_access.dart';
 import '../domain/subtask_data_access.dart';
 import 'add_box.dart';
@@ -15,6 +16,7 @@ import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'settings_page.dart';
 
 /// The active goals, with the snoozed ones below them.
 class GoalsPage extends StatefulWidget {
@@ -24,6 +26,7 @@ class GoalsPage extends StatefulWidget {
     required this.strategies,
     required this.projects,
     required this.subtasks,
+    required this.settings,
     this.today = currentDay,
   });
 
@@ -31,6 +34,7 @@ class GoalsPage extends StatefulWidget {
   final StrategyDataAccess strategies;
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
+  final SettingsDataAccess settings;
 
   /// The current date. Tests can pass their own.
   final Day Function() today;
@@ -68,7 +72,10 @@ class _GoalsPageState extends State<GoalsPage> {
   @override
   Widget build(BuildContext context) => ListPage(
     title: 'Goals',
-    actions: [ArchiveButton(page: _archivePage)],
+    actions: [
+      ArchiveButton(page: _archivePage),
+      SettingsButton(settings: widget.settings),
+    ],
     list: (_) => ItemList<Goal>(
       items: _goals,
       failed: 'Your goals could not be loaded',

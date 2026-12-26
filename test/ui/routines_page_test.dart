@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_routine_data_access.dart';
+import 'fake_settings_data_access.dart';
 
 /// A list that never arrives, or fails to.
 class BrokenRoutineDataAccess extends FakeRoutineDataAccess {
@@ -34,7 +35,11 @@ void main() {
   Future<void> open(WidgetTester tester, FakeRoutineDataAccess routines) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: RoutinesPage(routines: routines, today: () => today),
+        home: RoutinesPage(
+          routines: routines,
+          settings: FakeSettingsDataAccess(),
+          today: () => today,
+        ),
       ),
     );
     await tester.pump();

@@ -4,6 +4,7 @@ import '../domain/day.dart';
 import '../domain/goal_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
+import '../domain/settings_data_access.dart';
 import '../domain/subtask_data_access.dart';
 import 'add_box.dart';
 import 'edit_project_page.dart';
@@ -12,6 +13,7 @@ import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
 import 'project_tile.dart';
+import 'settings_page.dart';
 
 /// The active projects, with the snoozed ones below them.
 class ProjectsPage extends StatefulWidget {
@@ -20,12 +22,14 @@ class ProjectsPage extends StatefulWidget {
     required this.projects,
     required this.subtasks,
     required this.goals,
+    required this.settings,
     this.today = currentDay,
   });
 
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final GoalDataAccess goals;
+  final SettingsDataAccess settings;
 
   /// The current date. Tests can pass their own.
   final Day Function() today;
@@ -50,7 +54,10 @@ class _ProjectsPageState extends State<ProjectsPage> {
   @override
   Widget build(BuildContext context) => ListPage(
     title: 'Projects',
-    actions: [ArchiveButton(page: _archivePage)],
+    actions: [
+      ArchiveButton(page: _archivePage),
+      SettingsButton(settings: widget.settings),
+    ],
     list: (_) => ItemList<Project>(
       items: _projects,
       failed: 'Your projects could not be loaded',

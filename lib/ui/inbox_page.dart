@@ -1,19 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
+import '../domain/settings_data_access.dart';
 import '../domain/todo_data_access.dart';
 import 'capture_bar.dart';
 import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'settings_page.dart';
 import 'task_tile.dart';
 
 /// The open to-dos, with a box at the bottom to add more.
 class InboxPage extends StatefulWidget {
-  const InboxPage({super.key, required this.todos, this.today = currentDay});
+  const InboxPage({
+    super.key,
+    required this.todos,
+    required this.settings,
+    this.today = currentDay,
+  });
 
   final TodoDataAccess todos;
+  final SettingsDataAccess settings;
 
   /// The current date. Tests can pass their own.
   final Day Function() today;
@@ -38,7 +46,10 @@ class _InboxPageState extends State<InboxPage> {
   @override
   Widget build(BuildContext context) => ListPage(
     title: 'Inbox',
-    actions: [ArchiveButton(page: _archivePage)],
+    actions: [
+      ArchiveButton(page: _archivePage),
+      SettingsButton(settings: widget.settings),
+    ],
     list: (_) => ItemList(
       items: _inbox,
       failed: 'Your to-dos could not be loaded',

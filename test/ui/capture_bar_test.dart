@@ -7,6 +7,7 @@ import 'package:collector/ui/inbox_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_settings_data_access.dart';
 import 'fake_todo_data_access.dart';
 
 void main() {
@@ -22,7 +23,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         key: UniqueKey(),
-        home: InboxPage(todos: todos, today: () => Day(2026, 12, 25)),
+        home: InboxPage(
+          todos: todos,
+          settings: FakeSettingsDataAccess(),
+          today: () => Day(2026, 12, 25),
+        ),
       ),
     );
     await tester.pumpAndSettle();

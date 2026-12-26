@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/goal_data_access.dart';
 import '../domain/project_data_access.dart';
 import '../domain/routine_data_access.dart';
+import '../domain/settings_data_access.dart';
 import '../domain/strategy_data_access.dart';
 import '../domain/subtask_data_access.dart';
 import '../domain/todo_data_access.dart';
@@ -21,6 +22,7 @@ class HomePage extends StatefulWidget {
     required this.projects,
     required this.subtasks,
     required this.routines,
+    required this.settings,
   });
 
   final TodoDataAccess todos;
@@ -29,6 +31,7 @@ class HomePage extends StatefulWidget {
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final RoutineDataAccess routines;
+  final SettingsDataAccess settings;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -48,19 +51,21 @@ class _HomePageState extends State<HomePage> {
     body: IndexedStack(
       index: _tab,
       children: [
-        InboxPage(todos: widget.todos),
+        InboxPage(todos: widget.todos, settings: widget.settings),
         GoalsPage(
           goals: widget.goals,
           strategies: widget.strategies,
           projects: widget.projects,
           subtasks: widget.subtasks,
+          settings: widget.settings,
         ),
         ProjectsPage(
           projects: widget.projects,
           subtasks: widget.subtasks,
           goals: widget.goals,
+          settings: widget.settings,
         ),
-        RoutinesPage(routines: widget.routines),
+        RoutinesPage(routines: widget.routines, settings: widget.settings),
       ],
     ),
     bottomNavigationBar: NavigationBar(

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_goal_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_routine_data_access.dart';
+import 'fake_settings_data_access.dart';
 import 'fake_strategy_data_access.dart';
 import 'fake_subtask_data_access.dart';
 import 'fake_todo_data_access.dart';
@@ -14,6 +15,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: HomePage(
+          settings: FakeSettingsDataAccess(),
           todos: FakeTodoDataAccess(),
           goals: FakeGoalDataAccess(),
           strategies: FakeStrategyDataAccess(),
@@ -49,6 +51,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(title('Routines'), findsOneWidget);
     expect(title('Projects'), findsNothing);
+  });
+
+  testWidgets('settings open from every tab', (tester) async {
+    await open(tester);
+    for (final name in ['Inbox', 'Goals', 'Projects', 'Routines']) {
+      await tester.tap(tab(name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Open settings'));
+      await tester.pumpAndSettle();
+      expect(title('Settings'), findsOneWidget, reason: name);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(title(name), findsOneWidget);
+    }
   });
 
   testWidgets('switching keeps what was typed and closes the keyboard', (

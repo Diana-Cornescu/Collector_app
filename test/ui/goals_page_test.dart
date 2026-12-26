@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
 import 'fake_project_data_access.dart';
+import 'fake_settings_data_access.dart';
 import 'fake_strategy_data_access.dart';
 import 'fake_subtask_data_access.dart';
 
@@ -47,6 +48,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: GoalsPage(
+          settings: FakeSettingsDataAccess(),
           goals: goals,
           strategies: FakeStrategyDataAccess(),
           projects: FakeProjectDataAccess(),

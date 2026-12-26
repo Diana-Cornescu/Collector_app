@@ -55,17 +55,22 @@ void showUndo(
 ) => showNotice(messenger, what, onUndo: () => tryToSave(messenger, undo));
 
 /// Runs [change] and says so if it fails. Returns whether it worked.
+///
+/// [explain] gives the message for an error that is a refusal and not a
+/// failure, or null for any other error.
 Future<bool> tryToSave(
   ScaffoldMessengerState messenger,
-  Future<void> Function() change,
-) async {
+  Future<void> Function() change, {
+  String? Function(Object error)? explain,
+}) async {
   try {
     await change();
     return true;
   } catch (error, stack) {
-    debugPrint('$error\n$stack');
+    final refusal = explain?.call(error);
+    if (refusal == null) debugPrint('$error\n$stack');
     if (messenger.mounted) {
-      showNotice(messenger, 'That could not be saved. Try again.');
+      showNotice(messenger, refusal ?? 'That could not be saved. Try again.');
     }
     return false;
   }

@@ -8,6 +8,7 @@ import 'data/drift_database_status_data_access.dart';
 import 'data/drift_goal_data_access.dart';
 import 'data/drift_project_data_access.dart';
 import 'data/drift_routine_data_access.dart';
+import 'data/drift_settings_data_access.dart';
 import 'data/drift_strategy_data_access.dart';
 import 'data/drift_subtask_data_access.dart';
 import 'data/drift_todo_data_access.dart';
@@ -29,6 +30,7 @@ void main() {
           projects: DriftProjectDataAccess(database),
           subtasks: DriftSubtaskDataAccess(database),
           routines: DriftRoutineDataAccess(database),
+          settings: DriftSettingsDataAccess(database),
         ),
       ),
     ),
