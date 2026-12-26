@@ -95,6 +95,19 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
         requiredDuringInsert: false,
         defaultValue: const Constant(0),
       ).withConverter<Priority>($TodosTable.$converterpriority);
+  static const VerificationMeta _pinnedMeta = const VerificationMeta('pinned');
+  @override
+  late final GeneratedColumn<bool> pinned = GeneratedColumn<bool>(
+    'pinned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pinned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -105,6 +118,7 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
     done,
     dueDate,
     priority,
+    pinned,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -162,6 +176,12 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
         done.isAcceptableOrUnknown(data['done']!, _doneMeta),
       );
     }
+    if (data.containsKey('pinned')) {
+      context.handle(
+        _pinnedMeta,
+        pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
+      );
+    }
     return context;
   }
 
@@ -207,6 +227,10 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
           data['${effectivePrefix}priority'],
         )!,
       ),
+      pinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pinned'],
+      )!,
     );
   }
 
@@ -231,6 +255,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
   final bool done;
   final Day? dueDate;
   final Priority priority;
+  final bool pinned;
   const TodoRow({
     required this.id,
     required this.title,
@@ -240,6 +265,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     required this.done,
     this.dueDate,
     required this.priority,
+    required this.pinned,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -260,6 +286,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
         $TodosTable.$converterpriority.toSql(priority),
       );
     }
+    map['pinned'] = Variable<bool>(pinned);
     return map;
   }
 
@@ -275,6 +302,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
           ? const Value.absent()
           : Value(dueDate),
       priority: Value(priority),
+      pinned: Value(pinned),
     );
   }
 
@@ -292,6 +320,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
       done: serializer.fromJson<bool>(json['done']),
       dueDate: serializer.fromJson<Day?>(json['dueDate']),
       priority: serializer.fromJson<Priority>(json['priority']),
+      pinned: serializer.fromJson<bool>(json['pinned']),
     );
   }
   @override
@@ -306,6 +335,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
       'done': serializer.toJson<bool>(done),
       'dueDate': serializer.toJson<Day?>(dueDate),
       'priority': serializer.toJson<Priority>(priority),
+      'pinned': serializer.toJson<bool>(pinned),
     };
   }
 
@@ -318,6 +348,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     bool? done,
     Value<Day?> dueDate = const Value.absent(),
     Priority? priority,
+    bool? pinned,
   }) => TodoRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -327,6 +358,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     done: done ?? this.done,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
     priority: priority ?? this.priority,
+    pinned: pinned ?? this.pinned,
   );
   TodoRow copyWithCompanion(TodosCompanion data) {
     return TodoRow(
@@ -340,6 +372,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
       done: data.done.present ? data.done.value : this.done,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
       priority: data.priority.present ? data.priority.value : this.priority,
+      pinned: data.pinned.present ? data.pinned.value : this.pinned,
     );
   }
 
@@ -353,7 +386,8 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
           ..write('lastEditedAt: $lastEditedAt, ')
           ..write('done: $done, ')
           ..write('dueDate: $dueDate, ')
-          ..write('priority: $priority')
+          ..write('priority: $priority, ')
+          ..write('pinned: $pinned')
           ..write(')'))
         .toString();
   }
@@ -368,6 +402,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     done,
     dueDate,
     priority,
+    pinned,
   );
   @override
   bool operator ==(Object other) =>
@@ -380,7 +415,8 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
           other.lastEditedAt == this.lastEditedAt &&
           other.done == this.done &&
           other.dueDate == this.dueDate &&
-          other.priority == this.priority);
+          other.priority == this.priority &&
+          other.pinned == this.pinned);
 }
 
 class TodosCompanion extends UpdateCompanion<TodoRow> {
@@ -392,6 +428,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
   final Value<bool> done;
   final Value<Day?> dueDate;
   final Value<Priority> priority;
+  final Value<bool> pinned;
   final Value<int> rowid;
   const TodosCompanion({
     this.id = const Value.absent(),
@@ -402,6 +439,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     this.done = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.priority = const Value.absent(),
+    this.pinned = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TodosCompanion.insert({
@@ -413,6 +451,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     this.done = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.priority = const Value.absent(),
+    this.pinned = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -427,6 +466,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     Expression<bool>? done,
     Expression<String>? dueDate,
     Expression<int>? priority,
+    Expression<bool>? pinned,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -438,6 +478,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
       if (done != null) 'done': done,
       if (dueDate != null) 'due_date': dueDate,
       if (priority != null) 'priority': priority,
+      if (pinned != null) 'pinned': pinned,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -451,6 +492,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     Value<bool>? done,
     Value<Day?>? dueDate,
     Value<Priority>? priority,
+    Value<bool>? pinned,
     Value<int>? rowid,
   }) {
     return TodosCompanion(
@@ -462,6 +504,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
       done: done ?? this.done,
       dueDate: dueDate ?? this.dueDate,
       priority: priority ?? this.priority,
+      pinned: pinned ?? this.pinned,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -497,6 +540,9 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
         $TodosTable.$converterpriority.toSql(priority.value),
       );
     }
+    if (pinned.present) {
+      map['pinned'] = Variable<bool>(pinned.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -514,6 +560,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
           ..write('done: $done, ')
           ..write('dueDate: $dueDate, ')
           ..write('priority: $priority, ')
+          ..write('pinned: $pinned, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -580,6 +627,19 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _pinnedMeta = const VerificationMeta('pinned');
+  @override
+  late final GeneratedColumn<bool> pinned = GeneratedColumn<bool>(
+    'pinned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pinned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _snoozeMeta = const VerificationMeta('snooze');
   @override
   late final GeneratedColumn<bool> snooze = GeneratedColumn<bool>(
@@ -600,6 +660,7 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
     archived,
     createdAt,
     lastEditedAt,
+    pinned,
     snooze,
   ];
   @override
@@ -652,6 +713,12 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
     } else if (isInserting) {
       context.missing(_lastEditedAtMeta);
     }
+    if (data.containsKey('pinned')) {
+      context.handle(
+        _pinnedMeta,
+        pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
+      );
+    }
     if (data.containsKey('snooze')) {
       context.handle(
         _snoozeMeta,
@@ -687,6 +754,10 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_edited_at'],
       )!,
+      pinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pinned'],
+      )!,
       snooze: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}snooze'],
@@ -706,6 +777,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
   final bool archived;
   final DateTime createdAt;
   final DateTime lastEditedAt;
+  final bool pinned;
   final bool snooze;
   const GoalRow({
     required this.id,
@@ -713,6 +785,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     required this.archived,
     required this.createdAt,
     required this.lastEditedAt,
+    required this.pinned,
     required this.snooze,
   });
   @override
@@ -723,6 +796,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     map['archived'] = Variable<bool>(archived);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['last_edited_at'] = Variable<DateTime>(lastEditedAt);
+    map['pinned'] = Variable<bool>(pinned);
     map['snooze'] = Variable<bool>(snooze);
     return map;
   }
@@ -734,6 +808,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       archived: Value(archived),
       createdAt: Value(createdAt),
       lastEditedAt: Value(lastEditedAt),
+      pinned: Value(pinned),
       snooze: Value(snooze),
     );
   }
@@ -749,6 +824,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       archived: serializer.fromJson<bool>(json['archived']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       lastEditedAt: serializer.fromJson<DateTime>(json['lastEditedAt']),
+      pinned: serializer.fromJson<bool>(json['pinned']),
       snooze: serializer.fromJson<bool>(json['snooze']),
     );
   }
@@ -761,6 +837,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       'archived': serializer.toJson<bool>(archived),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'lastEditedAt': serializer.toJson<DateTime>(lastEditedAt),
+      'pinned': serializer.toJson<bool>(pinned),
       'snooze': serializer.toJson<bool>(snooze),
     };
   }
@@ -771,6 +848,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     bool? archived,
     DateTime? createdAt,
     DateTime? lastEditedAt,
+    bool? pinned,
     bool? snooze,
   }) => GoalRow(
     id: id ?? this.id,
@@ -778,6 +856,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     archived: archived ?? this.archived,
     createdAt: createdAt ?? this.createdAt,
     lastEditedAt: lastEditedAt ?? this.lastEditedAt,
+    pinned: pinned ?? this.pinned,
     snooze: snooze ?? this.snooze,
   );
   GoalRow copyWithCompanion(GoalsCompanion data) {
@@ -789,6 +868,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       lastEditedAt: data.lastEditedAt.present
           ? data.lastEditedAt.value
           : this.lastEditedAt,
+      pinned: data.pinned.present ? data.pinned.value : this.pinned,
       snooze: data.snooze.present ? data.snooze.value : this.snooze,
     );
   }
@@ -801,6 +881,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
           ..write('archived: $archived, ')
           ..write('createdAt: $createdAt, ')
           ..write('lastEditedAt: $lastEditedAt, ')
+          ..write('pinned: $pinned, ')
           ..write('snooze: $snooze')
           ..write(')'))
         .toString();
@@ -808,7 +889,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
 
   @override
   int get hashCode =>
-      Object.hash(id, title, archived, createdAt, lastEditedAt, snooze);
+      Object.hash(id, title, archived, createdAt, lastEditedAt, pinned, snooze);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -818,6 +899,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
           other.archived == this.archived &&
           other.createdAt == this.createdAt &&
           other.lastEditedAt == this.lastEditedAt &&
+          other.pinned == this.pinned &&
           other.snooze == this.snooze);
 }
 
@@ -827,6 +909,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
   final Value<bool> archived;
   final Value<DateTime> createdAt;
   final Value<DateTime> lastEditedAt;
+  final Value<bool> pinned;
   final Value<bool> snooze;
   final Value<int> rowid;
   const GoalsCompanion({
@@ -835,6 +918,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     this.archived = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.lastEditedAt = const Value.absent(),
+    this.pinned = const Value.absent(),
     this.snooze = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -844,6 +928,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     this.archived = const Value.absent(),
     required DateTime createdAt,
     required DateTime lastEditedAt,
+    this.pinned = const Value.absent(),
     this.snooze = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -856,6 +941,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     Expression<bool>? archived,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? lastEditedAt,
+    Expression<bool>? pinned,
     Expression<bool>? snooze,
     Expression<int>? rowid,
   }) {
@@ -865,6 +951,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
       if (archived != null) 'archived': archived,
       if (createdAt != null) 'created_at': createdAt,
       if (lastEditedAt != null) 'last_edited_at': lastEditedAt,
+      if (pinned != null) 'pinned': pinned,
       if (snooze != null) 'snooze': snooze,
       if (rowid != null) 'rowid': rowid,
     });
@@ -876,6 +963,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     Value<bool>? archived,
     Value<DateTime>? createdAt,
     Value<DateTime>? lastEditedAt,
+    Value<bool>? pinned,
     Value<bool>? snooze,
     Value<int>? rowid,
   }) {
@@ -885,6 +973,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
       archived: archived ?? this.archived,
       createdAt: createdAt ?? this.createdAt,
       lastEditedAt: lastEditedAt ?? this.lastEditedAt,
+      pinned: pinned ?? this.pinned,
       snooze: snooze ?? this.snooze,
       rowid: rowid ?? this.rowid,
     );
@@ -908,6 +997,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     if (lastEditedAt.present) {
       map['last_edited_at'] = Variable<DateTime>(lastEditedAt.value);
     }
+    if (pinned.present) {
+      map['pinned'] = Variable<bool>(pinned.value);
+    }
     if (snooze.present) {
       map['snooze'] = Variable<bool>(snooze.value);
     }
@@ -925,6 +1017,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
           ..write('archived: $archived, ')
           ..write('createdAt: $createdAt, ')
           ..write('lastEditedAt: $lastEditedAt, ')
+          ..write('pinned: $pinned, ')
           ..write('snooze: $snooze, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1679,6 +1772,19 @@ class $ProjectsTable extends Projects
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _pinnedMeta = const VerificationMeta('pinned');
+  @override
+  late final GeneratedColumn<bool> pinned = GeneratedColumn<bool>(
+    'pinned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pinned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
   @override
   late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
@@ -1720,6 +1826,7 @@ class $ProjectsTable extends Projects
     archived,
     createdAt,
     lastEditedAt,
+    pinned,
     goalId,
     endDate,
     snooze,
@@ -1774,6 +1881,12 @@ class $ProjectsTable extends Projects
     } else if (isInserting) {
       context.missing(_lastEditedAtMeta);
     }
+    if (data.containsKey('pinned')) {
+      context.handle(
+        _pinnedMeta,
+        pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
+      );
+    }
     if (data.containsKey('goal_id')) {
       context.handle(
         _goalIdMeta,
@@ -1815,6 +1928,10 @@ class $ProjectsTable extends Projects
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_edited_at'],
       )!,
+      pinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pinned'],
+      )!,
       goalId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}goal_id'],
@@ -1848,6 +1965,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
   final bool archived;
   final DateTime createdAt;
   final DateTime lastEditedAt;
+  final bool pinned;
   final String? goalId;
   final Day? endDate;
   final bool snooze;
@@ -1857,6 +1975,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
     required this.archived,
     required this.createdAt,
     required this.lastEditedAt,
+    required this.pinned,
     this.goalId,
     this.endDate,
     required this.snooze,
@@ -1869,6 +1988,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
     map['archived'] = Variable<bool>(archived);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['last_edited_at'] = Variable<DateTime>(lastEditedAt);
+    map['pinned'] = Variable<bool>(pinned);
     if (!nullToAbsent || goalId != null) {
       map['goal_id'] = Variable<String>(goalId);
     }
@@ -1888,6 +2008,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
       archived: Value(archived),
       createdAt: Value(createdAt),
       lastEditedAt: Value(lastEditedAt),
+      pinned: Value(pinned),
       goalId: goalId == null && nullToAbsent
           ? const Value.absent()
           : Value(goalId),
@@ -1909,6 +2030,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
       archived: serializer.fromJson<bool>(json['archived']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       lastEditedAt: serializer.fromJson<DateTime>(json['lastEditedAt']),
+      pinned: serializer.fromJson<bool>(json['pinned']),
       goalId: serializer.fromJson<String?>(json['goalId']),
       endDate: serializer.fromJson<Day?>(json['endDate']),
       snooze: serializer.fromJson<bool>(json['snooze']),
@@ -1923,6 +2045,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
       'archived': serializer.toJson<bool>(archived),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'lastEditedAt': serializer.toJson<DateTime>(lastEditedAt),
+      'pinned': serializer.toJson<bool>(pinned),
       'goalId': serializer.toJson<String?>(goalId),
       'endDate': serializer.toJson<Day?>(endDate),
       'snooze': serializer.toJson<bool>(snooze),
@@ -1935,6 +2058,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
     bool? archived,
     DateTime? createdAt,
     DateTime? lastEditedAt,
+    bool? pinned,
     Value<String?> goalId = const Value.absent(),
     Value<Day?> endDate = const Value.absent(),
     bool? snooze,
@@ -1944,6 +2068,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
     archived: archived ?? this.archived,
     createdAt: createdAt ?? this.createdAt,
     lastEditedAt: lastEditedAt ?? this.lastEditedAt,
+    pinned: pinned ?? this.pinned,
     goalId: goalId.present ? goalId.value : this.goalId,
     endDate: endDate.present ? endDate.value : this.endDate,
     snooze: snooze ?? this.snooze,
@@ -1957,6 +2082,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
       lastEditedAt: data.lastEditedAt.present
           ? data.lastEditedAt.value
           : this.lastEditedAt,
+      pinned: data.pinned.present ? data.pinned.value : this.pinned,
       goalId: data.goalId.present ? data.goalId.value : this.goalId,
       endDate: data.endDate.present ? data.endDate.value : this.endDate,
       snooze: data.snooze.present ? data.snooze.value : this.snooze,
@@ -1971,6 +2097,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
           ..write('archived: $archived, ')
           ..write('createdAt: $createdAt, ')
           ..write('lastEditedAt: $lastEditedAt, ')
+          ..write('pinned: $pinned, ')
           ..write('goalId: $goalId, ')
           ..write('endDate: $endDate, ')
           ..write('snooze: $snooze')
@@ -1985,6 +2112,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
     archived,
     createdAt,
     lastEditedAt,
+    pinned,
     goalId,
     endDate,
     snooze,
@@ -1998,6 +2126,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
           other.archived == this.archived &&
           other.createdAt == this.createdAt &&
           other.lastEditedAt == this.lastEditedAt &&
+          other.pinned == this.pinned &&
           other.goalId == this.goalId &&
           other.endDate == this.endDate &&
           other.snooze == this.snooze);
@@ -2009,6 +2138,7 @@ class ProjectsCompanion extends UpdateCompanion<ProjectRow> {
   final Value<bool> archived;
   final Value<DateTime> createdAt;
   final Value<DateTime> lastEditedAt;
+  final Value<bool> pinned;
   final Value<String?> goalId;
   final Value<Day?> endDate;
   final Value<bool> snooze;
@@ -2019,6 +2149,7 @@ class ProjectsCompanion extends UpdateCompanion<ProjectRow> {
     this.archived = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.lastEditedAt = const Value.absent(),
+    this.pinned = const Value.absent(),
     this.goalId = const Value.absent(),
     this.endDate = const Value.absent(),
     this.snooze = const Value.absent(),
@@ -2030,6 +2161,7 @@ class ProjectsCompanion extends UpdateCompanion<ProjectRow> {
     this.archived = const Value.absent(),
     required DateTime createdAt,
     required DateTime lastEditedAt,
+    this.pinned = const Value.absent(),
     this.goalId = const Value.absent(),
     this.endDate = const Value.absent(),
     this.snooze = const Value.absent(),
@@ -2044,6 +2176,7 @@ class ProjectsCompanion extends UpdateCompanion<ProjectRow> {
     Expression<bool>? archived,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? lastEditedAt,
+    Expression<bool>? pinned,
     Expression<String>? goalId,
     Expression<String>? endDate,
     Expression<bool>? snooze,
@@ -2055,6 +2188,7 @@ class ProjectsCompanion extends UpdateCompanion<ProjectRow> {
       if (archived != null) 'archived': archived,
       if (createdAt != null) 'created_at': createdAt,
       if (lastEditedAt != null) 'last_edited_at': lastEditedAt,
+      if (pinned != null) 'pinned': pinned,
       if (goalId != null) 'goal_id': goalId,
       if (endDate != null) 'end_date': endDate,
       if (snooze != null) 'snooze': snooze,
@@ -2068,6 +2202,7 @@ class ProjectsCompanion extends UpdateCompanion<ProjectRow> {
     Value<bool>? archived,
     Value<DateTime>? createdAt,
     Value<DateTime>? lastEditedAt,
+    Value<bool>? pinned,
     Value<String?>? goalId,
     Value<Day?>? endDate,
     Value<bool>? snooze,
@@ -2079,6 +2214,7 @@ class ProjectsCompanion extends UpdateCompanion<ProjectRow> {
       archived: archived ?? this.archived,
       createdAt: createdAt ?? this.createdAt,
       lastEditedAt: lastEditedAt ?? this.lastEditedAt,
+      pinned: pinned ?? this.pinned,
       goalId: goalId ?? this.goalId,
       endDate: endDate ?? this.endDate,
       snooze: snooze ?? this.snooze,
@@ -2103,6 +2239,9 @@ class ProjectsCompanion extends UpdateCompanion<ProjectRow> {
     }
     if (lastEditedAt.present) {
       map['last_edited_at'] = Variable<DateTime>(lastEditedAt.value);
+    }
+    if (pinned.present) {
+      map['pinned'] = Variable<bool>(pinned.value);
     }
     if (goalId.present) {
       map['goal_id'] = Variable<String>(goalId.value);
@@ -2129,6 +2268,7 @@ class ProjectsCompanion extends UpdateCompanion<ProjectRow> {
           ..write('archived: $archived, ')
           ..write('createdAt: $createdAt, ')
           ..write('lastEditedAt: $lastEditedAt, ')
+          ..write('pinned: $pinned, ')
           ..write('goalId: $goalId, ')
           ..write('endDate: $endDate, ')
           ..write('snooze: $snooze, ')
@@ -2768,6 +2908,19 @@ class $RoutinesTable extends Routines
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _pinnedMeta = const VerificationMeta('pinned');
+  @override
+  late final GeneratedColumn<bool> pinned = GeneratedColumn<bool>(
+    'pinned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pinned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _lastDoneMeta = const VerificationMeta(
     'lastDone',
   );
@@ -2786,6 +2939,7 @@ class $RoutinesTable extends Routines
     archived,
     createdAt,
     lastEditedAt,
+    pinned,
     lastDone,
   ];
   @override
@@ -2838,6 +2992,12 @@ class $RoutinesTable extends Routines
     } else if (isInserting) {
       context.missing(_lastEditedAtMeta);
     }
+    if (data.containsKey('pinned')) {
+      context.handle(
+        _pinnedMeta,
+        pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
+      );
+    }
     if (data.containsKey('last_done')) {
       context.handle(
         _lastDoneMeta,
@@ -2873,6 +3033,10 @@ class $RoutinesTable extends Routines
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_edited_at'],
       )!,
+      pinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pinned'],
+      )!,
       lastDone: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_done'],
@@ -2892,6 +3056,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
   final bool archived;
   final DateTime createdAt;
   final DateTime lastEditedAt;
+  final bool pinned;
   final DateTime? lastDone;
   const RoutineRow({
     required this.id,
@@ -2899,6 +3064,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
     required this.archived,
     required this.createdAt,
     required this.lastEditedAt,
+    required this.pinned,
     this.lastDone,
   });
   @override
@@ -2909,6 +3075,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
     map['archived'] = Variable<bool>(archived);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['last_edited_at'] = Variable<DateTime>(lastEditedAt);
+    map['pinned'] = Variable<bool>(pinned);
     if (!nullToAbsent || lastDone != null) {
       map['last_done'] = Variable<DateTime>(lastDone);
     }
@@ -2922,6 +3089,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
       archived: Value(archived),
       createdAt: Value(createdAt),
       lastEditedAt: Value(lastEditedAt),
+      pinned: Value(pinned),
       lastDone: lastDone == null && nullToAbsent
           ? const Value.absent()
           : Value(lastDone),
@@ -2939,6 +3107,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
       archived: serializer.fromJson<bool>(json['archived']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       lastEditedAt: serializer.fromJson<DateTime>(json['lastEditedAt']),
+      pinned: serializer.fromJson<bool>(json['pinned']),
       lastDone: serializer.fromJson<DateTime?>(json['lastDone']),
     );
   }
@@ -2951,6 +3120,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
       'archived': serializer.toJson<bool>(archived),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'lastEditedAt': serializer.toJson<DateTime>(lastEditedAt),
+      'pinned': serializer.toJson<bool>(pinned),
       'lastDone': serializer.toJson<DateTime?>(lastDone),
     };
   }
@@ -2961,6 +3131,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
     bool? archived,
     DateTime? createdAt,
     DateTime? lastEditedAt,
+    bool? pinned,
     Value<DateTime?> lastDone = const Value.absent(),
   }) => RoutineRow(
     id: id ?? this.id,
@@ -2968,6 +3139,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
     archived: archived ?? this.archived,
     createdAt: createdAt ?? this.createdAt,
     lastEditedAt: lastEditedAt ?? this.lastEditedAt,
+    pinned: pinned ?? this.pinned,
     lastDone: lastDone.present ? lastDone.value : this.lastDone,
   );
   RoutineRow copyWithCompanion(RoutinesCompanion data) {
@@ -2979,6 +3151,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
       lastEditedAt: data.lastEditedAt.present
           ? data.lastEditedAt.value
           : this.lastEditedAt,
+      pinned: data.pinned.present ? data.pinned.value : this.pinned,
       lastDone: data.lastDone.present ? data.lastDone.value : this.lastDone,
     );
   }
@@ -2991,14 +3164,22 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
           ..write('archived: $archived, ')
           ..write('createdAt: $createdAt, ')
           ..write('lastEditedAt: $lastEditedAt, ')
+          ..write('pinned: $pinned, ')
           ..write('lastDone: $lastDone')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, archived, createdAt, lastEditedAt, lastDone);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    archived,
+    createdAt,
+    lastEditedAt,
+    pinned,
+    lastDone,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3008,6 +3189,7 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
           other.archived == this.archived &&
           other.createdAt == this.createdAt &&
           other.lastEditedAt == this.lastEditedAt &&
+          other.pinned == this.pinned &&
           other.lastDone == this.lastDone);
 }
 
@@ -3017,6 +3199,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
   final Value<bool> archived;
   final Value<DateTime> createdAt;
   final Value<DateTime> lastEditedAt;
+  final Value<bool> pinned;
   final Value<DateTime?> lastDone;
   final Value<int> rowid;
   const RoutinesCompanion({
@@ -3025,6 +3208,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     this.archived = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.lastEditedAt = const Value.absent(),
+    this.pinned = const Value.absent(),
     this.lastDone = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3034,6 +3218,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     this.archived = const Value.absent(),
     required DateTime createdAt,
     required DateTime lastEditedAt,
+    this.pinned = const Value.absent(),
     this.lastDone = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3046,6 +3231,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     Expression<bool>? archived,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? lastEditedAt,
+    Expression<bool>? pinned,
     Expression<DateTime>? lastDone,
     Expression<int>? rowid,
   }) {
@@ -3055,6 +3241,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
       if (archived != null) 'archived': archived,
       if (createdAt != null) 'created_at': createdAt,
       if (lastEditedAt != null) 'last_edited_at': lastEditedAt,
+      if (pinned != null) 'pinned': pinned,
       if (lastDone != null) 'last_done': lastDone,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3066,6 +3253,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     Value<bool>? archived,
     Value<DateTime>? createdAt,
     Value<DateTime>? lastEditedAt,
+    Value<bool>? pinned,
     Value<DateTime?>? lastDone,
     Value<int>? rowid,
   }) {
@@ -3075,6 +3263,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
       archived: archived ?? this.archived,
       createdAt: createdAt ?? this.createdAt,
       lastEditedAt: lastEditedAt ?? this.lastEditedAt,
+      pinned: pinned ?? this.pinned,
       lastDone: lastDone ?? this.lastDone,
       rowid: rowid ?? this.rowid,
     );
@@ -3098,6 +3287,9 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     if (lastEditedAt.present) {
       map['last_edited_at'] = Variable<DateTime>(lastEditedAt.value);
     }
+    if (pinned.present) {
+      map['pinned'] = Variable<bool>(pinned.value);
+    }
     if (lastDone.present) {
       map['last_done'] = Variable<DateTime>(lastDone.value);
     }
@@ -3115,7 +3307,216 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
           ..write('archived: $archived, ')
           ..write('createdAt: $createdAt, ')
           ..write('lastEditedAt: $lastEditedAt, ')
+          ..write('pinned: $pinned, ')
           ..write('lastDone: $lastDone, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SettingsTable extends Settings
+    with TableInfo<$SettingsTable, SettingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [name, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {name};
+  @override
+  SettingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingRow(
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingsTable createAlias(String alias) {
+    return $SettingsTable(attachedDatabase, alias);
+  }
+}
+
+class SettingRow extends DataClass implements Insertable<SettingRow> {
+  final String name;
+  final String value;
+  const SettingRow({required this.name, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['name'] = Variable<String>(name);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(name: Value(name), value: Value(value));
+  }
+
+  factory SettingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingRow(
+      name: serializer.fromJson<String>(json['name']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'name': serializer.toJson<String>(name),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  SettingRow copyWith({String? name, String? value}) =>
+      SettingRow(name: name ?? this.name, value: value ?? this.value);
+  SettingRow copyWithCompanion(SettingsCompanion data) {
+    return SettingRow(
+      name: data.name.present ? data.name.value : this.name,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingRow(')
+          ..write('name: $name, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(name, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingRow &&
+          other.name == this.name &&
+          other.value == this.value);
+}
+
+class SettingsCompanion extends UpdateCompanion<SettingRow> {
+  final Value<String> name;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingsCompanion({
+    this.name = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    required String name,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : name = Value(name),
+       value = Value(value);
+  static Insertable<SettingRow> custom({
+    Expression<String>? name,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (name != null) 'name': name,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingsCompanion copyWith({
+    Value<String>? name,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingsCompanion(
+      name: name ?? this.name,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('name: $name, ')
+          ..write('value: $value, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3131,6 +3532,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ProjectsTable projects = $ProjectsTable(this);
   late final $SubtasksTable subtasks = $SubtasksTable(this);
   late final $RoutinesTable routines = $RoutinesTable(this);
+  late final $SettingsTable settings = $SettingsTable(this);
   late final Index strategiesGoalId = Index(
     'strategies_goal_id',
     'CREATE INDEX strategies_goal_id ON strategies (goal_id)',
@@ -3154,6 +3556,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     projects,
     subtasks,
     routines,
+    settings,
     strategiesGoalId,
     projectsGoalId,
     subtasksProjectId,
@@ -3196,6 +3599,7 @@ typedef $$TodosTableCreateCompanionBuilder = TodosCompanion Function({
   Value<bool> done,
   Value<Day?> dueDate,
   Value<Priority> priority,
+  Value<bool> pinned,
   Value<int> rowid,
 });
 typedef $$TodosTableUpdateCompanionBuilder = TodosCompanion Function({
@@ -3207,6 +3611,7 @@ typedef $$TodosTableUpdateCompanionBuilder = TodosCompanion Function({
   Value<bool> done,
   Value<Day?> dueDate,
   Value<Priority> priority,
+  Value<bool> pinned,
   Value<int> rowid,
 });
 
@@ -3259,6 +3664,11 @@ class $$TodosTableFilterComposer extends Composer<_$AppDatabase, $TodosTable> {
         column: $table.priority,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$TodosTableOrderingComposer
@@ -3309,6 +3719,11 @@ class $$TodosTableOrderingComposer
     column: $table.priority,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TodosTableAnnotationComposer
@@ -3345,6 +3760,9 @@ class $$TodosTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Priority, int> get priority =>
       $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<bool> get pinned =>
+      $composableBuilder(column: $table.pinned, builder: (column) => column);
 }
 
 class $$TodosTableTableManager
@@ -3383,6 +3801,7 @@ class $$TodosTableTableManager
                 Value<bool> done = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
                 Value<Priority> priority = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TodosCompanion(
                 id: id,
@@ -3393,6 +3812,7 @@ class $$TodosTableTableManager
                 done: done,
                 dueDate: dueDate,
                 priority: priority,
+                pinned: pinned,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3405,6 +3825,7 @@ class $$TodosTableTableManager
                 Value<bool> done = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
                 Value<Priority> priority = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TodosCompanion.insert(
                 id: id,
@@ -3415,6 +3836,7 @@ class $$TodosTableTableManager
                 done: done,
                 dueDate: dueDate,
                 priority: priority,
+                pinned: pinned,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3454,6 +3876,7 @@ typedef $$GoalsTableCreateCompanionBuilder = GoalsCompanion Function({
   Value<bool> archived,
   required DateTime createdAt,
   required DateTime lastEditedAt,
+  Value<bool> pinned,
   Value<bool> snooze,
   Value<int> rowid,
 });
@@ -3463,6 +3886,7 @@ typedef $$GoalsTableUpdateCompanionBuilder = GoalsCompanion Function({
   Value<bool> archived,
   Value<DateTime> createdAt,
   Value<DateTime> lastEditedAt,
+  Value<bool> pinned,
   Value<bool> snooze,
   Value<int> rowid,
 });
@@ -3538,6 +3962,11 @@ class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
 
   ColumnFilters<DateTime> get lastEditedAt => $composableBuilder(
     column: $table.lastEditedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3631,6 +4060,11 @@ class $$GoalsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get snooze => $composableBuilder(
     column: $table.snooze,
     builder: (column) => ColumnOrderings(column),
@@ -3662,6 +4096,9 @@ class $$GoalsTableAnnotationComposer
     column: $table.lastEditedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get pinned =>
+      $composableBuilder(column: $table.pinned, builder: (column) => column);
 
   GeneratedColumn<bool> get snooze =>
       $composableBuilder(column: $table.snooze, builder: (column) => column);
@@ -3750,6 +4187,7 @@ class $$GoalsTableTableManager
                 Value<bool> archived = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> lastEditedAt = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
                 Value<bool> snooze = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GoalsCompanion(
@@ -3758,6 +4196,7 @@ class $$GoalsTableTableManager
                 archived: archived,
                 createdAt: createdAt,
                 lastEditedAt: lastEditedAt,
+                pinned: pinned,
                 snooze: snooze,
                 rowid: rowid,
               ),
@@ -3768,6 +4207,7 @@ class $$GoalsTableTableManager
                 Value<bool> archived = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime lastEditedAt,
+                Value<bool> pinned = const Value.absent(),
                 Value<bool> snooze = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GoalsCompanion.insert(
@@ -3776,6 +4216,7 @@ class $$GoalsTableTableManager
                 archived: archived,
                 createdAt: createdAt,
                 lastEditedAt: lastEditedAt,
+                pinned: pinned,
                 snooze: snooze,
                 rowid: rowid,
               ),
@@ -4304,6 +4745,7 @@ typedef $$ProjectsTableCreateCompanionBuilder = ProjectsCompanion Function({
   Value<bool> archived,
   required DateTime createdAt,
   required DateTime lastEditedAt,
+  Value<bool> pinned,
   Value<String?> goalId,
   Value<Day?> endDate,
   Value<bool> snooze,
@@ -4315,6 +4757,7 @@ typedef $$ProjectsTableUpdateCompanionBuilder = ProjectsCompanion Function({
   Value<bool> archived,
   Value<DateTime> createdAt,
   Value<DateTime> lastEditedAt,
+  Value<bool> pinned,
   Value<String?> goalId,
   Value<Day?> endDate,
   Value<bool> snooze,
@@ -4392,6 +4835,11 @@ class $$ProjectsTableFilterComposer
 
   ColumnFilters<DateTime> get lastEditedAt => $composableBuilder(
     column: $table.lastEditedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4489,6 +4937,11 @@ class $$ProjectsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get endDate => $composableBuilder(
     column: $table.endDate,
     builder: (column) => ColumnOrderings(column),
@@ -4548,6 +5001,9 @@ class $$ProjectsTableAnnotationComposer
     column: $table.lastEditedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get pinned =>
+      $composableBuilder(column: $table.pinned, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<Day?, String> get endDate =>
       $composableBuilder(column: $table.endDate, builder: (column) => column);
@@ -4637,6 +5093,7 @@ class $$ProjectsTableTableManager
                 Value<bool> archived = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> lastEditedAt = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
                 Value<String?> goalId = const Value.absent(),
                 Value<Day?> endDate = const Value.absent(),
                 Value<bool> snooze = const Value.absent(),
@@ -4647,6 +5104,7 @@ class $$ProjectsTableTableManager
                 archived: archived,
                 createdAt: createdAt,
                 lastEditedAt: lastEditedAt,
+                pinned: pinned,
                 goalId: goalId,
                 endDate: endDate,
                 snooze: snooze,
@@ -4659,6 +5117,7 @@ class $$ProjectsTableTableManager
                 Value<bool> archived = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime lastEditedAt,
+                Value<bool> pinned = const Value.absent(),
                 Value<String?> goalId = const Value.absent(),
                 Value<Day?> endDate = const Value.absent(),
                 Value<bool> snooze = const Value.absent(),
@@ -4669,6 +5128,7 @@ class $$ProjectsTableTableManager
                 archived: archived,
                 createdAt: createdAt,
                 lastEditedAt: lastEditedAt,
+                pinned: pinned,
                 goalId: goalId,
                 endDate: endDate,
                 snooze: snooze,
@@ -5156,6 +5616,7 @@ typedef $$RoutinesTableCreateCompanionBuilder = RoutinesCompanion Function({
   Value<bool> archived,
   required DateTime createdAt,
   required DateTime lastEditedAt,
+  Value<bool> pinned,
   Value<DateTime?> lastDone,
   Value<int> rowid,
 });
@@ -5165,6 +5626,7 @@ typedef $$RoutinesTableUpdateCompanionBuilder = RoutinesCompanion Function({
   Value<bool> archived,
   Value<DateTime> createdAt,
   Value<DateTime> lastEditedAt,
+  Value<bool> pinned,
   Value<DateTime?> lastDone,
   Value<int> rowid,
 });
@@ -5200,6 +5662,11 @@ class $$RoutinesTableFilterComposer
 
   ColumnFilters<DateTime> get lastEditedAt => $composableBuilder(
     column: $table.lastEditedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5243,6 +5710,11 @@ class $$RoutinesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get lastDone => $composableBuilder(
     column: $table.lastDone,
     builder: (column) => ColumnOrderings(column),
@@ -5274,6 +5746,9 @@ class $$RoutinesTableAnnotationComposer
     column: $table.lastEditedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get pinned =>
+      $composableBuilder(column: $table.pinned, builder: (column) => column);
 
   GeneratedColumn<DateTime> get lastDone =>
       $composableBuilder(column: $table.lastDone, builder: (column) => column);
@@ -5315,6 +5790,7 @@ class $$RoutinesTableTableManager
                 Value<bool> archived = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> lastEditedAt = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
                 Value<DateTime?> lastDone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoutinesCompanion(
@@ -5323,6 +5799,7 @@ class $$RoutinesTableTableManager
                 archived: archived,
                 createdAt: createdAt,
                 lastEditedAt: lastEditedAt,
+                pinned: pinned,
                 lastDone: lastDone,
                 rowid: rowid,
               ),
@@ -5333,6 +5810,7 @@ class $$RoutinesTableTableManager
                 Value<bool> archived = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime lastEditedAt,
+                Value<bool> pinned = const Value.absent(),
                 Value<DateTime?> lastDone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoutinesCompanion.insert(
@@ -5341,6 +5819,7 @@ class $$RoutinesTableTableManager
                 archived: archived,
                 createdAt: createdAt,
                 lastEditedAt: lastEditedAt,
+                pinned: pinned,
                 lastDone: lastDone,
                 rowid: rowid,
               ),
@@ -5375,6 +5854,148 @@ typedef $$RoutinesTableProcessedTableManager =
       RoutineRow,
       PrefetchHooks Function()
     >;
+typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
+  required String name,
+  required String value,
+  Value<int> rowid,
+});
+typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
+  Value<String> name,
+  Value<String> value,
+  Value<int> rowid,
+});
+
+class $$SettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$SettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SettingsTable,
+          SettingRow,
+          $$SettingsTableFilterComposer,
+          $$SettingsTableOrderingComposer,
+          $$SettingsTableAnnotationComposer,
+          $$SettingsTableCreateCompanionBuilder,
+          $$SettingsTableUpdateCompanionBuilder,
+          (
+            SettingRow,
+            BaseReferences<_$AppDatabase, $SettingsTable, SettingRow>,
+          ),
+          SettingRow,
+          PrefetchHooks Function()
+        > {
+  $$SettingsTableTableManager(_$AppDatabase db, $SettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> name = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SettingsCompanion(name: name, value: value, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String name,
+                required String value,
+                Value<int> rowid = const Value.absent(),
+              }) => SettingsCompanion.insert(
+                name: name,
+                value: value,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingsTable, SettingRow>(table),
+                  BaseReferences<_$AppDatabase, $SettingsTable, SettingRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SettingsTable,
+      SettingRow,
+      $$SettingsTableFilterComposer,
+      $$SettingsTableOrderingComposer,
+      $$SettingsTableAnnotationComposer,
+      $$SettingsTableCreateCompanionBuilder,
+      $$SettingsTableUpdateCompanionBuilder,
+      (SettingRow, BaseReferences<_$AppDatabase, $SettingsTable, SettingRow>),
+      SettingRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5391,4 +6012,6 @@ class $AppDatabaseManager {
       $$SubtasksTableTableManager(_db, _db.subtasks);
   $$RoutinesTableTableManager get routines =>
       $$RoutinesTableTableManager(_db, _db.routines);
+  $$SettingsTableTableManager get settings =>
+      $$SettingsTableTableManager(_db, _db.settings);
 }

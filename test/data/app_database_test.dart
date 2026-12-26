@@ -19,10 +19,10 @@ void main() {
     return row.data.values.single as int;
   }
 
-  test('creates the file at version 6 when none exists', () async {
+  test('creates the file at version 7 when none exists', () async {
     expect(file.existsSync(), isFalse);
     final db = AppDatabase(NativeDatabase(file));
-    expect(await pragma(db, 'user_version'), 6);
+    expect(await pragma(db, 'user_version'), 7);
     await db.close();
     expect(file.existsSync(), isTrue);
   });
@@ -38,7 +38,7 @@ void main() {
         .customSelect('SELECT value FROM probe')
         .getSingle();
     expect(row.read<String>('value'), 'kept');
-    expect(await pragma(second, 'user_version'), 6);
+    expect(await pragma(second, 'user_version'), 7);
     await second.close();
   });
 

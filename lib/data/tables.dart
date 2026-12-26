@@ -28,8 +28,13 @@ mixin TaskTable on ItemTable {
       integer().map(const PriorityConverter()).withDefault(const Constant(0))();
 }
 
+/// The column of every type that can be pinned to the top of its page.
+mixin PinTable on ItemTable {
+  BoolColumn get pinned => boolean().withDefault(const Constant(false))();
+}
+
 @DataClassName('TodoRow')
-class Todos extends ItemTable with TaskTable {
+class Todos extends ItemTable with TaskTable, PinTable {
   @override
   List<String> get customConstraints => [
     "CHECK (trim(title) <> '')",
@@ -40,7 +45,7 @@ class Todos extends ItemTable with TaskTable {
 }
 
 @DataClassName('GoalRow')
-class Goals extends ItemTable {
+class Goals extends ItemTable with PinTable {
   BoolColumn get snooze => boolean().withDefault(const Constant(false))();
 
   @override
@@ -73,7 +78,7 @@ class Strategies extends ItemTable {
 
 @DataClassName('ProjectRow')
 @TableIndex(name: 'projects_goal_id', columns: {#goalId})
-class Projects extends ItemTable {
+class Projects extends ItemTable with PinTable {
   TextColumn get goalId =>
       text().nullable().references(Goals, #id, onDelete: KeyAction.setNull)();
   TextColumn get endDate => text().map(const DayConverter()).nullable()();
@@ -102,11 +107,27 @@ class Subtasks extends ItemTable with TaskTable {
 }
 
 @DataClassName('RoutineRow')
-class Routines extends ItemTable {
+class Routines extends ItemTable with PinTable {
   DateTimeColumn get lastDone => dateTime().nullable()();
 
   @override
   List<String> get customConstraints => ["CHECK (trim(title) <> '')"];
+}
+
+/// One row per setting. A setting that was never changed has no row.
+@DataClassName('SettingRow')
+class Settings extends Table {
+  TextColumn get name => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {name};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (trim(name) <> '')",
+    "CHECK (trim(value) <> '')",
+  ];
 }
 
 class DayConverter extends TypeConverter<Day, String> {

@@ -78,6 +78,7 @@ void main() {
       await insertTodo();
       final row = await only('todos');
       expect(row['done'], 0);
+      expect(row['pinned'], 0);
       expect(row['archived'], 0);
       expect(row['priority'], 0);
       expect(row['due_date'], isNull);
@@ -92,6 +93,7 @@ void main() {
               title: 'Buy milk',
               dueDate: Value(Day(2026, 12, 28)),
               priority: const Value(Priority.twoFlags),
+              pinned: const Value(true),
               createdAt: DateTime.utc(2026, 12, 25, 10, 30, 0, 123),
               lastEditedAt: DateTime.utc(2026, 12, 26),
             ),
@@ -102,6 +104,7 @@ void main() {
         'done': 0,
         'due_date': '2026-12-28',
         'priority': 2,
+        'pinned': 1,
         'archived': 0,
         'created_at': '2026-12-25T10:30:00.123Z',
         'last_edited_at': '2026-12-26T00:00:00.000Z',
@@ -163,6 +166,7 @@ void main() {
       await insertGoal();
       final row = await only('goals');
       expect(row['snooze'], 0);
+      expect(row['pinned'], 0);
       expect(row['archived'], 0);
     });
 
@@ -286,6 +290,7 @@ void main() {
       await insertProject();
       final row = await only('projects');
       expect(row['snooze'], 0);
+      expect(row['pinned'], 0);
       expect(row['archived'], 0);
       expect(row['goal_id'], isNull);
       expect(row['end_date'], isNull);
@@ -301,6 +306,7 @@ void main() {
               title: 'Paint the hallway',
               endDate: Value(Day(2026, 12, 28)),
               snooze: const Value(true),
+              pinned: const Value(true),
               archived: const Value(true),
               createdAt: DateTime.utc(2026, 12, 25, 10, 30, 0, 123),
               lastEditedAt: DateTime.utc(2026, 12, 26),
@@ -312,6 +318,7 @@ void main() {
         'title': 'Paint the hallway',
         'end_date': '2026-12-28',
         'snooze': 1,
+        'pinned': 1,
         'archived': 1,
         'created_at': '2026-12-25T10:30:00.123Z',
         'last_edited_at': '2026-12-26T00:00:00.000Z',
@@ -436,6 +443,7 @@ void main() {
       await insertRoutine();
       final row = await only('routines');
       expect(row['archived'], 0);
+      expect(row['pinned'], 0);
       expect(row['last_done'], isNull);
     });
 
@@ -447,6 +455,7 @@ void main() {
               id: 'r',
               title: 'Do the laundry',
               lastDone: Value(DateTime.utc(2026, 12, 24, 18, 5, 0, 7)),
+              pinned: const Value(true),
               archived: const Value(true),
               createdAt: DateTime.utc(2026, 12, 25, 10, 30, 0, 123),
               lastEditedAt: DateTime.utc(2026, 12, 26),
@@ -456,6 +465,7 @@ void main() {
         'id': 'r',
         'title': 'Do the laundry',
         'last_done': '2026-12-24T18:05:00.007Z',
+        'pinned': 1,
         'archived': 1,
         'created_at': '2026-12-25T10:30:00.123Z',
         'last_edited_at': '2026-12-26T00:00:00.000Z',
@@ -477,6 +487,40 @@ void main() {
       }
       await insertRoutine();
       await expectLater(insertRoutine(), refused, reason: 'repeated id');
+    });
+  });
+
+  group('settings', () {
+    Future<void> insertSetting(String name, String value) =>
+        insert('settings', {'name': name, 'value': value});
+
+    test('starts empty', () async {
+      expect(await db.select(db.settings).get(), isEmpty);
+    });
+
+    test('keeps one row per setting', () async {
+      await insertSetting("'max_pins'", "'4'");
+      await insertSetting("'other'", "'on'");
+      await expectLater(insertSetting("'max_pins'", "'5'"), refused);
+      expect([
+        for (final row in await db.select(db.settings).get())
+          (row.name, row.value),
+      ], unorderedEquals([('max_pins', '4'), ('other', 'on')]));
+    });
+
+    test('refuses an empty name or value', () async {
+      for (final empty in ["''", "'  '", 'NULL']) {
+        await expectLater(
+          insertSetting(empty, "'4'"),
+          refused,
+          reason: 'name $empty',
+        );
+        await expectLater(
+          insertSetting("'max_pins'", empty),
+          refused,
+          reason: 'value $empty',
+        );
+      }
     });
   });
 }

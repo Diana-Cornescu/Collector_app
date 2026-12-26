@@ -35,7 +35,7 @@ void main() {
     }
   });
 
-  for (final version in [2, 3, 4, 5]) {
+  for (final version in [2, 3, 4, 5, 6]) {
     test(
       'everything but the draft survives the upgrade from $version',
       () async {
@@ -77,6 +77,14 @@ void main() {
             "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
           );
         }
+        if (version >= 6) {
+          old.execute(
+            'INSERT INTO routines '
+            '(id, title, last_done, created_at, last_edited_at) '
+            "VALUES ('r', 'Do the laundry', '2026-12-24T18:05:00.007Z', "
+            "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
+          );
+        }
 
         final db = AppDatabase(schema.newConnection());
         await verifier.migrateAndValidate(db, db.schemaVersion);
@@ -85,9 +93,11 @@ void main() {
         expect(todo.dueDate, Day(2026, 12, 28));
         expect(todo.priority, Priority.twoFlags);
         expect(todo.lastEditedAt, DateTime.utc(2026, 12, 26));
+        expect(todo.pinned, isFalse);
         if (version >= 3) {
           final goal = await db.select(db.goals).getSingle();
           expect((goal.title, goal.snooze), ('Get a job', true));
+          expect(goal.pinned, isFalse);
           final strategy = await db.select(db.strategies).getSingle();
           expect((strategy.goalId, strategy.title), ('g', 'Ask friends'));
           expect(strategy.status, StrategyStatus.closed);
@@ -98,10 +108,18 @@ void main() {
           final project = await db.select(db.projects).getSingle();
           expect((project.goalId, project.title), ('g', 'Paint the hallway'));
           expect(project.endDate, Day(2027, 1, 31));
+          expect(project.pinned, isFalse);
           final subtask = await db.select(db.subtasks).getSingle();
           expect((subtask.projectId, subtask.title), ('p', 'Buy paint'));
           expect((subtask.done, subtask.archived), (true, true));
         }
+        if (version >= 6) {
+          final routine = await db.select(db.routines).getSingle();
+          expect(routine.title, 'Do the laundry');
+          expect(routine.lastDone, DateTime.utc(2026, 12, 24, 18, 5, 0, 7));
+          expect(routine.pinned, isFalse);
+        }
+        expect(await db.select(db.settings).get(), isEmpty);
         await db.close();
       },
     );

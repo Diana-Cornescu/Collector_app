@@ -11,7 +11,9 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Todos, Goals, Strategies, Projects, Subtasks, Routines])
+@DriftDatabase(
+  tables: [Todos, Goals, Strategies, Projects, Subtasks, Routines, Settings],
+)
 class AppDatabase extends _$AppDatabase {
   /// Uses the app's own database file unless given another [executor].
   AppDatabase([QueryExecutor? executor])
@@ -30,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +57,13 @@ class AppDatabase extends _$AppDatabase {
       },
       from5To6: (m, schema) async {
         await m.createTable(schema.routines);
+      },
+      from6To7: (m, schema) async {
+        await m.addColumn(schema.todos, schema.todos.pinned);
+        await m.addColumn(schema.goals, schema.goals.pinned);
+        await m.addColumn(schema.projects, schema.projects.pinned);
+        await m.addColumn(schema.routines, schema.routines.pinned);
+        await m.createTable(schema.settings);
       },
     ),
     beforeOpen: (_) async {
