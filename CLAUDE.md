@@ -12,9 +12,9 @@ Read this first. It defines how this project is organized and how to work in it.
   - `design.md` — how (only for larger changes).
   - `manual-check.md` — written when the change is done: a short summary, **how to run it** (exact build / launch / test commands), the manual behavior checklist (verify by using the app), and the test record (tests run + any that failed and were rewritten to pass).
   - Pictures of the screens, e.g. `0002-inbox.png` (Rule 9).
-- **`docs/changes/outstanding-thoughts.md`** — my own notes. Off limits to Claude (Rule 10).
 - **`docs/diagrams/`** — diagram source files (e.g. `data-model.mmd`), edited in one place and linked from the scoping doc.
 - **`docs/changes/archive/`** — completed changes, moved here once done.
+- **`docs/outstanding/`** — my own notes and annotated screenshots. Off limits to Claude (Rule 10).
 
 ## Rules
 
@@ -35,4 +35,4 @@ Read this first. It defines how this project is organized and how to work in it.
 7. **Keep the documentation in step with the spec at all times.**
 8. **`pubspec.yaml` is the package requirements file. Keep it current.** Add, update, or remove a package in the same task that needs it, with a short comment saying what it's for. Remove packages nothing uses. `pubspec.lock` records the exact versions and is committed with it.
 9. **Save every picture of the app in the change folder.** When a task changes how a screen looks, take a picture of it, show it to me, and save it there, named with the change number and the screen, e.g. `0002-inbox.png`. The pictures are archived with the folder, as a record of how the app looked over time.
-10. **`docs/changes/outstanding-thoughts.md` is mine.** Only I edit it. Don't open it, act on it, or let it influence a proposal or the build, unless I ask you to use it. Proposals come from the scoping doc and what I say in chat.
+10. **`docs/outstanding/` is mine.** Only I edit what is in it. Don't open anything there, act on it, or let it influence a proposal or the build, unless I ask you to use it. Proposals come from the scoping doc and what I say in chat.
