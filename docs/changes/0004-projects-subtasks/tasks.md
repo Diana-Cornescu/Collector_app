@@ -17,7 +17,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **5. Data access.** Projects and subtasks, and the project count on goals.
   - Tests: every action, and that the live lists update after it; deleting a project removes its subtasks and leaves other projects and its goal alone; deleting a goal keeps its projects, without a goal; snoozing or archiving a goal leaves its projects linked; archiving and putting back a project leaves its subtasks unchanged; ticking, undoing and hand-archiving a subtask; counts and "Subtask overdue"; actions on something that no longer exists; everything is still there after reopening.
   - Commit: `draft: add project and subtask data access`
-- [ ] **6. Example projects and subtasks.** No tests, as this is development tooling.
+- [x] **6. Example projects and subtasks.** No tests, as this is development tooling.
   - Commit: `draft: add example projects`
 - [ ] **7. Projects page.** The third tab, the list, the "Snoozed" heading and the add box.
   - Tests: the app still opens on the Inbox; switching tabs keeps typed text; loading, error, empty and filled states; subtask count, end date and "Subtask overdue" shown correctly; adding, blank titles and a failed save keeping the text.

@@ -29,8 +29,24 @@ Future<void> addExamples(
           ..insertAll(db.strategies, strategies),
       );
     }
+    if (await db.projects.count().getSingle() == 0) {
+      final goal =
+          await (db.select(db.goals)
+                ..where((g) => g.title.equals(_linkedGoal) & g.archived.not())
+                ..limit(1))
+              .getSingleOrNull();
+      final (projects, subtasks) = _projects(time, goalId: goal?.id);
+      await db.batch(
+        (batch) => batch
+          ..insertAll(db.projects, projects)
+          ..insertAll(db.subtasks, subtasks),
+      );
+    }
   });
 }
+
+/// The example goal that an example project is linked to.
+const _linkedGoal = 'Get a new job';
 
 DateTime _hoursBefore(DateTime now, int hours) =>
     DateTime.fromMillisecondsSinceEpoch(
@@ -154,7 +170,7 @@ List<TodosCompanion> _todos(DateTime now) {
     );
   }
 
-  goal('Get a new job', hoursAgo: 900);
+  goal(_linkedGoal, hoursAgo: 900);
   strategy(
     'Ask former coworkers about openings',
     hoursAgo: 800,
@@ -222,4 +238,104 @@ List<TodosCompanion> _todos(DateTime now) {
   );
 
   return (goals, strategies);
+}
+
+/// The first project serves the goal with [goalId], if there is one.
+(List<ProjectsCompanion>, List<SubtasksCompanion>) _projects(
+  DateTime now, {
+  required String? goalId,
+}) {
+  final projects = <ProjectsCompanion>[];
+  final subtasks = <SubtasksCompanion>[];
+
+  /// Adds a project. The subtasks after it belong to it.
+  void project(
+    String title, {
+    required int hoursAgo,
+    String? goalId,
+    int? endInDays,
+    bool snooze = false,
+    bool archived = false,
+  }) {
+    final created = _hoursBefore(now, hoursAgo);
+    projects.add(
+      ProjectsCompanion.insert(
+        id: const Uuid().v4(),
+        goalId: Value(goalId),
+        title: title,
+        endDate: Value(_daysAfter(now, endInDays)),
+        snooze: Value(snooze),
+        archived: Value(archived),
+        createdAt: created,
+        lastEditedAt: created,
+      ),
+    );
+  }
+
+  void subtask(
+    String title, {
+    required int hoursAgo,
+    Priority priority = Priority.none,
+    int? dueInDays,
+    bool done = false,
+    bool archived = false,
+  }) {
+    final created = _hoursBefore(now, hoursAgo);
+    subtasks.add(
+      SubtasksCompanion.insert(
+        id: const Uuid().v4(),
+        projectId: projects.last.id.value,
+        title: title,
+        done: Value(done),
+        dueDate: Value(_daysAfter(now, dueInDays)),
+        priority: Value(priority),
+        archived: Value(archived || done),
+        createdAt: created,
+        lastEditedAt: created,
+      ),
+    );
+  }
+
+  project(
+    'Build a portfolio site',
+    hoursAgo: 500,
+    goalId: goalId,
+    endInDays: 45,
+  );
+  subtask('Pick a domain name', hoursAgo: 499, done: true);
+  subtask('Choose three projects to show', hoursAgo: 498, dueInDays: 0);
+  subtask(
+    'Write a page for each project that says what the problem was, what was '
+    'built, which parts were hardest, and what changed afterwards, with one '
+    'picture near the top and a link to the code at the end',
+    hoursAgo: 497,
+  );
+  subtask(
+    'Ask a friend to proofread',
+    hoursAgo: 496,
+    priority: Priority.oneFlag,
+    dueInDays: 20,
+  );
+  subtask(
+    'Renew the hosting plan',
+    hoursAgo: 495,
+    priority: Priority.twoFlags,
+    dueInDays: 7,
+  );
+  subtask('Add a blog', hoursAgo: 494, archived: true);
+
+  project('Paint the hallway', hoursAgo: 400, endInDays: -1);
+  subtask('Buy paint and tape', hoursAgo: 399, dueInDays: -4);
+  subtask('Move the shoe rack', hoursAgo: 398);
+
+  project('Plan a weekend trip', hoursAgo: 200);
+
+  project('Digitize old photos', hoursAgo: 800, endInDays: -30, snooze: true);
+  // Not pointed out, because the project is snoozed.
+  subtask('Borrow a scanner', hoursAgo: 799, dueInDays: -40);
+
+  project('Set up the home office', hoursAgo: 1600, archived: true);
+  subtask('Assemble the desk', hoursAgo: 1590, done: true);
+
+  return (projects, subtasks);
 }
