@@ -116,6 +116,36 @@ void main() {
     });
   });
 
+  group('changing the day it was last done', () {
+    final now = DateTime(2026, 12, 25, 9, 30).toUtc();
+    final evening = DateTime(2026, 12, 20, 21, 15).toUtc();
+
+    test('keeps the exact time when the day is the same', () {
+      expect(lastDoneOn(Day(2026, 12, 20), before: evening, now: now), evening);
+      final early = DateTime(2026, 12, 25, 1).toUtc();
+      expect(lastDoneOn(Day(2026, 12, 25), before: early, now: now), early);
+    });
+
+    test('uses the current time for today', () {
+      for (final before in [null, evening]) {
+        expect(lastDoneOn(Day(2026, 12, 25), before: before, now: now), now);
+      }
+    });
+
+    test('uses noon for any other day', () {
+      final noon = DateTime(2026, 12, 19, 12).toUtc();
+      for (final before in [null, evening]) {
+        final done = lastDoneOn(Day(2026, 12, 19), before: before, now: now);
+        expect(done, noon);
+        expect(done!.isUtc, isTrue);
+      }
+    });
+
+    test('is empty without a day', () {
+      expect(lastDoneOn(null, before: evening, now: now), isNull);
+    });
+  });
+
   // A day has 23 or 25 hours when the clocks change. These cover the dates in
   // North America and Europe; they only bite in a time zone that has them.
   test('days since last done are right when the clocks change', () {

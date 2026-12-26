@@ -43,3 +43,18 @@ List<Routine> routineOrder(Iterable<Routine> routines) =>
       // Keeps the order steady when the times are equal.
       return order != 0 ? order : a.id.compareTo(b.id);
     });
+
+/// The time to save when the day a routine was last done is changed to [day].
+/// The exact time [before] is kept if the day is the same. Otherwise it is [now]
+/// for today, and noon for any other day.
+DateTime? lastDoneOn(
+  Day? day, {
+  required DateTime? before,
+  required DateTime now,
+}) {
+  if (day == null) return null;
+  for (final time in [?before, now]) {
+    if (Day.of(time.toLocal()) == day) return time;
+  }
+  return DateTime(day.year, day.month, day.day, 12).toUtc();
+}

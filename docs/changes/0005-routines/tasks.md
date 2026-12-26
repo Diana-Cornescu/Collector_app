@@ -8,7 +8,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **2. Database version 6.** The table, the upgrade and its snapshot.
   - Tests: a new database starts at version 6; every earlier version upgrades to it and keeps everything in it; an empty title is refused; a new routine has no "last done".
   - Commit: `draft: add routine table`
-- [ ] **3. Data access.**
+- [x] **3. Data access.**
   - Tests: every action, and that the live lists update after it; marking as done never archives; marking twice keeps the latest time; undo restores the earlier time, or none; archiving and putting back keep "last done"; blank titles; actions on a routine that no longer exists; everything is still there after reopening.
   - Commit: `draft: add routine data access`
 - [ ] **4. Example routines.** No tests, as this is development tooling.

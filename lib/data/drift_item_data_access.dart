@@ -78,7 +78,7 @@ abstract class DriftItemDataAccess<T extends ItemTable, R, I extends Item>
 
   /// Adds the row that [row] makes from a new id and the current time.
   Future<void> insert(Insertable<R> Function(String id, DateTime time) row) =>
-      db.into(table).insert(row(_newId(), _time()));
+      db.into(table).insert(row(_newId(), currentTime()));
 
   /// Saves [fields] and updates the edit time.
   Future<void> change(String id, Insertable<R> fields) async {
@@ -86,7 +86,7 @@ abstract class DriftItemDataAccess<T extends ItemTable, R, I extends Item>
         .write(
           RawValuesInsertable({
             ...fields.toColumns(false),
-            'last_edited_at': Variable(_time()),
+            'last_edited_at': Variable(currentTime()),
           }),
         );
     if (changed == 0) {
@@ -115,7 +115,7 @@ abstract class DriftItemDataAccess<T extends ItemTable, R, I extends Item>
   }
 
   /// The current time as it is saved: UTC, to the millisecond.
-  DateTime _time() => DateTime.fromMillisecondsSinceEpoch(
+  DateTime currentTime() => DateTime.fromMillisecondsSinceEpoch(
     _now().millisecondsSinceEpoch,
     isUtc: true,
   );
