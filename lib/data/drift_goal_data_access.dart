@@ -33,10 +33,6 @@ class DriftGoalDataAccess extends DriftItemDataAccess<Goals, GoalRow, Goal>
   List<Expression> get extraColumns => [_open, _archived, _nextCheckIn];
 
   @override
-  Stream<Goal?> watchOne(String id) =>
-      watch((t) => t.id.equals(id)).map((goals) => goals.firstOrNull);
-
-  @override
   Future<void> add(String title) async {
     final checked = checkedTitle(title);
     await insert(

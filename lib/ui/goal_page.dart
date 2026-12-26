@@ -45,25 +45,6 @@ class _GoalPageState extends State<GoalPage> {
       .watchGoal(widget.goal.id)
       .map((strategies) => [...strategies.open, ...strategies.archived]);
 
-  List<ItemSection<Strategy>> _sections(List<Strategy> strategies) => [
-    (
-      heading: null,
-      folds: false,
-      items: [
-        for (final strategy in strategies)
-          if (!strategy.archived) strategy,
-      ],
-    ),
-    (
-      heading: 'Archived',
-      folds: true,
-      items: [
-        for (final strategy in strategies)
-          if (strategy.archived) strategy,
-      ],
-    ),
-  ];
-
   Future<void> _edit(Goal goal) async {
     final result = await openPage<EditResult>(
       context,
@@ -97,14 +78,14 @@ class _GoalPageState extends State<GoalPage> {
         onPressed: () => _edit(goal),
       ),
     ],
-    list: (_) => ItemList(
+    list: (_) => ItemList<Strategy>(
       items: _strategies,
       failed: 'The strategies could not be loaded',
       empty: const Message(
         title: 'No open strategies',
         detail: 'Add a way to reach this goal below.',
       ),
-      sections: _sections,
+      sections: archivedSections,
       row: (context, strategy) => StrategyTile(
         strategy: strategy,
         today: widget.today(),

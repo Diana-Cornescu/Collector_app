@@ -1,5 +1,6 @@
 import 'package:collector/domain/day.dart';
 import 'package:collector/domain/goal.dart';
+import 'package:collector/domain/snoozable_item.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Goal goal({
@@ -46,7 +47,7 @@ void main() {
 
   group('goal order', () {
     (List<String> active, List<String> snoozed) order(List<Goal> goals) {
-      final (:active, :snoozed) = goalOrder(goals);
+      final (:active, :snoozed) = snoozeOrder(goals);
       return ([for (final g in active) g.id], [for (final g in snoozed) g.id]);
     }
 

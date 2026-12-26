@@ -36,14 +36,6 @@ class GoalsPage extends StatefulWidget {
 class _GoalsPageState extends State<GoalsPage> {
   late final _goals = widget.goals.watchOpen();
 
-  List<ItemSection<Goal>> _sections(List<Goal> goals) {
-    final (:active, :snoozed) = goalOrder(goals);
-    return [
-      (heading: null, folds: false, items: active),
-      (heading: 'Snoozed', folds: false, items: snoozed),
-    ];
-  }
-
   Future<void> _open(BuildContext context, Goal goal) => openEditPage(
     context,
     GoalPage(
@@ -69,14 +61,14 @@ class _GoalsPageState extends State<GoalsPage> {
   Widget build(BuildContext context) => ListPage(
     title: 'Goals',
     actions: [ArchiveButton(page: _archivePage)],
-    list: (_) => ItemList(
+    list: (_) => ItemList<Goal>(
       items: _goals,
       failed: 'Your goals could not be loaded',
       empty: const Message(
         title: 'You have no goals yet',
         detail: 'Add one below.',
       ),
-      sections: _sections,
+      sections: snoozeSections,
       row: (context, goal) => GoalTile(
         goal: goal,
         today: widget.today(),

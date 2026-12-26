@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/item.dart';
+import '../domain/snoozable_item.dart';
 import 'message.dart';
 
 /// Part of a list, below a [heading] if it has one. One that [folds] starts
@@ -10,6 +11,35 @@ typedef ItemSection<T extends Item> = ({
   bool folds,
   List<T> items,
 });
+
+/// The active items, then the snoozed ones, in the order they are shown.
+List<ItemSection<T>> snoozeSections<T extends SnoozableItem>(List<T> items) {
+  final (:active, :snoozed) = snoozeOrder(items);
+  return [
+    (heading: null, folds: false, items: active),
+    (heading: 'Snoozed', folds: false, items: snoozed),
+  ];
+}
+
+/// The open items, then the archived ones folded up, in the order given.
+List<ItemSection<T>> archivedSections<T extends Item>(List<T> items) => [
+  (
+    heading: null,
+    folds: false,
+    items: [
+      for (final item in items)
+        if (!item.archived) item,
+    ],
+  ),
+  (
+    heading: 'Archived',
+    folds: true,
+    items: [
+      for (final item in items)
+        if (item.archived) item,
+    ],
+  ),
+];
 
 /// A live list of items, with progress, error and empty states.
 class ItemList<T extends Item> extends StatefulWidget {

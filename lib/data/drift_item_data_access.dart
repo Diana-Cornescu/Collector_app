@@ -46,6 +46,10 @@ abstract class DriftItemDataAccess<T extends ItemTable, R, I extends Item>
 
   Stream<List<I>> watchArchive() => watch((t) => t.archived);
 
+  /// One item, or null once it no longer exists.
+  Stream<I?> watchOne(String id) =>
+      watch((t) => t.id.equals(id)).map((items) => items.firstOrNull);
+
   /// Adds the row that [row] makes from a new id and the current time.
   Future<void> insert(Insertable<R> Function(String id, DateTime time) row) =>
       db.into(table).insert(row(_newId(), _time()));

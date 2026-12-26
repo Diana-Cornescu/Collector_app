@@ -48,3 +48,19 @@ Future<bool> confirmDelete(
   text: '${warning == null ? '' : '$warning '}This cannot be undone.\n\n$title',
   action: 'Delete',
 );
+
+/// Says how many children are deleted together with their parent, or null if it
+/// has none. A child is called [one], and several are called [many].
+String? childrenDeleteWarning({
+  required int open,
+  required int archived,
+  required String one,
+  required String many,
+}) {
+  final count = open + archived;
+  if (count == 0) return null;
+  final children = count == 1 ? one : many;
+  if (open == 0) return 'This also deletes its $count archived $children.';
+  final included = archived == 0 ? '' : ', archived ones included';
+  return 'This also deletes its $count $children$included.';
+}

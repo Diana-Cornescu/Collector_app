@@ -1,13 +1,13 @@
 import 'day.dart';
-import 'item.dart';
+import 'snoozable_item.dart';
 
 /// A long-term aim. Its strategies are saved separately; the counts and
 /// [nextCheckIn] are worked out from them.
-class Goal extends Item {
+class Goal extends SnoozableItem {
   const Goal({
     required super.id,
     required super.title,
-    required this.snooze,
+    required super.snooze,
     required super.archived,
     required super.createdAt,
     required super.lastEditedAt,
@@ -15,9 +15,6 @@ class Goal extends Item {
     required this.archivedStrategies,
     required this.nextCheckIn,
   });
-
-  /// On hold. A goal is active when this is false.
-  final bool snooze;
 
   /// How many strategies are not archived.
   final int openStrategies;
@@ -40,26 +37,5 @@ class Goal extends Item {
     openStrategies,
     archivedStrategies,
     nextCheckIn,
-  );
-}
-
-/// [goals] in the order they are shown: alphabetical whatever the capital
-/// letters, with the snoozed ones apart.
-({List<Goal> active, List<Goal> snoozed}) goalOrder(Iterable<Goal> goals) {
-  final sorted = [...goals]
-    ..sort((a, b) {
-      final byTitle = a.title.toLowerCase().compareTo(b.title.toLowerCase());
-      // Keeps the order steady when two have the same title.
-      return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
-    });
-  return (
-    active: [
-      for (final goal in sorted)
-        if (!goal.snooze) goal,
-    ],
-    snoozed: [
-      for (final goal in sorted)
-        if (goal.snooze) goal,
-    ],
   );
 }

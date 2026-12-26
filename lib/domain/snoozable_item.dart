@@ -1,0 +1,39 @@
+import 'item.dart';
+
+/// An item that can be put on hold.
+abstract class SnoozableItem extends Item {
+  const SnoozableItem({
+    required super.id,
+    required super.title,
+    required this.snooze,
+    required super.archived,
+    required super.createdAt,
+    required super.lastEditedAt,
+  });
+
+  /// On hold. An item is active when this is false.
+  final bool snooze;
+}
+
+/// [items] in the order they are shown: alphabetical whatever the capital
+/// letters, with the snoozed ones apart.
+({List<T> active, List<T> snoozed}) snoozeOrder<T extends SnoozableItem>(
+  Iterable<T> items,
+) {
+  final sorted = [...items]
+    ..sort((a, b) {
+      final byTitle = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      // Keeps the order steady when two have the same title.
+      return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
+    });
+  return (
+    active: [
+      for (final item in sorted)
+        if (!item.snooze) item,
+    ],
+    snoozed: [
+      for (final item in sorted)
+        if (item.snooze) item,
+    ],
+  );
+}
