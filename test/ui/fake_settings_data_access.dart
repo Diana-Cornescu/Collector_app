@@ -2,12 +2,18 @@ import 'dart:async';
 
 import 'package:collector/domain/pin_limit.dart';
 import 'package:collector/domain/settings_data_access.dart';
+import 'package:collector/domain/shortlist.dart';
 
 /// Keeps the settings in memory, so screen tests need no database.
 class FakeSettingsDataAccess implements SettingsDataAccess {
-  FakeSettingsDataAccess({this.maxPins = defaultMaxPins, this.pins = const {}});
+  FakeSettingsDataAccess({
+    this.maxPins = defaultMaxPins,
+    this.pins = const {},
+    this.decayDays = defaultDecayDays,
+  });
 
   int maxPins;
+  int decayDays;
 
   /// How many items of each type are pinned.
   Map<PinnableType, int> pins;
@@ -18,9 +24,14 @@ class FakeSettingsDataAccess implements SettingsDataAccess {
   final _changes = StreamController<void>.broadcast(sync: true);
 
   @override
-  Stream<int> watchMaxPins() => Stream.multi((listener) {
-    listener.add(maxPins);
-    final changes = _changes.stream.listen((_) => listener.add(maxPins));
+  Stream<int> watchMaxPins() => _watch(() => maxPins);
+
+  @override
+  Stream<int> watchDecayDays() => _watch(() => decayDays);
+
+  Stream<int> _watch(int Function() value) => Stream.multi((listener) {
+    listener.add(value());
+    final changes = _changes.stream.listen((_) => listener.add(value()));
     listener.onCancel = changes.cancel;
   });
 
@@ -33,6 +44,13 @@ class FakeSettingsDataAccess implements SettingsDataAccess {
     ];
     if (full.isNotEmpty) throw TooManyPins(full);
     maxPins = limit;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> setDecayDays(int days) async {
+    if (failing) throw StateError('storage unavailable');
+    decayDays = days;
     _changes.add(null);
   }
 }

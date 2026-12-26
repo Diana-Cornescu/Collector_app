@@ -1,3 +1,5 @@
+import 'dart:math';
+
 /// A calendar date with no time or time zone, so it cannot shift when either
 /// changes.
 class Day implements Comparable<Day> {
@@ -50,6 +52,12 @@ class Day implements Comparable<Day> {
   @override
   String toString() => _date.toIso8601String().substring(0, 10);
 }
+
+/// How many calendar days before [today] the [time] was, in the phone's time
+/// zone. A time in the future, left by a change of the phone's clock, counts as
+/// today.
+int daysAgo(DateTime time, Day today) =>
+    max(0, today.daysSince(Day.of(time.toLocal())));
 
 /// Whether [day] is [today] or earlier. False when there is no day.
 bool hasArrived(Day? day, Day today) =>

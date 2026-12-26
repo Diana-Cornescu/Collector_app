@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../domain/pin_limit.dart';
 import '../domain/pinnable_item.dart';
 import 'drift_item_data_access.dart';
+import 'number_settings.dart';
 import 'pin_queries.dart';
 import 'tables.dart';
 
@@ -20,7 +21,7 @@ mixin DriftPinnableDataAccess<T extends PinTable, R, I extends PinnableItem>
             .getSingleOrNull();
     if (row == null) throw StateError('There is nothing to pin with $id');
     if (row.read(columns.pinned)!) return;
-    final limit = await db.readMaxPins();
+    final limit = await db.readNumber(NumberSetting.maxPins);
     if (await db.countPins(table) >= limit) throw PinLimitReached(limit);
     await _setPinned(id, true);
   });

@@ -90,4 +90,78 @@ void main() {
     settings = DriftSettingsDataAccess(db);
     expect(await maxPins(), 8);
   });
+
+  group('decay days', () {
+    Future<int> decayDays() => settings.watchDecayDays().first;
+
+    test(
+      'are 3 until changed, and a change replaces the earlier one',
+      () async {
+        expect(await decayDays(), 3);
+        expect(await db.select(db.settings).get(), isEmpty);
+        await settings.setDecayDays(6);
+        await settings.setDecayDays(5);
+        expect(await decayDays(), 5);
+        final row = await db.select(db.settings).getSingle();
+        expect((row.name, row.value), ('default_decay_days', '5'));
+      },
+    );
+
+    test('can be 1 to 30 and nothing else', () async {
+      for (final days in [1, 30]) {
+        await settings.setDecayDays(days);
+        expect(await decayDays(), days);
+      }
+      for (final days in [-1, 0, 31]) {
+        await expectLater(
+          settings.setDecayDays(days),
+          throwsRangeError,
+          reason: '$days',
+        );
+      }
+      expect(await decayDays(), 30);
+    });
+
+    test('count as the default when what is saved is not valid', () async {
+      for (final value in ['soon', '2.5', '0', '31', '-2']) {
+        await db.customStatement(
+          "INSERT OR REPLACE INTO settings "
+          "VALUES ('default_decay_days', '$value')",
+        );
+        expect(await decayDays(), 3, reason: value);
+      }
+    });
+
+    test('and the pin limit do not affect each other', () async {
+      await settings.setDecayDays(20);
+      expect(await maxPins(), 4);
+      await settings.setMaxPins(9);
+      expect(await decayDays(), 20);
+    });
+
+    test('are live', () async {
+      final seen = <int>[];
+      final listening = settings.watchDecayDays().listen(seen.add);
+      await pumpEventQueue();
+      await settings.setDecayDays(5);
+      await pumpEventQueue();
+      expect(seen, [3, 5]);
+      await listening.cancel();
+    });
+
+    test('are still there after closing and reopening', () async {
+      final folder = Directory.systemTemp.createTempSync('collector_test');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final file = File('${folder.path}/collector.sqlite');
+
+      await db.close();
+      db = AppDatabase(NativeDatabase(file));
+      await DriftSettingsDataAccess(db).setDecayDays(8);
+      await db.close();
+
+      db = AppDatabase(NativeDatabase(file));
+      settings = DriftSettingsDataAccess(db);
+      expect(await decayDays(), 8);
+    });
+  });
 }

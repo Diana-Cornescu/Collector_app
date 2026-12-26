@@ -1,6 +1,8 @@
 import '../domain/pin_limit.dart';
 import '../domain/settings_data_access.dart';
+import '../domain/shortlist.dart';
 import 'app_database.dart';
+import 'number_settings.dart';
 import 'pin_queries.dart';
 
 class DriftSettingsDataAccess implements SettingsDataAccess {
@@ -9,7 +11,7 @@ class DriftSettingsDataAccess implements SettingsDataAccess {
   final AppDatabase _db;
 
   @override
-  Stream<int> watchMaxPins() => _db.watchMaxPins();
+  Stream<int> watchMaxPins() => _db.watchNumber(NumberSetting.maxPins);
 
   @override
   Future<void> setMaxPins(int limit) async {
@@ -20,12 +22,17 @@ class DriftSettingsDataAccess implements SettingsDataAccess {
           if (await _countPins(type) > limit) type,
       ];
       if (full.isNotEmpty) throw TooManyPins(full);
-      await _db
-          .into(_db.settings)
-          .insertOnConflictUpdate(
-            SettingsCompanion.insert(name: maxPinsSetting, value: '$limit'),
-          );
+      await _db.saveNumber(NumberSetting.maxPins, limit);
     });
+  }
+
+  @override
+  Stream<int> watchDecayDays() => _db.watchNumber(NumberSetting.decayDays);
+
+  @override
+  Future<void> setDecayDays(int days) async {
+    RangeError.checkValueInInterval(days, lowestDecayDays, highestDecayDays);
+    await _db.saveNumber(NumberSetting.decayDays, days);
   }
 
   Future<int> _countPins(PinnableType type) => _db.countPins(switch (type) {

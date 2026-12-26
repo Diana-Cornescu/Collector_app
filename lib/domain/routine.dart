@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'day.dart';
 import 'item.dart';
 import 'pinnable_item.dart';
@@ -24,11 +22,10 @@ class Routine extends Item implements PinnableItem {
   final bool pinned;
 
   /// How many calendar days before [today] this was last done, or null if it
-  /// never was. A time in the future, left by a change of the phone's clock,
-  /// counts as today.
+  /// never was.
   int? daysSinceDone(Day today) => switch (lastDone) {
     null => null,
-    final time => max(0, today.daysSince(Day.of(time.toLocal()))),
+    final time => daysAgo(time, today),
   };
 
   @override

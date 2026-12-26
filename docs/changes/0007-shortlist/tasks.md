@@ -5,7 +5,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **1. Database version 8.** The shortlist table, the upgrade and its snapshot.
   - Tests: a new database starts at version 8; every earlier version upgrades to it and keeps everything in it, with an empty shortlist; a second row for the same item, an unknown type, including a goal or project, and 0 or 31 days are refused.
   - Commit: `draft: add shortlist to database`
-- [ ] **2. Decay rules and setting.**
+- [x] **2. Decay rules and setting.**
   - Tests: days left and how full the circle is on the first day, the last day and the day after, for an item on the setting and for ones with more and fewer days; less decay, more decay and no difference, also after the setting changes; an item's own days win over the setting; a change of time zone, and a clock moved back; the order, fewest days left first, including ties; the setting is 3 until changed, accepts 1 and 30, refuses 0 and 31, and is still there after reopening; a saved value that is not valid counts as the default; the pin limit works as before.
   - Commit: `draft: add decay rules and setting`
 - [ ] **3. Shortlist data access.**
