@@ -20,7 +20,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **6. Pinned items at the top.** The order and the pin icon on Inbox, Goals, Projects and Routines.
   - Tests, for each page: pinned items are at the top, in the page's own order, listed once, with the icon; other items have no icon; the icon shows together with flags, "Check-in due" and "Subtask overdue"; unpinning puts an item back in its usual place; a pinned item that is snoozed is first under "Snoozed"; ticking, marking as done and undo work on pinned rows; a goal's page keeps its projects in the same order as before; typed text in the box is kept when pins change.
   - Commit: `draft: show pinned items first`
-- [ ] **7. Finish.** Run the full test suite and code check, bring the scoping doc (pins are at the top of each page, not one main page), the diagram (settings has one row per setting) and `README.md` up to date, and write `manual-check.md`. Then stop for your review.
+- [x] **7. Finish.** Run the full test suite and code check, bring the scoping doc (pins are at the top of each page, not one main page), the diagram (settings has one row per setting) and `README.md` up to date, and write `manual-check.md`. Then stop for your review.
   - Commit: `review: update docs for pinning`
 
 After you accept: update `docs/specs/`, move this folder to `docs/changes/archive/`, and give you the commands for the final commit, `complete phase: pinning`.

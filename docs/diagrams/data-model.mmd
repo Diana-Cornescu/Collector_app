@@ -84,6 +84,6 @@ erDiagram
     datetime added_at
   }
   SETTINGS {
-    int max_pins "default 4"
-    int default_decay_days "default 5"
+    string name PK "max_pins or default_decay_days"
+    string value "defaults 4 and 5"
   }

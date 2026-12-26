@@ -139,7 +139,7 @@ A section/screen to **shortlist what's actively on your plate right now** — yo
 ### Navigation & retrieval (how you get items back out)
 - **Primary view = browse by goal and project.** This is the original vision and the main way to find things — opening the app, you scroll through your goals and projects — *not* a search-first design.
 - **Snoozed goals and projects sit at the bottom**, under a "Snoozed" heading, below the active ones.
-- **User-controlled pins at the top.** You choose what to pin to the top of the main page — not a fixed slot. Often that's routines, but you can unpin and pin something else (a goal, project, or to-do) whenever you like. **Up to 4 pins at once** to start — an arbitrary limit chosen for now, **not hard-coded**, editable later if it turns out to be too many or too few.
+- **User-controlled pins at the top of each page.** You choose which to-dos, goals, projects and routines to pin. A pinned item stays on its own page (Inbox, Goals, Projects or Routines), at the top of the list with a pin icon, so you see it without scrolling. A pinned goal or project that is snoozed is at the top of the "Snoozed" part instead. You can pin and unpin whenever you like. **Up to 4 pins on each page** to start. One limit covers all four pages, and you can change it in Settings, from 1 to 10. An archived item loses its pin.
 - The loose **inbox** (unclassified one-off to-dos) remains its own place to land and clear.
 - **Search bar:** liked as a way to quickly find an idea and see where it's filed — but **deferred, not a v1 priority.** Revisit later.
 - **Filtering by type / priority is set aside:** because each goal or project contains many children with *different* priorities, filtering the top-level rows by a single priority doesn't map cleanly. Will require further brainstorming if necessary — but **deferred & not a priority.
@@ -174,9 +174,9 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 - **Routine** — repeatable, no schedule; `last_done` timestamp (blank until first done), `pinned`. (Done updates `last_done`; ticking never archives it.)
 - **Note** — free-text entry (`content`), with `linked_type` (project / goal / miscellaneous) + optional `linked_id`. Text only in v1. Also carries `id`, `archived`, `created_at`, `last_edited_at`.
 - **Shortlist** — a **separate table** so it can hold any item type: `item_type` + `item_id` (which item it points to), optional `decay_override` (per-item), `last_interaction`, `added_at`. Drives the decaying priority.
-- **Settings** — app-wide: `max_pins` (default 4), `default_decay_days` (default 5). Both editable, not hard-coded.
+- **Settings** — app-wide, one row per setting: `name` (PK) and `value` (text). The settings are `max_pins` (default 4) and `default_decay_days` (default 5). Both editable, not hard-coded. A setting that was never changed has no row, and its default applies.
 
-**Pins:** the `pinned` flag on goals, projects, to-dos, and routines, capped by `settings.max_pins`.
+**Pins:** the `pinned` flag on goals, projects, to-dos, and routines. Each of the four types can have up to `max_pins` pinned items.
 
 #### Entity-relationship diagram
 
