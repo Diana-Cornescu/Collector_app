@@ -15,17 +15,11 @@ abstract class SnoozableItem extends Item {
   final bool snooze;
 }
 
-/// [items] in the order they are shown: alphabetical whatever the capital
-/// letters, with the snoozed ones apart.
+/// [items] in the order they are shown: by title, with the snoozed ones apart.
 ({List<T> active, List<T> snoozed}) snoozeOrder<T extends SnoozableItem>(
   Iterable<T> items,
 ) {
-  final sorted = [...items]
-    ..sort((a, b) {
-      final byTitle = a.title.toLowerCase().compareTo(b.title.toLowerCase());
-      // Keeps the order steady when two have the same title.
-      return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
-    });
+  final sorted = titleOrder(items);
   return (
     active: [
       for (final item in sorted)
@@ -37,3 +31,11 @@ abstract class SnoozableItem extends Item {
     ],
   );
 }
+
+/// [items] in alphabetical order, whatever the capital letters.
+List<T> titleOrder<T extends Item>(Iterable<T> items) =>
+    [...items]..sort((a, b) {
+      final byTitle = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      // Keeps the order steady when two have the same title.
+      return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
+    });

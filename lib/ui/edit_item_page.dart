@@ -42,6 +42,26 @@ Future<void> openEditPage(
   }
 }
 
+/// Opens the edit page of the item whose own page this is on. Closes that page
+/// too, with the same [EditResult], if the item left its list.
+class EditButton extends StatelessWidget {
+  const EditButton({super.key, required this.type, required this.page});
+
+  /// What the item is, such as "goal".
+  final String type;
+  final Widget Function() page;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Edit $type',
+    icon: const Icon(Icons.edit_outlined),
+    onPressed: () async {
+      final result = await openPage<EditResult>(context, page());
+      if (result != null && context.mounted) Navigator.pop(context, result);
+    },
+  );
+}
+
 /// Changes, archives, puts back or deletes one item. Closes with an [EditResult], or with
 /// null if the item is still where it was.
 ///

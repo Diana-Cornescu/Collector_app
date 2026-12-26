@@ -1,24 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
+import '../domain/goal_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
 import '../domain/subtask.dart';
 import '../domain/subtask_data_access.dart';
 import 'capture_bar.dart';
+import 'edit_item_page.dart';
+import 'edit_project_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
 import 'project_tile.dart';
 import 'task_tile.dart';
 
-/// One project, with its subtasks.
+/// One project, with its subtasks. Closes with an [EditResult] if the project
+/// was archived or deleted.
 class ProjectPage extends StatefulWidget {
   const ProjectPage({
     super.key,
     required this.project,
     required this.projects,
     required this.subtasks,
+    required this.goals,
     required this.today,
   });
 
@@ -26,6 +31,7 @@ class ProjectPage extends StatefulWidget {
   final Project project;
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
+  final GoalDataAccess goals;
   final Day Function() today;
 
   @override
@@ -49,6 +55,17 @@ class _ProjectPageState extends State<ProjectPage> {
 
   Widget _page(Project project) => ListPage(
     title: project.title,
+    actions: [
+      EditButton(
+        type: 'project',
+        page: () => EditProjectPage(
+          project: project,
+          projects: widget.projects,
+          goals: widget.goals,
+          today: widget.today,
+        ),
+      ),
+    ],
     list: (_) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -105,7 +122,7 @@ class _Details extends StatelessWidget {
             ),
           if (goal != null)
             Text(
-              'Goal: ${goal.title}${goal.archived ? ' (archived)' : ''}',
+              'Goal: ${describeGoal(goal)}',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

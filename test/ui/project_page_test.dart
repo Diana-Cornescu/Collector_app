@@ -9,6 +9,7 @@ import 'package:collector/ui/projects_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_goal_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_subtask_data_access.dart';
 
@@ -72,6 +73,7 @@ void main() {
         home: ProjectsPage(
           projects: FakeProjectDataAccess([opened, project('Other')]),
           subtasks: subtasks,
+          goals: FakeGoalDataAccess(),
           today: () => Day(2026, 12, 25),
         ),
       ),

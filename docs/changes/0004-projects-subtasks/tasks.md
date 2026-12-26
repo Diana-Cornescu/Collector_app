@@ -28,7 +28,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **9. Subtask editing.** Edit, archive, put back and delete.
   - Tests: every field is saved and can be cleared; a blank title cannot be saved; leaving with changes asks first; archive can be undone; an archived subtask can be edited and put back; delete happens only after confirming.
   - Commit: `draft: add subtask editing`
-- [ ] **10. Project editing and archive.** Rename, end date, goal, snooze, archive and delete, and the project archive page.
+- [x] **10. Project editing and archive.** Rename, end date, goal, snooze, archive and delete, and the project archive page.
   - Tests: the end date and goal can be set and removed; the goal picker lists active and snoozed goals, and keeps a linked goal that is archived; snoozing moves the project and turning it off moves it back; archive can be undone; put back and delete from the archive; the delete window gives the right number of subtasks, including none and one; delete happens only after confirming.
   - Commit: `draft: add project editing and archive`
 - [ ] **11. Projects on a goal's page.** The "Projects" heading, and the new line in the goal's delete window.

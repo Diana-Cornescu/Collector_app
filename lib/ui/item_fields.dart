@@ -81,7 +81,39 @@ class DayChip extends StatelessWidget {
   );
 }
 
-/// The flag button, the date button and the chosen date, for an edit page.
+/// The date button and the chosen date.
+class DayField extends StatelessWidget {
+  const DayField({
+    super.key,
+    required this.label,
+    required this.day,
+    required this.today,
+    required this.onChanged,
+  });
+
+  /// What the date is for, such as "Due date".
+  final String label;
+  final Day? day;
+  final Day Function() today;
+  final ValueChanged<Day?> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      DayButton(label: label, day: day, today: today, onChanged: onChanged),
+      if (day case final day?)
+        DayChip(
+          label: label,
+          day: day,
+          today: today(),
+          onRemoved: () => onChanged(null),
+        ),
+    ],
+  );
+}
+
+/// The flag button and the date, for an edit page.
 class FlagAndDayFields extends StatelessWidget {
   const FlagAndDayFields({
     super.key,
@@ -107,19 +139,30 @@ class FlagAndDayFields extends StatelessWidget {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       FlagButton(priority: priority, onChanged: onPriorityChanged),
-      DayButton(
+      DayField(
         label: dayLabel,
         day: day,
         today: today,
         onChanged: onDayChanged,
       ),
-      if (day case final day?)
-        DayChip(
-          label: dayLabel,
-          day: day,
-          today: today(),
-          onRemoved: () => onDayChanged(null),
-        ),
+    ],
+  );
+}
+
+/// A small title above [child], on an edit page.
+class Titled extends StatelessWidget {
+  const Titled({super.key, required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 4,
+    children: [
+      Text(title, style: Theme.of(context).textTheme.titleSmall),
+      child,
     ],
   );
 }

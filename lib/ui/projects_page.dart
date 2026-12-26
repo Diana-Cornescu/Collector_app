@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
+import '../domain/goal_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
 import '../domain/subtask_data_access.dart';
 import 'add_box.dart';
 import 'edit_item_page.dart';
+import 'edit_project_page.dart';
+import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
@@ -18,11 +21,13 @@ class ProjectsPage extends StatefulWidget {
     super.key,
     required this.projects,
     required this.subtasks,
+    required this.goals,
     this.today = currentDay,
   });
 
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
+  final GoalDataAccess goals;
 
   /// The current date. Tests can pass their own.
   final Day Function() today;
@@ -40,14 +45,26 @@ class _ProjectsPageState extends State<ProjectsPage> {
       project: project,
       projects: widget.projects,
       subtasks: widget.subtasks,
+      goals: widget.goals,
       today: widget.today,
     ),
     undo: () => widget.projects.putBack(project.id),
   );
 
+  Widget _archivePage() => ItemArchivePage(
+    type: 'project',
+    place: 'projects',
+    archive: widget.projects.watchArchive(),
+    items: widget.projects,
+    today: widget.today,
+    emptyDetail: 'Projects you archive appear here.',
+    deleteWarning: projectDeleteWarning,
+  );
+
   @override
   Widget build(BuildContext context) => ListPage(
     title: 'Projects',
+    actions: [ArchiveButton(page: _archivePage)],
     list: (_) => ItemList<Project>(
       items: _projects,
       failed: 'Your projects could not be loaded',

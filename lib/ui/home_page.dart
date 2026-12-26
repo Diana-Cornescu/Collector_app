@@ -46,7 +46,11 @@ class _HomePageState extends State<HomePage> {
       children: [
         InboxPage(todos: widget.todos),
         GoalsPage(goals: widget.goals, strategies: widget.strategies),
-        ProjectsPage(projects: widget.projects, subtasks: widget.subtasks),
+        ProjectsPage(
+          projects: widget.projects,
+          subtasks: widget.subtasks,
+          goals: widget.goals,
+        ),
       ],
     ),
     bottomNavigationBar: NavigationBar(

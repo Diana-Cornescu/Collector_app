@@ -12,7 +12,6 @@ import 'edit_strategy_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
-import 'open_page.dart';
 import 'strategy_tile.dart';
 
 /// One goal, with its strategies. Closes with an [EditResult] if the goal was
@@ -45,14 +44,6 @@ class _GoalPageState extends State<GoalPage> {
       .watchGoal(widget.goal.id)
       .map((strategies) => [...strategies.open, ...strategies.archived]);
 
-  Future<void> _edit(Goal goal) async {
-    final result = await openPage<EditResult>(
-      context,
-      EditGoalPage(goal: goal, goals: widget.goals),
-    );
-    if (result != null && mounted) Navigator.pop(context, result);
-  }
-
   Future<void> _open(BuildContext context, Strategy strategy) => openEditPage(
     context,
     EditStrategyPage(
@@ -72,10 +63,9 @@ class _GoalPageState extends State<GoalPage> {
   Widget _page(Goal goal) => ListPage(
     title: goal.title,
     actions: [
-      IconButton(
-        tooltip: 'Edit goal',
-        icon: const Icon(Icons.edit_outlined),
-        onPressed: () => _edit(goal),
+      EditButton(
+        type: 'goal',
+        page: () => EditGoalPage(goal: goal, goals: widget.goals),
       ),
     ],
     list: (_) => ItemList<Strategy>(

@@ -76,7 +76,7 @@ class _EditStrategyPageState extends State<EditStrategyPage> {
         ),
         const SizedBox(height: 16),
         if (widget.strategy.archived)
-          _Titled(title: 'Status', child: Text(_status.label))
+          Titled(title: 'Status', child: Text(_status.label))
         else
           _Choice(
             title: 'Status',
@@ -117,24 +117,6 @@ class _EditStrategyPageState extends State<EditStrategyPage> {
   );
 }
 
-/// A small title above [child].
-class _Titled extends StatelessWidget {
-  const _Titled({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 4,
-    children: [
-      Text(title, style: Theme.of(context).textTheme.titleSmall),
-      child,
-    ],
-  );
-}
-
 /// A few options side by side, of which at most one is chosen.
 class _Choice<T> extends StatelessWidget {
   const _Choice({
@@ -152,7 +134,7 @@ class _Choice<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => _Titled(
+  Widget build(BuildContext context) => Titled(
     title: title,
     child: Wrap(
       spacing: 8,
