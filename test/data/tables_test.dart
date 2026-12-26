@@ -63,6 +63,14 @@ void main() {
         ...changes,
       });
 
+  Future<void> insertRoutine([Map<String, String> changes = const {}]) =>
+      insert('routines', {
+        'id': "'r'",
+        'title': "'Do the laundry'",
+        ...times,
+        ...changes,
+      });
+
   final refused = throwsA(isA<SqliteException>());
 
   group('todos', () {
@@ -420,6 +428,55 @@ void main() {
       await insertSubtask({'id': "'kept'", 'project_id': "'other'"});
       await db.customStatement("DELETE FROM projects WHERE id = 'p'");
       expect((await only('subtasks'))['id'], 'kept');
+    });
+  });
+
+  group('routines', () {
+    test('starts open and never done', () async {
+      await insertRoutine();
+      final row = await only('routines');
+      expect(row['archived'], 0);
+      expect(row['last_done'], isNull);
+    });
+
+    test('stores every field in a readable form', () async {
+      await db
+          .into(db.routines)
+          .insert(
+            RoutinesCompanion.insert(
+              id: 'r',
+              title: 'Do the laundry',
+              lastDone: Value(DateTime.utc(2026, 12, 24, 18, 5, 0, 7)),
+              archived: const Value(true),
+              createdAt: DateTime.utc(2026, 12, 25, 10, 30, 0, 123),
+              lastEditedAt: DateTime.utc(2026, 12, 26),
+            ),
+          );
+      expect(await only('routines'), {
+        'id': 'r',
+        'title': 'Do the laundry',
+        'last_done': '2026-12-24T18:05:00.007Z',
+        'archived': 1,
+        'created_at': '2026-12-25T10:30:00.123Z',
+        'last_edited_at': '2026-12-26T00:00:00.000Z',
+      });
+    });
+
+    test('refuses anything that is not valid', () async {
+      for (final (column, value) in [
+        ('id', 'NULL'),
+        ('title', "''"),
+        ('title', "'  '"),
+        ('title', 'NULL'),
+      ]) {
+        await expectLater(
+          insertRoutine({column: value}),
+          refused,
+          reason: '$column = $value',
+        );
+      }
+      await insertRoutine();
+      await expectLater(insertRoutine(), refused, reason: 'repeated id');
     });
   });
 }

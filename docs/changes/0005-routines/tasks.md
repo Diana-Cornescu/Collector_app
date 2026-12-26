@@ -5,7 +5,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **1. Routine model and rules.**
   - Tests: never done comes first, the first added at the top; then the stalest; two done on the same day; equal times keep a steady order; days counted across midnight, a month, a year and a clock change; a time in the future counts as today.
   - Commit: `draft: add routine model`
-- [ ] **2. Database version 6.** The table, the upgrade and its snapshot.
+- [x] **2. Database version 6.** The table, the upgrade and its snapshot.
   - Tests: a new database starts at version 6; every earlier version upgrades to it and keeps everything in it; an empty title is refused; a new routine has no "last done".
   - Commit: `draft: add routine table`
 - [ ] **3. Data access.**

@@ -101,6 +101,14 @@ class Subtasks extends ItemTable with TaskTable {
   ];
 }
 
+@DataClassName('RoutineRow')
+class Routines extends ItemTable {
+  DateTimeColumn get lastDone => dateTime().nullable()();
+
+  @override
+  List<String> get customConstraints => ["CHECK (trim(title) <> '')"];
+}
+
 class DayConverter extends TypeConverter<Day, String> {
   const DayConverter();
 

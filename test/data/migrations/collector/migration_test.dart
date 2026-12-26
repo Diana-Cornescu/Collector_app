@@ -35,7 +35,7 @@ void main() {
     }
   });
 
-  for (final version in [2, 3, 4]) {
+  for (final version in [2, 3, 4, 5]) {
     test(
       'everything but the draft survives the upgrade from $version',
       () async {
@@ -63,6 +63,20 @@ void main() {
             "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
           );
         }
+        if (version >= 5) {
+          old.execute(
+            'INSERT INTO projects '
+            '(id, goal_id, title, end_date, created_at, last_edited_at) '
+            "VALUES ('p', 'g', 'Paint the hallway', '2027-01-31', "
+            "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
+          );
+          old.execute(
+            'INSERT INTO subtasks (id, project_id, title, done, archived, '
+            'created_at, last_edited_at) '
+            "VALUES ('t', 'p', 'Buy paint', 1, 1, "
+            "'2026-12-25T10:30:00.123Z', '2026-12-26T00:00:00.000Z')",
+          );
+        }
 
         final db = AppDatabase(schema.newConnection());
         await verifier.migrateAndValidate(db, db.schemaVersion);
@@ -79,6 +93,14 @@ void main() {
           expect(strategy.status, StrategyStatus.closed);
           expect(strategy.outcome, StrategyOutcome.worked);
           expect((strategy.outcomeDetail, strategy.archived), ('Call', true));
+        }
+        if (version >= 5) {
+          final project = await db.select(db.projects).getSingle();
+          expect((project.goalId, project.title), ('g', 'Paint the hallway'));
+          expect(project.endDate, Day(2027, 1, 31));
+          final subtask = await db.select(db.subtasks).getSingle();
+          expect((subtask.projectId, subtask.title), ('p', 'Buy paint'));
+          expect((subtask.done, subtask.archived), (true, true));
         }
         await db.close();
       },
