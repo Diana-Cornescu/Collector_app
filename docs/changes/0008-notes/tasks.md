@@ -5,7 +5,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **1. Shared code.** The parts of the items and edit page that notes will share are made general. Nothing you see changes.
   - Tests: every existing test still passes, and the database still matches its version 8 snapshot; the edit page can make the title optional, and still requires it for every existing type; an item without a title goes by another name in messages and in the delete window.
   - Commit: `draft: share item code with notes`
-- [ ] **2. Database version 9.** The notes table, the upgrade and its snapshot.
+- [x] **2. Database version 9.** The notes table, the upgrade and its snapshot.
   - Tests: a new database starts at version 9; every earlier version upgrades to it and keeps everything in it, with no notes; a blank title, a note with neither title nor text, both a goal and a project, and a goal or project that does not exist are refused; deleting a goal or project leaves its notes without a link.
   - Commit: `draft: add notes to database`
 - [ ] **3. Notes data access.**

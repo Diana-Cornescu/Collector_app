@@ -22,6 +22,7 @@ part 'app_database.g.dart';
     Routines,
     Settings,
     Shortlist,
+    Notes,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -42,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -77,6 +78,11 @@ class AppDatabase extends _$AppDatabase {
       },
       from7To8: (m, schema) async {
         await m.createTable(schema.shortlist);
+      },
+      from8To9: (m, schema) async {
+        await m.createTable(schema.notes);
+        await m.create(schema.notesGoalId);
+        await m.create(schema.notesProjectId);
       },
     ),
     beforeOpen: (_) async {

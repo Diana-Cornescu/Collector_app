@@ -3,6 +3,7 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:collector/data/app_database.dart';
 import 'package:collector/domain/day.dart';
 import 'package:collector/domain/priority.dart';
+import 'package:collector/domain/shortlist.dart';
 import 'package:collector/domain/strategy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +36,7 @@ void main() {
     }
   });
 
-  for (final version in [2, 3, 4, 5, 6, 7]) {
+  for (final version in [2, 3, 4, 5, 6, 7, 8]) {
     test(
       'everything but the draft survives the upgrade from $version',
       () async {
@@ -92,6 +93,12 @@ void main() {
           }
           old.execute("INSERT INTO settings VALUES ('max_pins', '6')");
         }
+        if (version >= 8) {
+          old.execute(
+            'INSERT INTO shortlist VALUES '
+            "('todo', 'a', 7, '2026-12-25T10:30:00.123Z', NULL)",
+          );
+        }
 
         final db = AppDatabase(schema.newConnection());
         await verifier.migrateAndValidate(db, db.schemaVersion);
@@ -134,7 +141,14 @@ void main() {
           ],
           [if (version >= 7) ('max_pins', '6')],
         );
-        expect(await db.select(db.shortlist).get(), isEmpty);
+        expect(
+          [
+            for (final row in await db.select(db.shortlist).get())
+              (row.itemType, row.itemId, row.decayOverride),
+          ],
+          [if (version >= 8) (ShortlistType.todo, 'a', 7)],
+        );
+        expect(await db.select(db.notes).get(), isEmpty);
         await db.close();
       },
     );

@@ -115,6 +115,30 @@ class Routines extends ItemTable with PinTable {
   List<String> get customConstraints => ["CHECK (trim(title) <> '')"];
 }
 
+/// Text, linked to a goal, a project or nothing.
+@DataClassName('NoteRow')
+@TableIndex(name: 'notes_goal_id', columns: {#goalId})
+@TableIndex(name: 'notes_project_id', columns: {#projectId})
+class Notes extends ItemTable {
+  @override
+  TextColumn get title => text().nullable()();
+  TextColumn get content => text()();
+  TextColumn get goalId =>
+      text().nullable().references(Goals, #id, onDelete: KeyAction.setNull)();
+  TextColumn get projectId => text().nullable().references(
+    Projects,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (trim(title) <> '')",
+    "CHECK (title IS NOT NULL OR trim(content) <> '')",
+    'CHECK (goal_id IS NULL OR project_id IS NULL)',
+  ];
+}
+
 /// One row per setting. A setting that was never changed has no row.
 @DataClassName('SettingRow')
 class Settings extends Table {

@@ -608,4 +608,112 @@ void main() {
       }
     });
   });
+
+  group('notes', () {
+    Future<void> insertNote([Map<String, String> changes = const {}]) => insert(
+      'notes',
+      {'id': "'n'", 'content': "'Near the tap'", ...times, ...changes},
+    );
+
+    test('starts open, with no title or link', () async {
+      await insertNote();
+      final row = await db.select(db.notes).getSingle();
+      expect(row.title, isNull);
+      expect((row.goalId, row.projectId), (null, null));
+      expect(row.archived, isFalse);
+    });
+
+    test('stores every field in a readable form', () async {
+      await insertGoal();
+      await db
+          .into(db.notes)
+          .insert(
+            NotesCompanion.insert(
+              id: 'n',
+              title: const Value('Where to put it'),
+              content: 'Near the tap.\n\n  Not in the shade.',
+              goalId: const Value('g'),
+              archived: const Value(true),
+              createdAt: DateTime.utc(2026, 12, 25, 10, 30, 0, 123),
+              lastEditedAt: DateTime.utc(2026, 12, 26),
+            ),
+          );
+      expect(await only('notes'), {
+        'id': 'n',
+        'title': 'Where to put it',
+        'content': 'Near the tap.\n\n  Not in the shade.',
+        'goal_id': 'g',
+        'project_id': null,
+        'archived': 1,
+        'created_at': '2026-12-25T10:30:00.123Z',
+        'last_edited_at': '2026-12-26T00:00:00.000Z',
+      });
+    });
+
+    test('needs a title or some text', () async {
+      await insertNote({'id': "'1'", 'title': "'Tap'", 'content': "''"});
+      await insertNote({'id': "'2'", 'title': "'Tap'"});
+      for (final content in ["''", "'   '"]) {
+        await expectLater(
+          insertNote({'content': content}),
+          refused,
+          reason: content,
+        );
+      }
+    });
+
+    test('links to a goal or a project, but not both', () async {
+      await insertGoal();
+      await insertProject();
+      await insertNote({'id': "'1'", 'goal_id': "'g'"});
+      await insertNote({'id': "'2'", 'project_id': "'p'"});
+      await expectLater(
+        insertNote({'goal_id': "'g'", 'project_id': "'p'"}),
+        refused,
+      );
+    });
+
+    test('refuses anything that is not valid', () async {
+      for (final (column, value) in [
+        ('id', 'NULL'),
+        ('title', "''"),
+        ('title', "'  '"),
+        ('content', 'NULL'),
+        ('goal_id', "'missing'"),
+        ('project_id', "'missing'"),
+      ]) {
+        await expectLater(
+          insertNote({column: value}),
+          refused,
+          reason: '$column = $value',
+        );
+      }
+      await insertNote();
+      await expectLater(insertNote(), refused, reason: 'repeated id');
+    });
+
+    test('stay without a link when their goal or project is deleted', () async {
+      await insertGoal();
+      await insertGoal({'id': "'g2'"});
+      await insertProject();
+      await insertNote({'id': "'1'", 'goal_id': "'g'"});
+      await insertNote({'id': "'2'", 'project_id': "'p'", 'archived': '1'});
+      await insertNote({'id': "'3'", 'goal_id': "'g2'"});
+      await db.customStatement("DELETE FROM goals WHERE id = 'g'");
+      await db.customStatement('DELETE FROM projects');
+      final rows = await db.select(db.notes).get();
+      expect(
+        [for (final n in rows) (n.id, n.goalId, n.projectId, n.archived)],
+        unorderedEquals([
+          ('1', null, null, false),
+          ('2', null, null, true),
+          ('3', 'g2', null, false),
+        ]),
+      );
+      expect(
+        {for (final n in rows) n.lastEditedAt},
+        {DateTime.utc(2026, 12, 25, 10, 30, 0, 123)},
+      );
+    });
+  });
 }
