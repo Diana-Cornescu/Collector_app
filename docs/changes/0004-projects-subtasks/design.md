@@ -70,7 +70,7 @@ Changing a subtask does not change its project's `last_edited_at`. Archiving a p
 
 Five projects: one linked to an example goal, with several subtasks; one with a passed end date and an overdue subtask; one with no subtasks; one snoozed; and one archived. Together the subtasks cover each flag level, due dates past, today and later, a long title, one done and one archived by hand.
 
-They follow the same rules as the other examples, including `--dart-define=SEED=false`. Projects are checked separately, so they also appear in a Collector Dev that already has goals. The linked one uses the example goal "Get a new job", and stands alone if that goal is gone.
+They follow the same rules as the other examples, including `--dart-define=SEED=false`. Projects are checked separately, so they also appear in a Collector Dev that already has goals. The linked one uses the example goal "Grow vegetables", and stands alone if that goal is gone.
 
 ## Tests
 

@@ -56,5 +56,5 @@ A subtask is one step of a project and always belongs to one. Like a [to-do](tod
 
 ## Example projects
 
-- Collector Dev adds five example projects, four of them with subtasks, when it starts with no projects at all, archived ones included. One is linked to the example goal "Get a new job", if that goal is there and not archived. This can be turned off when running the app, together with the other examples.
+- Collector Dev adds five example projects, four of them with subtasks, when it starts with no projects at all, archived ones included. One is linked to the example goal "Grow vegetables", if that goal is there and not archived. This can be turned off when running the app, together with the other examples.
 - The real version never adds them.

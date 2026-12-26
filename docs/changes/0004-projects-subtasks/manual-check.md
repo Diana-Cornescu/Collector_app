@@ -20,7 +20,7 @@ flutter test
 flutter run -d windows
 ```
 
-This updates the database already in `dev_data` and keeps your to-dos, goals and strategies. Example projects are added only when there are no projects at all, archived ones included. Press `q` in PowerShell to close the app.
+This updates the database already in `dev_data` and keeps your to-dos, goals and strategies. Example projects are added only when there are no projects at all, archived ones included. To get all the examples fresh, close the app and delete the `dev_data` folder first. That also deletes anything you added in the Windows window. Press `q` in PowerShell to close the app.
 
 The examples get their dates on the day they are added, so a date below may look different if you first opened this version on an earlier day.
 
@@ -35,7 +35,7 @@ The examples get their dates on the day they are added, so a date below may look
 
 **A project and its subtasks**
 
-- [ ] Tap "Build a portfolio site". Two flags come first, then one, then none.
+- [ ] Tap "Build a garden bed". Two flags come first, then one, then none.
 - [ ] Add two subtasks with only a title. They go to the bottom, in the order you added them.
 - [ ] Add one with a flag and a due date. Both show in the list, and the box clears.
 - [ ] Tick a subtask. It leaves the list, and "Undo" brings it back.

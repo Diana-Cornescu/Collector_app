@@ -46,7 +46,7 @@ Future<void> addExamples(
 }
 
 /// The example goal that an example project is linked to.
-const _linkedGoal = 'Get a new job';
+const _linkedGoal = 'Grow vegetables';
 
 DateTime _hoursBefore(DateTime now, int hours) =>
     DateTime.fromMillisecondsSinceEpoch(
@@ -172,41 +172,42 @@ List<TodosCompanion> _todos(DateTime now) {
 
   goal(_linkedGoal, hoursAgo: 900);
   strategy(
-    'Ask former coworkers about openings',
+    'Ask the neighbors what grows well here',
     hoursAgo: 800,
     status: StrategyStatus.trying,
     outcome: StrategyOutcome.mixed,
-    notes: 'Two replies out of six.\nPeople answer calls more than emails.',
+    notes:
+        'Two of six had tips.\nBeans do well, but tomatoes get too little sun.',
     priority: Priority.twoFlags,
     checkInDays: 10,
   );
   strategy(
-    'Tailor the résumé to each posting',
+    'Start the seeds indoors',
     hoursAgo: 700,
     status: StrategyStatus.trying,
     priority: Priority.oneFlag,
   );
   strategy(
-    'Go to one meetup a month',
+    'Visit the community garden once a month',
     hoursAgo: 500,
     priority: Priority.oneFlag,
     checkInDays: 30,
   );
-  strategy('Update the portfolio site', hoursAgo: 400);
+  strategy('Collect rainwater for watering', hoursAgo: 400);
   strategy(
-    'Write a short post about each finished project, with one picture, what '
-    'the problem was, what I tried first, and what I would do differently, so '
-    'there is something to send when someone asks for examples',
+    'Write down what was planted in each spot, with one picture, when it came '
+    'up, how much it was watered, and what I would do differently, so there '
+    'is something to look back on when planning the next year',
     hoursAgo: 300,
   );
   strategy(
-    'Apply to every posting on one job board',
+    'Grow herbs on the windowsill',
     hoursAgo: 850,
     status: StrategyStatus.closed,
     outcome: StrategyOutcome.didNotWork,
-    notes: 'Forty applications and no interviews.',
+    notes: 'Four pots, and none lasted a month.',
   );
-  strategy('Hire a career coach', hoursAgo: 600, archived: true);
+  strategy('Rent a greenhouse', hoursAgo: 600, archived: true);
 
   goal('Eat better', hoursAgo: 700);
   strategy(
@@ -296,33 +297,28 @@ List<TodosCompanion> _todos(DateTime now) {
     );
   }
 
-  project(
-    'Build a portfolio site',
-    hoursAgo: 500,
-    goalId: goalId,
-    endInDays: 45,
-  );
-  subtask('Pick a domain name', hoursAgo: 499, done: true);
-  subtask('Choose three projects to show', hoursAgo: 498, dueInDays: 0);
+  project('Build a garden bed', hoursAgo: 500, goalId: goalId, endInDays: 45);
+  subtask('Pick a sunny spot', hoursAgo: 499, done: true);
+  subtask('Measure the space', hoursAgo: 498, dueInDays: 0);
   subtask(
-    'Write a page for each project that says what the problem was, what was '
-    'built, which parts were hardest, and what changed afterwards, with one '
-    'picture near the top and a link to the code at the end',
+    'Compare wood, brick and metal for the sides, looking at what each one '
+    'costs, how long it lasts outdoors, how heavy it is to carry, and '
+    'whether it needs to be treated before the soil goes in',
     hoursAgo: 497,
   );
   subtask(
-    'Ask a friend to proofread',
+    'Ask a friend to help carry the soil',
     hoursAgo: 496,
     priority: Priority.oneFlag,
     dueInDays: 20,
   );
   subtask(
-    'Renew the hosting plan',
+    'Order the wood',
     hoursAgo: 495,
     priority: Priority.twoFlags,
     dueInDays: 7,
   );
-  subtask('Add a blog', hoursAgo: 494, archived: true);
+  subtask('Add a bench', hoursAgo: 494, archived: true);
 
   project('Paint the hallway', hoursAgo: 400, endInDays: -1);
   subtask('Buy paint and tape', hoursAgo: 399, dueInDays: -4);
