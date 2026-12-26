@@ -19,7 +19,7 @@ abstract class Task extends FlaggedItem {
   final Day? dueDate;
 
   /// Whether the due date is before [today]. Due today is not overdue.
-  bool isOverdue(Day today) => (dueDate?.compareTo(today) ?? 0) < 0;
+  bool isOverdue(Day today) => hasPassed(dueDate, today);
 }
 
 /// The changes that work the same for every type of task.

@@ -46,11 +46,14 @@ abstract class FlaggedItem extends Item {
   final Priority priority;
 }
 
-/// Sorts more flags first, then newest first.
-int compareFlagged(FlaggedItem a, FlaggedItem b) {
+/// Sorts more flags first, then newest first or, if not [newestFirst], oldest
+/// first.
+int compareFlagged(FlaggedItem a, FlaggedItem b, {bool newestFirst = true}) {
   final byPriority = b.priority.flags.compareTo(a.priority.flags);
   if (byPriority != 0) return byPriority;
-  final byAge = b.createdAt.compareTo(a.createdAt);
+  final byAge = newestFirst
+      ? b.createdAt.compareTo(a.createdAt)
+      : a.createdAt.compareTo(b.createdAt);
   // Keeps the order steady when two were created at the same moment.
   return byAge != 0 ? byAge : a.id.compareTo(b.id);
 }

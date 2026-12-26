@@ -8,7 +8,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **2. Share the goal code.** Make the order, snooze switch and delete wording work for projects too.
   - Tests: the existing goal tests must still pass.
   - Commit: `draft: share goal code`
-- [ ] **3. Project and subtask models and rules.**
+- [x] **3. Project and subtask models and rules.**
   - Tests: subtask order with mixed flags and equal times; projects in alphabetical order, with snoozed ones apart; end dates and due dates yesterday, today and tomorrow; "Subtask overdue" for active and snoozed projects.
   - Commit: `draft: add project and subtask models`
 - [ ] **4. Database version 5.** The two tables, the upgrade and its snapshot.
