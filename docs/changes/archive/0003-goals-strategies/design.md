@@ -1,6 +1,6 @@
 # 0003 Goals and strategies: design
 
-This follows the [0001](../archive/0001-skeleton/design.md) and [0002](../archive/0002-todos-quick-capture/design.md) designs. Only what is new is described here.
+This follows the [0001](../0001-skeleton/design.md) and [0002](../0002-todos-quick-capture/design.md) designs. Only what is new is described here.
 
 ## Shared code
 

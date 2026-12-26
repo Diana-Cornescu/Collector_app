@@ -41,6 +41,6 @@ Worked in order, once the proposal is approved. In each task the tests are writt
   - Tests: the JSON tests are deleted, and every other to-do test still passes.
   - Commit: `rollback: remove unused json code`
 - [x] **14. Finish.** Run the full test suite and code check, bring `README.md` up to date, and write `manual-check.md`. Then stop for your review.
-  - Commit: `draft: add manual check for goals`
+  - Commit: `review: update docs for goals and strategies`
 
 After you accept: update `docs/specs/`, move this folder to `docs/changes/archive/`, and give you the message for the final commit, `complete phase: goals and strategies`.

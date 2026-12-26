@@ -22,6 +22,7 @@ Read this first. It defines how this project is organized and how to work in it.
 2. **Tests first.** For each change, write the unit tests **before** the implementation code — cover expected behavior *and* edge cases, not just the happy path. Writing them up front forces the thinking and avoids weak, always-pass tests bolted on at the end. Add more tests as features grow, and **run the tests after each task**, making them pass before moving to the next task. Test only what the app itself does: no tests for setup, folder locations or other development tooling.
 3. **Work the task list in order, one task at a time. After each task, stop so I can commit it.** Once its tests pass, tick it in `tasks.md`, tell me it's done, and give me the commit message. I make every commit myself; continue when I say so.
    - Start the message with `draft: `, then a short present-tense summary, e.g. `draft: add to-do table`. Keep it short, with nothing redundant.
+   - The step at the end of a change that updates the scoping doc, the diagrams and `manual-check.md` is one commit: `review: update docs for ` and the phase's short name, e.g. `review: update docs for to-dos`.
    - This stop is only for the commit. The full review is at the end of the change, when I go through the manual checklist and make the commit that confirms the phase.
 4. **At the end of each change, write one file — `manual-check.md`, in the change folder — so nothing important is lost in the console. It contains, in order:**
    - a **very short plain-English summary** of what changed;

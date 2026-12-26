@@ -1,7 +1,7 @@
 # 0003 Goals and strategies
 
-**Status:** approved on 25 December 2026.
-**Covers:** phase 3 in [section 9 of the scoping doc](../../scoping.md#9-build-phases).
+**Status:** done. Accepted on 25 December 2026.
+**Covers:** phase 3 in [section 9 of the scoping doc](../../../scoping.md#9-build-phases).
 
 ## Why
 

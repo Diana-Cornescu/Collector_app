@@ -16,7 +16,7 @@ A to-do is a one-off item. It has a title, and can have one or two flags and a d
 - Enter or the add button saves the to-do. The box clears, the flags and date reset, and the keyboard stays open.
 - The flag button goes from no flags to one, to two, and back to none. The date button opens a date picker, and the chosen date can be removed.
 - A title cannot be blank and has no length limit. Line breaks become spaces, and spaces at both ends are removed.
-- Text, flags and date that have not been added yet are still in the box after the app is closed and reopened.
+- Text, flags and date that have not been added yet are lost when the app is closed.
 
 ## Ticking off
 
