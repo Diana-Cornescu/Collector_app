@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data/app_database.dart';
 import 'data/drift_database_status_data_access.dart';
 import 'data/drift_goal_data_access.dart';
+import 'data/drift_note_data_access.dart';
 import 'data/drift_project_data_access.dart';
 import 'data/drift_routine_data_access.dart';
 import 'data/drift_settings_data_access.dart';
@@ -31,6 +32,7 @@ void main() {
           projects: DriftProjectDataAccess(database),
           subtasks: DriftSubtaskDataAccess(database),
           routines: DriftRoutineDataAccess(database),
+          notes: DriftNoteDataAccess(database),
           shortlist: DriftShortlistDataAccess(database),
           settings: DriftSettingsDataAccess(database),
         ),

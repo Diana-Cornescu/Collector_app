@@ -39,6 +39,17 @@ void main() {
     });
   });
 
+  test('starts with the first two lines that are not blank', () {
+    for (final (content, start) in [
+      ('One', 'One'),
+      ('One\nTwo\nThree', 'One\nTwo'),
+      ('One\n\n  \nTwo', 'One\nTwo'),
+      ('', ''),
+    ]) {
+      expect(note(title: 'Seeds', content: content).start, start);
+    }
+  });
+
   test('two notes are equal only when every field is', () {
     const goal = (
       link: (type: LinkType.goal, id: 'a'),

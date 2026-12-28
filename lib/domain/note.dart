@@ -31,9 +31,13 @@ class Note extends Item {
 
   /// The title or, without one, the first line that is not blank.
   @override
-  String get name => title.isNotEmpty
-      ? title
-      : const LineSplitter().convert(cleanContent(content)).first.trimRight();
+  String get name => title.isNotEmpty ? title : _lines.first.trim();
+
+  /// How the text starts: its first two lines that are not blank.
+  String get start => _lines.take(2).join('\n');
+
+  Iterable<String> get _lines =>
+      LineSplitter.split(content).where((line) => line.trim().isNotEmpty);
 
   @override
   Object get fields =>

@@ -69,8 +69,8 @@ class EditButton extends StatelessWidget {
   );
 }
 
-/// Changes, archives, puts back or deletes one item. Closes with an [EditResult], or with
-/// null if the item is still where it was.
+/// Changes, archives, puts back or deletes one item, or adds a new one. Closes
+/// with an [EditResult], or with null if the item is still where it was.
 ///
 /// The title is handled here. The type's own fields are given as [fields].
 class EditItemPage extends StatefulWidget {
@@ -93,7 +93,9 @@ class EditItemPage extends StatefulWidget {
 
   /// What the item is, such as "to-do".
   final String type;
-  final Item item;
+
+  /// Null for a new one, which can only be saved.
+  final Item? item;
   final ItemDataAccess items;
 
   /// Shown below the title.
@@ -128,7 +130,7 @@ class EditItemPage extends StatefulWidget {
 }
 
 class _EditItemPageState extends State<EditItemPage> {
-  late final _title = TextEditingController(text: widget.item.title);
+  late final _title = TextEditingController(text: widget.item?.title);
   late var _pinned = switch (widget.item) {
     PinnableItem(:final pinned) => pinned,
     _ => false,
@@ -141,7 +143,8 @@ class _EditItemPageState extends State<EditItemPage> {
       _hasTitle || (widget.titleOptional && widget.fieldsSuffice);
 
   bool get _changed =>
-      cleanTitle(_title.text) != widget.item.title || widget.fieldsChanged;
+      cleanTitle(_title.text) != (widget.item?.title ?? '') ||
+      widget.fieldsChanged;
 
   @override
   void dispose() {
@@ -177,10 +180,10 @@ class _EditItemPageState extends State<EditItemPage> {
   );
 
   /// Archives the item, or puts it back if it is archived.
-  Future<void> _move(BuildContext context) async {
+  Future<void> _move(BuildContext context, Item item) async {
     if (_changed && !await _confirmDiscard()) return;
     if (!context.mounted) return;
-    final Item(:id, :name, :archived) = widget.item;
+    final Item(:id, :name, :archived) = item;
     await _finish(
       context,
       () => archived ? widget.items.putBack(id) : widget.items.archive(id),
@@ -192,25 +195,29 @@ class _EditItemPageState extends State<EditItemPage> {
     );
   }
 
-  Future<void> _delete(BuildContext context) async {
+  Future<void> _delete(BuildContext context, Item item) async {
     final confirmed = await confirmDelete(
       context,
       type: widget.type,
-      title: widget.item.name,
+      title: item.name,
       warning: widget.deleteWarning,
     );
     if (!confirmed || !context.mounted) return;
-    await _finish(context, () => widget.items.delete(widget.item.id), (
+    await _finish(context, () => widget.items.delete(item.id), (
       outcome: EditOutcome.deleted,
-      name: widget.item.name,
+      name: item.name,
       pinned: _pinned,
     ));
   }
 
   Future<bool> _confirmDiscard() => confirm(
     context,
-    title: 'Discard your changes?',
-    text: 'The changes you made to this ${widget.type} have not been saved.',
+    title: widget.item == null
+        ? 'Discard this ${widget.type}?'
+        : 'Discard your changes?',
+    text: widget.item == null
+        ? 'It has not been saved.'
+        : 'The changes you made to this ${widget.type} have not been saved.',
     action: 'Discard',
   );
 
@@ -233,49 +240,48 @@ class _EditItemPageState extends State<EditItemPage> {
       // Smaller on a small phone, where the buttons leave little room.
       title: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text('Edit ${widget.type}'),
+        child: Text(
+          widget.item == null ? 'New ${widget.type}' : 'Edit ${widget.type}',
+        ),
       ),
       actions: [
-        if (widget.shortlist case final shortlist? when !widget.item.archived)
-          ShortlistButton(
-            item: widget.item,
-            shortlist: shortlist,
-            today: widget.today,
+        if (widget.item case final item?) ...[
+          if (widget.shortlist case final shortlist? when !item.archived)
+            ShortlistButton(
+              item: item,
+              shortlist: shortlist,
+              today: widget.today,
+            ),
+          if (widget.pins case final pins?)
+            PinButton(
+              type: widget.type,
+              id: item.id,
+              pinned: _pinned,
+              items: pins,
+              onChanged: (pinned) => setState(() => _pinned = pinned),
+            ),
+          IconButton(
+            tooltip: item.archived ? 'Put back' : 'Archive',
+            icon: Icon(
+              item.archived ? Icons.unarchive_outlined : Icons.archive_outlined,
+            ),
+            onPressed: () => _move(context, item),
           ),
-        if (widget.pins case final pins?)
-          PinButton(
-            type: widget.type,
-            id: widget.item.id,
-            pinned: _pinned,
-            items: pins,
-            onChanged: (pinned) => setState(() => _pinned = pinned),
+          IconButton(
+            tooltip: 'Delete',
+            icon: const Icon(Icons.delete_outlined),
+            onPressed: () => _delete(context, item),
           ),
-        IconButton(
-          tooltip: widget.item.archived ? 'Put back' : 'Archive',
-          icon: Icon(
-            widget.item.archived
-                ? Icons.unarchive_outlined
-                : Icons.archive_outlined,
-          ),
-          onPressed: () => _move(context),
-        ),
-        IconButton(
-          tooltip: 'Delete',
-          icon: const Icon(Icons.delete_outlined),
-          onPressed: () => _delete(context),
-        ),
+        ],
       ],
     ),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (widget.shortlist case final shortlist? when !widget.item.archived)
-            DecayNotice(
-              item: widget.item,
-              shortlist: shortlist,
-              today: widget.today,
-            ),
+          if ((widget.shortlist, widget.item)
+              case (final shortlist?, final item?) when !item.archived)
+            DecayNotice(item: item, shortlist: shortlist, today: widget.today),
           TextField(
             controller: _title,
             minLines: 1,

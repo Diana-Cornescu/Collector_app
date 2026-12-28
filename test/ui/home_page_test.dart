@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'come_back.dart';
 import 'fake_goal_data_access.dart';
+import 'fake_note_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_routine_data_access.dart';
 import 'fake_settings_data_access.dart';
@@ -20,6 +21,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: HomePage(
+          notes: FakeNoteDataAccess(),
           shortlist: shortlist ?? FakeShortlistDataAccess(),
           settings: FakeSettingsDataAccess(),
           todos: FakeTodoDataAccess(),

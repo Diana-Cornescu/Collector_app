@@ -7,6 +7,9 @@ import 'package:collector/ui/inbox_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_goal_data_access.dart';
+import 'fake_note_data_access.dart';
+import 'fake_project_data_access.dart';
 import 'fake_settings_data_access.dart';
 import 'fake_shortlist_data_access.dart';
 import 'fake_todo_data_access.dart';
@@ -25,6 +28,9 @@ void main() {
       MaterialApp(
         key: UniqueKey(),
         home: InboxPage(
+          notes: FakeNoteDataAccess(),
+          goals: FakeGoalDataAccess(),
+          projects: FakeProjectDataAccess(),
           shortlist: FakeShortlistDataAccess(),
           todos: todos,
           settings: FakeSettingsDataAccess(),

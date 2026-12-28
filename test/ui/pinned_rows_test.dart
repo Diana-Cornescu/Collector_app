@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
+import 'fake_note_data_access.dart';
 import 'fake_pinnable_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_routine_data_access.dart';
@@ -91,6 +92,9 @@ void main() {
   final settings = FakeSettingsDataAccess();
 
   Widget inbox(FakeTodoDataAccess todos) => InboxPage(
+    notes: FakeNoteDataAccess(),
+    goals: FakeGoalDataAccess(),
+    projects: FakeProjectDataAccess(),
     shortlist: FakeShortlistDataAccess(),
     todos: todos,
     settings: settings,

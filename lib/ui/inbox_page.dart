@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
+import '../domain/goal_data_access.dart';
+import '../domain/note_data_access.dart';
+import '../domain/project_data_access.dart';
 import '../domain/settings_data_access.dart';
 import '../domain/shortlist_data_access.dart';
 import '../domain/todo_data_access.dart';
@@ -9,6 +12,7 @@ import 'item_archive_page.dart';
 import 'item_list.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'notes_page.dart';
 import 'settings_page.dart';
 import 'task_tile.dart';
 
@@ -17,12 +21,20 @@ class InboxPage extends StatefulWidget {
   const InboxPage({
     super.key,
     required this.todos,
+    required this.notes,
+    required this.goals,
+    required this.projects,
     required this.shortlist,
     required this.settings,
     this.today = currentDay,
   });
 
   final TodoDataAccess todos;
+  final NoteDataAccess notes;
+
+  /// What notes can be linked to.
+  final GoalDataAccess goals;
+  final ProjectDataAccess projects;
   final ShortlistDataAccess shortlist;
   final SettingsDataAccess settings;
 
@@ -46,10 +58,18 @@ class _InboxPageState extends State<InboxPage> {
     isDone: (todo) => todo.done,
   );
 
+  Widget _notesPage() => NotesPage(
+    notes: widget.notes,
+    goals: widget.goals,
+    projects: widget.projects,
+    today: widget.today,
+  );
+
   @override
   Widget build(BuildContext context) => ListPage(
     title: 'Inbox',
     actions: [
+      NotesButton(page: _notesPage),
       ArchiveButton(page: _archivePage),
       SettingsButton(settings: widget.settings),
     ],

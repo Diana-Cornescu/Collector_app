@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/goal_data_access.dart';
+import '../domain/note_data_access.dart';
 import '../domain/project_data_access.dart';
 import '../domain/routine_data_access.dart';
 import '../domain/settings_data_access.dart';
@@ -26,6 +27,7 @@ class HomePage extends StatefulWidget {
     required this.projects,
     required this.subtasks,
     required this.routines,
+    required this.notes,
     required this.shortlist,
     required this.settings,
   });
@@ -36,6 +38,7 @@ class HomePage extends StatefulWidget {
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final RoutineDataAccess routines;
+  final NoteDataAccess notes;
   final ShortlistDataAccess shortlist;
   final SettingsDataAccess settings;
 
@@ -105,6 +108,9 @@ class _HomePageState extends State<HomePage> {
         ),
         InboxPage(
           todos: widget.todos,
+          notes: widget.notes,
+          goals: widget.goals,
+          projects: widget.projects,
           shortlist: widget.shortlist,
           settings: widget.settings,
         ),
