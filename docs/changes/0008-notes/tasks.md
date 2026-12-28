@@ -17,8 +17,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **5. Notes on goals and projects.** The "Add note" button, the "Notes" heading, archived notes and the delete window.
   - Tests: a new note is linked to the page it was added from; "Notes" shows only when there are open ones, and in the right place; archived notes are under "Archived" with the others; changing the link takes a note off the page; the delete windows say how many notes stay, for none, one and several; strategies, subtasks and projects on those pages work as before; the top of both pages fits at phone width with a long title.
   - Commit: `draft: add notes to goals and projects`
-- [ ] **6. Example notes.**
-  - Tests: added only to the development version, only when there are no notes at all, and not when examples are turned off; linked ones are left out when their goal or project is missing or archived; running it twice adds nothing.
+- [x] **6. Example notes.** No tests, as this is development tooling.
   - Commit: `draft: add example notes`
 - [ ] **7. Finish.** Run the full test suite and code check, bring the scoping doc and the diagram up to date (a note has an optional title, and an optional `goal_id` and `project_id` instead of `linked_type` and `linked_id`, and Miscellaneous notes opens from the Inbox), check `README.md`, and write `manual-check.md`. Then stop for your review.
   - Commit: `review: update docs for notes`

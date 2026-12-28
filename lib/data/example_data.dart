@@ -5,6 +5,7 @@ import '../domain/day.dart';
 import '../domain/priority.dart';
 import '../domain/strategy.dart';
 import 'app_database.dart';
+import 'tables.dart';
 
 /// Fills empty tables with examples, so screens have something to show while the
 /// app is being built. Does nothing unless this is the [development] version and
@@ -30,12 +31,8 @@ Future<void> addExamples(
       );
     }
     if (await db.projects.count().getSingle() == 0) {
-      final goal =
-          await (db.select(db.goals)
-                ..where((g) => g.title.equals(_linkedGoal) & g.archived.not())
-                ..limit(1))
-              .getSingleOrNull();
-      final (projects, subtasks) = _projects(time, goalId: goal?.id);
+      final goalId = await _openWithTitle(db, db.goals, _linkedGoal);
+      final (projects, subtasks) = _projects(time, goalId: goalId);
       await db.batch(
         (batch) => batch
           ..insertAll(db.projects, projects)
@@ -45,11 +42,38 @@ Future<void> addExamples(
     if (await db.routines.count().getSingle() == 0) {
       await db.batch((batch) => batch.insertAll(db.routines, _routines(time)));
     }
+    if (await db.notes.count().getSingle() == 0) {
+      final notes = _notes(
+        time,
+        goalId: await _openWithTitle(db, db.goals, _linkedGoal),
+        projectId: await _openWithTitle(db, db.projects, _linkedProject),
+      );
+      await db.batch((batch) => batch.insertAll(db.notes, notes));
+    }
   });
 }
 
-/// The example goal that an example project is linked to.
+/// The example goal that an example project and example notes are linked to.
 const _linkedGoal = 'Grow vegetables';
+
+/// The example project that an example note is linked to.
+const _linkedProject = 'Build a garden bed';
+
+/// The id of an item in [table] that is called [title] and is not archived.
+Future<String?> _openWithTitle<T extends ItemTable, R>(
+  AppDatabase db,
+  TableInfo<T, R> table,
+  String title,
+) async {
+  final columns = table.asDslTable;
+  final row =
+      await (db.selectOnly(table)
+            ..addColumns([columns.id])
+            ..where(columns.title.equals(title) & columns.archived.not())
+            ..limit(1))
+          .getSingleOrNull();
+  return row?.read(columns.id);
+}
 
 DateTime _hoursBefore(DateTime now, int hours) =>
     DateTime.fromMillisecondsSinceEpoch(
@@ -300,7 +324,7 @@ List<TodosCompanion> _todos(DateTime now) {
     );
   }
 
-  project('Build a garden bed', hoursAgo: 500, goalId: goalId, endInDays: 45);
+  project(_linkedProject, hoursAgo: 500, goalId: goalId, endInDays: 45);
   subtask('Pick a sunny spot', hoursAgo: 499, done: true);
   subtask('Measure the space', hoursAgo: 498, dueInDays: 0);
   subtask(
@@ -377,5 +401,77 @@ List<RoutinesCompanion> _routines(DateTime now) {
     ),
     example('Back up the photos on the phone', doneDaysAgo: 40),
     example('Stretch before bed', doneDaysAgo: 25, archived: true),
+  ];
+}
+
+/// Leaves out the notes of a goal or project that is not there.
+List<NotesCompanion> _notes(
+  DateTime now, {
+  required String? goalId,
+  required String? projectId,
+}) {
+  NotesCompanion example(
+    String content, {
+    String? title,
+    required int hoursAgo,
+    String? goalId,
+    String? projectId,
+    bool archived = false,
+  }) {
+    final created = _hoursBefore(now, hoursAgo);
+    return NotesCompanion.insert(
+      id: const Uuid().v4(),
+      title: Value(title),
+      content: content,
+      goalId: Value(goalId),
+      projectId: Value(projectId),
+      archived: Value(archived),
+      createdAt: created,
+      lastEditedAt: created,
+    );
+  }
+
+  return [
+    example(
+      'A small lamp for the desk\nTickets for the science museum',
+      title: 'Present ideas',
+      hoursAgo: 4,
+    ),
+    example(
+      'The bakery on the corner closes at two on Saturdays, but the one next '
+      'to the station stays open until six and often has bread left.\n\n'
+      'Things to try there:\n'
+      '- the rye loaf with seeds\n'
+      '- the plum cake, only in autumn\n'
+      '- the small cheese rolls\n\n'
+      'They take orders by phone until noon the day before.',
+      hoursAgo: 100,
+    ),
+    example(
+      'The old library card still works at the new building.',
+      hoursAgo: 900,
+      archived: true,
+    ),
+    if (goalId != null) ...[
+      example(
+        'Beans and lettuce did well.\nThe tomatoes needed more sun.',
+        title: 'What grew last year',
+        hoursAgo: 60,
+        goalId: goalId,
+      ),
+      example(
+        'The community garden swaps seeds in early spring.',
+        hoursAgo: 300,
+        goalId: goalId,
+      ),
+    ],
+    if (projectId != null)
+      example(
+        'Raised beds dry out faster, so maybe put it near the tap. Ask what '
+        'the neighbors used for theirs.',
+        title: 'Where to put it',
+        hoursAgo: 480,
+        projectId: projectId,
+      ),
   ];
 }
