@@ -60,9 +60,9 @@ Four **top-level types**, all at the same level, all captured into the one conso
 **Goal vs. project:** goals are the higher, ongoing direction; projects are concrete, finite undertakings (an end date is optional). They can be linked but don't have to be.
 
 ### Notes (a separate kind of entry)
-**Notes** are free-text jottings — a different kind of thing from the four action types above (not a to-do). An idea for a project that isn't actionable yet, context, inspiration. Just text, with none of the extra fields (no priority, due date, or done state).
+**Notes** are free-text jottings — a different kind of thing from the four action types above (not a to-do). An idea for a project that isn't actionable yet, context, inspiration. Just text and an optional title, with none of the extra fields (no priority, due date, or done state). A note needs a title or some text.
 - A note is **linked to a project**, **linked to a goal**, or left **miscellaneous** (unlinked) — those are the three cases. If it fits neither a project nor a goal, it's a miscellaneous note.
-- **No dedicated screen of its own.** A note lives with the project or goal it's attached to, plus a **miscellaneous notes** area for the unlinked ones. You can still create a note and retrieve it on its own.
+- **No main screen of its own.** A note is listed on the page of the project or goal it's attached to. The unlinked ones are in **Miscellaneous notes**, which opens from the Inbox. The latest edited is always first.
 - Carries the usual metadata (created / last-edited dates, etc.).
 - **v1 is text only.** *(Attaching **photos** to a note — e.g. a snap of something already handwritten, or visual inspiration tagged to a project/goal — is noted as a possible future addition, not v1.)*
 
@@ -176,7 +176,7 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 - **Subtask** (child of a project) — `project_id` FK, `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags). (Done → archived.)
 - **To-do** — standalone one-off; `done`, optional `due_date`, `priority` (none / 1 flag / 2 flags), `pinned`. (Done → archived.)
 - **Routine** — repeatable, no schedule; `last_done` timestamp (blank until first done), `pinned`. (Done updates `last_done`; ticking never archives it.)
-- **Note** — free-text entry (`content`), with `linked_type` (project / goal / miscellaneous) + optional `linked_id`. Text only in v1. Also carries `id`, `archived`, `created_at`, `last_edited_at`.
+- **Note** — free-text entry (`content`) with an optional `title`, and an optional `goal_id` FK or `project_id` FK, never both. With neither, it is miscellaneous. Text only in v1. Also carries `id`, `archived`, `created_at`, `last_edited_at`.
 - **Shortlist** — a **separate table** so it can hold several item types: `item_type` (to-do / strategy / subtask / routine) + `item_id` (which item it points to), which together are its PK, optional `decay_override` (per-item), `added_at`, and `reset_at` (blank until its decay is reset). Drives the decaying priority.
 - **Settings** — app-wide, one row per setting: `name` (PK) and `value` (text). The settings are `max_pins` (default 4) and `default_decay_days` (default 3). Both editable, not hard-coded. A setting that was never changed has no row, and its default applies.
 
@@ -186,7 +186,7 @@ Each item type is its **own table** — they're distinct enough to warrant it. A
 
 The diagram source lives in its own file — **[`diagrams/data-model.mmd`](diagrams/data-model.mmd)** — so the code is easy to edit and re-render without touching this doc. It's [Mermaid](https://mermaid.js.org) `erDiagram` syntax; open it in any Mermaid-aware viewer (VS Code with the Mermaid extension, GitHub, or paste into mermaid.live) to view or update it.
 
-*`NOTE` and `SHORTLIST` reference items polymorphically (a type label + id) rather than a fixed foreign key, so they stand alone in the diagram.*
+*`SHORTLIST` references items polymorphically (a type label + id) rather than with a fixed foreign key, so it stands alone in the diagram.*
 ### Future direction & migration path
 Eventually: a **proper backend** and a **web version**. Not built in v1+, but a few cheap choices now keep that door open without slowing the prototype down:
 

@@ -19,7 +19,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
   - Commit: `draft: add notes to goals and projects`
 - [x] **6. Example notes.** No tests, as this is development tooling.
   - Commit: `draft: add example notes`
-- [ ] **7. Finish.** Run the full test suite and code check, bring the scoping doc and the diagram up to date (a note has an optional title, and an optional `goal_id` and `project_id` instead of `linked_type` and `linked_id`, and Miscellaneous notes opens from the Inbox), check `README.md`, and write `manual-check.md`. Then stop for your review.
+- [x] **7. Finish.** Run the full test suite and code check, bring the scoping doc and the diagram up to date (a note has an optional title, and an optional `goal_id` and `project_id` instead of `linked_type` and `linked_id`, and Miscellaneous notes opens from the Inbox), check `README.md`, and write `manual-check.md`. Then stop for your review.
   - Commit: `review: update docs for notes`
 
 After you accept: update `docs/specs/`, move this folder to `docs/changes/archive/`, and give you the commands for the final commit, `complete phase: notes`.

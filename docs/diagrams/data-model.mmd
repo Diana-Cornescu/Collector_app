@@ -2,6 +2,8 @@ erDiagram
   GOAL ||--o{ STRATEGY : has
   GOAL |o--o{ PROJECT : "may serve"
   PROJECT ||--o{ SUBTASK : has
+  GOAL |o--o{ NOTE : "may have"
+  PROJECT |o--o{ NOTE : "may have"
   GOAL {
     uuid id PK
     string title
@@ -68,9 +70,10 @@ erDiagram
   }
   NOTE {
     uuid id PK
+    uuid goal_id FK "optional, not with project_id"
+    uuid project_id FK "optional, not with goal_id"
+    string title "optional"
     string content
-    string linked_type "project goal or misc"
-    uuid linked_id "optional"
     bool archived
     datetime created_at
     datetime last_edited_at
