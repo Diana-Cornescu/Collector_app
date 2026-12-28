@@ -14,7 +14,7 @@ Future<bool> confirm(
       final colors = Theme.of(context).colorScheme;
       return AlertDialog(
         title: Text(title),
-        content: Text(text, maxLines: 8, overflow: TextOverflow.ellipsis),
+        content: Text(text, maxLines: 12, overflow: TextOverflow.ellipsis),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -48,6 +48,20 @@ Future<bool> confirmDelete(
   text: '${warning == null ? '' : '$warning '}This cannot be undone.\n\n$title',
   action: 'Delete',
 );
+
+/// Says that the [count] notes linked to something stay when it is deleted, or
+/// null if there are none.
+String? notesStayNotice(int count) => switch (count) {
+  0 => null,
+  1 => 'Its note stays, in Miscellaneous notes.',
+  _ => 'Its $count notes stay, in Miscellaneous notes.',
+};
+
+/// [sentences] as one text, or null if there are none.
+String? joinSentences(List<String?> sentences) {
+  final text = sentences.nonNulls.join(' ');
+  return text.isEmpty ? null : text;
+}
 
 /// Says how many children are deleted together with their parent, or null if it
 /// has none. A child is called [one], and several are called [many].

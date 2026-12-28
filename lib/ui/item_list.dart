@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/item.dart';
+import '../domain/note.dart';
 import '../domain/snoozable_item.dart';
 import 'message.dart';
 
@@ -41,6 +42,28 @@ List<ItemSection<T>> archivedSections<T extends Item>(List<T> items) => [
     ],
   ),
 ];
+
+/// The open items, the open notes, then everything that is archived together,
+/// latest first.
+List<ItemSection<Item>> sectionsWithNotes(List<Item> items) {
+  final [open, archived] = archivedSections(items);
+  return [
+    (
+      heading: null,
+      folds: false,
+      items: [
+        for (final item in open.items)
+          if (item is! Note) item,
+      ],
+    ),
+    (heading: 'Notes', folds: false, items: [...open.items.whereType<Note>()]),
+    (
+      heading: archived.heading,
+      folds: archived.folds,
+      items: latestFirst(archived.items),
+    ),
+  ];
+}
 
 /// Shows [list] once the [items] have loaded. Until then shows progress, or what
 /// went wrong.

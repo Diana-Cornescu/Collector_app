@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
 import '../domain/goal_data_access.dart';
+import '../domain/note_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
 import '../domain/settings_data_access.dart';
@@ -23,6 +24,7 @@ class ProjectsPage extends StatefulWidget {
     required this.projects,
     required this.subtasks,
     required this.goals,
+    required this.notes,
     required this.shortlist,
     required this.settings,
     this.today = currentDay,
@@ -31,6 +33,7 @@ class ProjectsPage extends StatefulWidget {
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final GoalDataAccess goals;
+  final NoteDataAccess notes;
   final ShortlistDataAccess shortlist;
   final SettingsDataAccess settings;
 
@@ -74,6 +77,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         projects: widget.projects,
         subtasks: widget.subtasks,
         goals: widget.goals,
+        notes: widget.notes,
         shortlist: widget.shortlist,
         today: widget.today,
       ),

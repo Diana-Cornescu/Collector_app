@@ -37,8 +37,8 @@ class _EditGoalPageState extends State<EditGoalPage> {
   );
 }
 
-/// Which strategies are deleted together with [goal], and that its projects stay.
-/// Null if it has neither.
+/// Which strategies are deleted together with [goal], and that its projects and
+/// notes stay. Null if it has none of them.
 String? goalDeleteWarning(Goal goal) {
   final strategies = childrenDeleteWarning(
     open: goal.openStrategies,
@@ -51,6 +51,9 @@ String? goalDeleteWarning(Goal goal) {
     1 => 'Its project stays, without a goal.',
     final count => 'Its $count projects stay, without a goal.',
   };
-  if (strategies == null || projects == null) return strategies ?? projects;
-  return '$strategies $projects';
+  return joinSentences([
+    strategies,
+    projects,
+    notesStayNotice(goal.linkedNotes),
+  ]);
 }

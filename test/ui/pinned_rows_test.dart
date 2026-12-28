@@ -102,6 +102,7 @@ void main() {
   );
   Widget goalsPage(FakeGoalDataAccess goals, [FakeProjectDataAccess? all]) =>
       GoalsPage(
+        notes: FakeNoteDataAccess(),
         shortlist: FakeShortlistDataAccess(),
         goals: goals,
         strategies: FakeStrategyDataAccess(),
@@ -111,6 +112,7 @@ void main() {
         today: () => today,
       );
   Widget projectsPage(FakeProjectDataAccess projects) => ProjectsPage(
+    notes: FakeNoteDataAccess(),
     shortlist: FakeShortlistDataAccess(),
     projects: projects,
     subtasks: FakeSubtaskDataAccess(),

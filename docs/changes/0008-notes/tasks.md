@@ -14,7 +14,7 @@ Worked in order, once the proposal is approved. In each task the tests are writt
 - [x] **4. Note screen and Miscellaneous notes.** The button on the Inbox, the page and the screen for one note.
   - Tests: the button opens the page; empty, loading and error states; rows show the title if there is one, two lines of text and the day; adding with and without a title; Enter starts a new line in the text and moves on from the title; "Save" is off when title and text are both blank or nothing has changed; leaving with and without changes; the "Linked to" box lists the right goals and projects in order, keeps an archived one, and says so when they cannot be loaded; archive with undo, put back, and delete with its window; opening an archived note; failed saves keep the title and text; the top of the Inbox fits at phone width.
   - Commit: `draft: add miscellaneous notes`
-- [ ] **5. Notes on goals and projects.** The "Add note" button, the "Notes" heading, archived notes and the delete window.
+- [x] **5. Notes on goals and projects.** The "Add note" button, the "Notes" heading, archived notes and the delete window.
   - Tests: a new note is linked to the page it was added from; "Notes" shows only when there are open ones, and in the right place; archived notes are under "Archived" with the others; changing the link takes a note off the page; the delete windows say how many notes stay, for none, one and several; strategies, subtasks and projects on those pages work as before; the top of both pages fits at phone width with a long title.
   - Commit: `draft: add notes to goals and projects`
 - [ ] **6. Example notes.**

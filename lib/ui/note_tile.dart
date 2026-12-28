@@ -12,11 +12,15 @@ class NoteTile extends StatelessWidget {
     required this.note,
     required this.today,
     required this.onTap,
+    this.marked = false,
   });
 
   final Note note;
   final Day today;
   final VoidCallback onTap;
+
+  /// Shows an icon, to tell it apart in a list that also has other items.
+  final bool marked;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +33,12 @@ class NoteTile extends StatelessWidget {
     final hasTitle = note.title.isNotEmpty;
     return ListTile(
       onTap: onTap,
+      leading: marked
+          ? const SizedBox.square(
+              dimension: kMinInteractiveDimension,
+              child: Icon(Icons.sticky_note_2_outlined, semanticLabel: 'Note'),
+            )
+          : null,
       title: _twoLines(hasTitle ? note.title : note.start),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

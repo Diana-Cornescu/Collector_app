@@ -4,6 +4,8 @@ import '../domain/day.dart';
 import '../domain/goal.dart';
 import '../domain/goal_data_access.dart';
 import '../domain/item.dart';
+import '../domain/note.dart';
+import '../domain/note_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
 import '../domain/shortlist_data_access.dart';
@@ -14,17 +16,19 @@ import '../domain/subtask_data_access.dart';
 import 'add_box.dart';
 import 'edit_goal_page.dart';
 import 'edit_item_page.dart';
+import 'edit_note_page.dart';
 import 'edit_strategy_page.dart';
 import 'item_list.dart';
 import 'join_lists.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'note_tile.dart';
 import 'pin_button.dart';
 import 'project_tile.dart';
 import 'strategy_tile.dart';
 
-/// One goal, with its strategies and projects. Closes with an [EditResult] if the goal was
-/// archived or deleted.
+/// One goal, with its strategies, projects and notes. Closes with an [EditResult]
+/// if the goal was archived or deleted.
 class GoalPage extends StatefulWidget {
   const GoalPage({
     super.key,
@@ -33,6 +37,7 @@ class GoalPage extends StatefulWidget {
     required this.strategies,
     required this.projects,
     required this.subtasks,
+    required this.notes,
     required this.shortlist,
     required this.today,
   });
@@ -43,6 +48,7 @@ class GoalPage extends StatefulWidget {
   final StrategyDataAccess strategies;
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
+  final NoteDataAccess notes;
   final ShortlistDataAccess shortlist;
   final Day Function() today;
 
@@ -62,17 +68,23 @@ class _GoalPageState extends State<GoalPage> {
         .watchGoal(widget.goal.id)
         .map((strategies) => [...strategies.open, ...strategies.archived]),
     widget.projects.watchGoal(widget.goal.id),
+    widget.notes
+        .watchGoal(widget.goal.id)
+        .map((notes) => [...notes.open, ...notes.archived]),
   ]);
 
-  /// The open strategies, the projects, then the archived strategies.
+  /// The open strategies, the projects, the open notes, then the archived
+  /// strategies and notes.
   List<ItemSection<Item>> _sections(List<Item> items) {
-    final [open, archived] = archivedSections<Item>([
-      ...items.whereType<Strategy>(),
+    final [open, notes, archived] = sectionsWithNotes([
+      for (final item in items)
+        if (item is! Project) item,
     ]);
     final projects = titleOrder(items.whereType<Project>());
     return [
       open,
       (heading: 'Projects', folds: false, items: projects),
+      notes,
       archived,
     ];
   }
@@ -95,6 +107,16 @@ class _GoalPageState extends State<GoalPage> {
     title: goal.title,
     messengerKey: _messenger,
     actions: [
+      AddNoteButton(
+        place: (
+          link: (type: LinkType.goal, id: goal.id),
+          title: goal.title,
+          archived: goal.archived,
+        ),
+        notes: widget.notes,
+        goals: widget.goals,
+        projects: widget.projects,
+      ),
       PinButton(
         type: 'goal',
         id: goal.id,
@@ -109,7 +131,7 @@ class _GoalPageState extends State<GoalPage> {
     ],
     list: (_) => ItemList<Item>(
       items: _items,
-      failed: 'The strategies and projects could not be loaded',
+      failed: 'The strategies, projects and notes could not be loaded',
       empty: const Message(
         title: 'No open strategies',
         detail: 'Add a way to reach this goal below.',
@@ -126,8 +148,21 @@ class _GoalPageState extends State<GoalPage> {
           projects: widget.projects,
           subtasks: widget.subtasks,
           goals: widget.goals,
+          notes: widget.notes,
           shortlist: widget.shortlist,
           today: widget.today,
+        ),
+        final Note note => NoteTile(
+          note: note,
+          today: widget.today(),
+          marked: note.archived,
+          onTap: () => openNote(
+            context,
+            note,
+            notes: widget.notes,
+            goals: widget.goals,
+            projects: widget.projects,
+          ),
         ),
         _ => throw ArgumentError.value(item),
       },

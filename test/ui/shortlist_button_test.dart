@@ -142,6 +142,7 @@ void main() {
   Day today() => Day(2026, 12, 25);
 
   Widget goalsPage() => GoalsPage(
+    notes: FakeNoteDataAccess(),
     goals: goals,
     strategies: strategies,
     projects: projects,
@@ -151,6 +152,7 @@ void main() {
     today: today,
   );
   Widget projectsPage() => ProjectsPage(
+    notes: FakeNoteDataAccess(),
     projects: projects,
     subtasks: subtasks,
     goals: goals,

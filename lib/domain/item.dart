@@ -61,6 +61,14 @@ int compareFlagged(FlaggedItem a, FlaggedItem b, {bool newestFirst = true}) {
   return byAge != 0 ? byAge : a.id.compareTo(b.id);
 }
 
+/// [items] with the latest change first.
+List<T> latestFirst<T extends Item>(Iterable<T> items) =>
+    [...items]..sort((a, b) {
+      final byTime = b.lastEditedAt.compareTo(a.lastEditedAt);
+      // Keeps the order steady when two were changed at the same moment.
+      return byTime != 0 ? byTime : a.id.compareTo(b.id);
+    });
+
 /// The changes that work the same for every type of item. Each also updates the
 /// item's edit time.
 ///

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
 import '../domain/goal_data_access.dart';
+import '../domain/note_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
 import '../domain/shortlist_data_access.dart';
@@ -19,6 +20,7 @@ class ProjectTile extends StatelessWidget {
     required this.projects,
     required this.subtasks,
     required this.goals,
+    required this.notes,
     required this.shortlist,
     required this.today,
   });
@@ -27,6 +29,7 @@ class ProjectTile extends StatelessWidget {
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final GoalDataAccess goals;
+  final NoteDataAccess notes;
   final ShortlistDataAccess shortlist;
   final Day Function() today;
 
@@ -37,6 +40,7 @@ class ProjectTile extends StatelessWidget {
       projects: projects,
       subtasks: subtasks,
       goals: goals,
+      notes: notes,
       shortlist: shortlist,
       today: today,
     ),

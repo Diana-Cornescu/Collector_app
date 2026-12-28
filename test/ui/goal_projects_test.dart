@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
+import 'fake_note_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_shortlist_data_access.dart';
 import 'fake_strategy_data_access.dart';
@@ -87,6 +88,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: GoalPage(
+          notes: FakeNoteDataAccess(),
           shortlist: FakeShortlistDataAccess(),
           goal: goal,
           goals: FakeGoalDataAccess([goal]),
@@ -177,7 +179,7 @@ void main() {
   testWidgets('says so if they cannot be loaded', (tester) async {
     await open(tester, BrokenProjectDataAccess(), [strategy('Ask friends')]);
     expect(
-      find.text('The strategies and projects could not be loaded'),
+      find.text('The strategies, projects and notes could not be loaded'),
       findsOneWidget,
     );
   });

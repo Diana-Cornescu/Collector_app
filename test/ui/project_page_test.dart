@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
+import 'fake_note_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_settings_data_access.dart';
 import 'fake_shortlist_data_access.dart';
@@ -74,6 +75,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: ProjectsPage(
+          notes: FakeNoteDataAccess(),
           shortlist: FakeShortlistDataAccess(),
           settings: FakeSettingsDataAccess(),
           projects: FakeProjectDataAccess([opened, project('Other')]),
@@ -175,7 +177,10 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       subtasks.subtasks.addError(StateError('disk is broken'));
       await tester.pump();
-      expect(find.text('The subtasks could not be loaded'), findsOneWidget);
+      expect(
+        find.text('The subtasks and notes could not be loaded'),
+        findsOneWidget,
+      );
       expect(find.textContaining('disk is broken'), findsOneWidget);
     });
 

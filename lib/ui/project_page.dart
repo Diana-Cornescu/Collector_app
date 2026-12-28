@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/day.dart';
 import '../domain/goal_data_access.dart';
+import '../domain/item.dart';
+import '../domain/note.dart';
+import '../domain/note_data_access.dart';
 import '../domain/project.dart';
 import '../domain/project_data_access.dart';
 import '../domain/shortlist_data_access.dart';
@@ -9,16 +12,19 @@ import '../domain/subtask.dart';
 import '../domain/subtask_data_access.dart';
 import 'capture_bar.dart';
 import 'edit_item_page.dart';
+import 'edit_note_page.dart';
 import 'edit_project_page.dart';
 import 'item_list.dart';
+import 'join_lists.dart';
 import 'list_page.dart';
 import 'message.dart';
+import 'note_tile.dart';
 import 'pin_button.dart';
 import 'project_tile.dart';
 import 'task_tile.dart';
 
-/// One project, with its subtasks. Closes with an [EditResult] if the project
-/// was archived or deleted.
+/// One project, with its subtasks and notes. Closes with an [EditResult] if the
+/// project was archived or deleted.
 class ProjectPage extends StatefulWidget {
   const ProjectPage({
     super.key,
@@ -26,6 +32,7 @@ class ProjectPage extends StatefulWidget {
     required this.projects,
     required this.subtasks,
     required this.goals,
+    required this.notes,
     required this.shortlist,
     required this.today,
   });
@@ -35,6 +42,7 @@ class ProjectPage extends StatefulWidget {
   final ProjectDataAccess projects;
   final SubtaskDataAccess subtasks;
   final GoalDataAccess goals;
+  final NoteDataAccess notes;
   final ShortlistDataAccess shortlist;
   final Day Function() today;
 
@@ -49,9 +57,14 @@ class _ProjectPageState extends State<ProjectPage> {
   late final _project = widget.projects
       .watchOne(widget.project.id)
       .where((project) => project != null);
-  late final _subtasks = widget.subtasks
-      .watchProject(widget.project.id)
-      .map((subtasks) => [...subtasks.open, ...subtasks.archived]);
+  late final _items = joinLists<Item>([
+    widget.subtasks
+        .watchProject(widget.project.id)
+        .map((subtasks) => [...subtasks.open, ...subtasks.archived]),
+    widget.notes
+        .watchProject(widget.project.id)
+        .map((notes) => [...notes.open, ...notes.archived]),
+  ]);
 
   @override
   Widget build(BuildContext context) => StreamBuilder(
@@ -63,6 +76,16 @@ class _ProjectPageState extends State<ProjectPage> {
     title: project.title,
     messengerKey: _messenger,
     actions: [
+      AddNoteButton(
+        place: (
+          link: (type: LinkType.project, id: project.id),
+          title: project.title,
+          archived: project.archived,
+        ),
+        notes: widget.notes,
+        goals: widget.goals,
+        projects: widget.projects,
+      ),
       PinButton(
         type: 'project',
         id: project.id,
@@ -85,21 +108,36 @@ class _ProjectPageState extends State<ProjectPage> {
       children: [
         _Details(project: project, today: widget.today()),
         Expanded(
-          child: ItemList<Subtask>(
-            items: _subtasks,
-            failed: 'The subtasks could not be loaded',
+          child: ItemList<Item>(
+            items: _items,
+            failed: 'The subtasks and notes could not be loaded',
             empty: const Message(
               title: 'No open subtasks',
               detail: 'Add a step of this project below.',
             ),
-            sections: archivedSections,
-            row: (_, subtask) => TaskTile(
-              type: 'subtask',
-              task: subtask,
-              tasks: widget.subtasks,
-              shortlist: widget.shortlist,
-              today: widget.today,
-            ),
+            sections: sectionsWithNotes,
+            row: (context, item) => switch (item) {
+              final Subtask subtask => TaskTile(
+                type: 'subtask',
+                task: subtask,
+                tasks: widget.subtasks,
+                shortlist: widget.shortlist,
+                today: widget.today,
+              ),
+              final Note note => NoteTile(
+                note: note,
+                today: widget.today(),
+                marked: note.archived,
+                onTap: () => openNote(
+                  context,
+                  note,
+                  notes: widget.notes,
+                  goals: widget.goals,
+                  projects: widget.projects,
+                ),
+              ),
+              _ => throw ArgumentError.value(item),
+            },
           ),
         ),
       ],

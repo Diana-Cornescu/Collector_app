@@ -1,4 +1,5 @@
 import 'package:collector/domain/item.dart';
+import 'package:collector/domain/note.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -24,5 +25,20 @@ void main() {
       final long = 'word ' * 20000;
       expect(cleanTitle(long), long.trimRight());
     });
+  });
+
+  test('latest first keeps a steady order for the same moment', () {
+    Note changed(String id, int day) => Note(
+      id: id,
+      title: id,
+      content: '',
+      place: null,
+      archived: true,
+      createdAt: DateTime.utc(2026),
+      lastEditedAt: DateTime.utc(2026, 12, day),
+    );
+    final items = [changed('c', 1), changed('b', 2), changed('a', 1)];
+    expect([for (final item in latestFirst(items)) item.id], ['b', 'a', 'c']);
+    expect([for (final item in items) item.id], ['c', 'b', 'a']);
   });
 }

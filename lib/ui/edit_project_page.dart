@@ -140,10 +140,14 @@ class _GoalPicker extends StatelessWidget {
 String describeGoal(LinkedGoal goal) =>
     goal.archived ? '${goal.title} (archived)' : goal.title;
 
-/// Which subtasks are deleted together with [project], or null if it has none.
-String? projectDeleteWarning(Project project) => childrenDeleteWarning(
-  open: project.openSubtasks,
-  archived: project.archivedSubtasks,
-  one: 'subtask',
-  many: 'subtasks',
-);
+/// Which subtasks are deleted together with [project], and that its notes stay.
+/// Null if it has neither.
+String? projectDeleteWarning(Project project) => joinSentences([
+  childrenDeleteWarning(
+    open: project.openSubtasks,
+    archived: project.archivedSubtasks,
+    one: 'subtask',
+    many: 'subtasks',
+  ),
+  notesStayNotice(project.linkedNotes),
+]);

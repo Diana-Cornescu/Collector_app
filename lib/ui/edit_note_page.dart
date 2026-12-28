@@ -27,11 +27,14 @@ Future<void> openNote(
 class AddNoteButton extends StatelessWidget {
   const AddNoteButton({
     super.key,
+    this.place,
     required this.notes,
     required this.goals,
     required this.projects,
   });
 
+  /// What the new note is linked to, until something else is chosen.
+  final LinkedPlace? place;
   final NoteDataAccess notes;
   final GoalDataAccess goals;
   final ProjectDataAccess projects;
@@ -42,22 +45,30 @@ class AddNoteButton extends StatelessWidget {
     icon: const Icon(Icons.note_add_outlined),
     onPressed: () => openPage<EditResult>(
       context,
-      EditNotePage(notes: notes, goals: goals, projects: projects),
+      EditNotePage(
+        place: place,
+        notes: notes,
+        goals: goals,
+        projects: projects,
+      ),
     ),
   );
 }
 
-/// The page for one note: title, text and link. Without a [note], it adds one.
+/// The page for one note: title, text and link. Without a [note], it adds one
+/// that is linked to [place] at first.
 class EditNotePage extends StatefulWidget {
   const EditNotePage({
     super.key,
     this.note,
+    this.place,
     required this.notes,
     required this.goals,
     required this.projects,
   });
 
   final Note? note;
+  final LinkedPlace? place;
   final NoteDataAccess notes;
   final GoalDataAccess goals;
   final ProjectDataAccess projects;
@@ -68,7 +79,7 @@ class EditNotePage extends StatefulWidget {
 
 class _EditNotePageState extends State<EditNotePage> {
   late final _content = TextEditingController(text: widget.note?.content);
-  late final _place = widget.note?.place;
+  late final _place = widget.note == null ? widget.place : widget.note!.place;
   late var _link = _place?.link;
 
   bool get _hasContent => cleanContent(_content.text).isNotEmpty;

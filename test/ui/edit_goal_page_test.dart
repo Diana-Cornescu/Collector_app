@@ -1,10 +1,12 @@
 import 'package:collector/domain/day.dart';
 import 'package:collector/domain/goal.dart';
+import 'package:collector/ui/edit_goal_page.dart';
 import 'package:collector/ui/goals_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_goal_data_access.dart';
+import 'fake_note_data_access.dart';
 import 'fake_project_data_access.dart';
 import 'fake_settings_data_access.dart';
 import 'fake_shortlist_data_access.dart';
@@ -17,6 +19,7 @@ void main() {
     int open = 0,
     int archived = 0,
     int projects = 0,
+    int notes = 0,
   }) => Goal(
     id: 'a',
     title: 'Get a job',
@@ -29,6 +32,7 @@ void main() {
     archivedStrategies: archived,
     nextCheckIn: null,
     linkedProjects: projects,
+    linkedNotes: notes,
   );
 
   final editPage = find.widgetWithText(AppBar, 'Edit goal');
@@ -56,6 +60,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: GoalsPage(
+          notes: FakeNoteDataAccess(),
           shortlist: FakeShortlistDataAccess(),
           settings: FakeSettingsDataAccess(),
           goals: goals,
@@ -209,6 +214,19 @@ void main() {
       expect(find.textContaining(text), findsOneWidget);
     });
   }
+
+  test('the delete window lists strategies, then projects, then notes', () {
+    expect(goalDeleteWarning(goal()), null);
+    expect(
+      goalDeleteWarning(goal(notes: 2)),
+      'Its 2 notes stay, in Miscellaneous notes.',
+    );
+    expect(
+      goalDeleteWarning(goal(open: 1, projects: 1, notes: 1)),
+      'This also deletes its 1 strategy. Its project stays, without a goal. '
+      'Its note stays, in Miscellaneous notes.',
+    );
+  });
 
   testWidgets('deleting happens only after confirming', (tester) async {
     await open(tester, goal());
