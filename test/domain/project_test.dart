@@ -14,6 +14,7 @@ Project project({
   DateTime? createdAt,
   int openSubtasks = 0,
   int archivedSubtasks = 0,
+  int linkedNotes = 0,
   Day? nextDueDate,
 }) {
   final created = createdAt ?? DateTime.utc(2026, 12, 25);
@@ -29,6 +30,7 @@ Project project({
     lastEditedAt: created,
     openSubtasks: openSubtasks,
     archivedSubtasks: archivedSubtasks,
+    linkedNotes: linkedNotes,
     nextDueDate: nextDueDate,
   );
 }
@@ -52,6 +54,7 @@ void main() {
       project(createdAt: DateTime.utc(2020)),
       project(openSubtasks: 1),
       project(archivedSubtasks: 1),
+      project(linkedNotes: 1),
       project(nextDueDate: Day(2026, 1, 1)),
     ]) {
       expect(other, isNot(project()));

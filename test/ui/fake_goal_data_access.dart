@@ -68,6 +68,7 @@ class FakeGoalDataAccess extends FakeItemDataAccess<Goal>
         archivedStrategies: goal.archivedStrategies,
         nextCheckIn: goal.nextCheckIn,
         linkedProjects: goal.linkedProjects,
+        linkedNotes: goal.linkedNotes,
       ),
     );
   }

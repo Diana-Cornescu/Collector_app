@@ -14,6 +14,7 @@ Goal goal({
   int archivedStrategies = 0,
   Day? nextCheckIn,
   int linkedProjects = 0,
+  int linkedNotes = 0,
 }) {
   final created = createdAt ?? DateTime.utc(2026, 12, 25);
   return Goal(
@@ -28,6 +29,7 @@ Goal goal({
     archivedStrategies: archivedStrategies,
     nextCheckIn: nextCheckIn,
     linkedProjects: linkedProjects,
+    linkedNotes: linkedNotes,
   );
 }
 
@@ -46,6 +48,7 @@ void main() {
       goal(archivedStrategies: 1),
       goal(nextCheckIn: Day(2026, 1, 1)),
       goal(linkedProjects: 1),
+      goal(linkedNotes: 1),
     ]) {
       expect(other, isNot(goal()));
     }

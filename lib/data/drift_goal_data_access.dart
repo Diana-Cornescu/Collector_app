@@ -28,6 +28,11 @@ class DriftGoalDataAccess extends DriftItemDataAccess<Goals, GoalRow, Goal>
     db.projects.id.count(),
     db.projects.goalId.equalsExp(db.goals.id),
   );
+  late final _notes = related(
+    db.notes,
+    db.notes.id.count(),
+    db.notes.goalId.equalsExp(db.goals.id),
+  );
 
   Expression<V> _ofStrategies<V extends Object>(Expression<V> value) => related(
     db.strategies,
@@ -41,6 +46,7 @@ class DriftGoalDataAccess extends DriftItemDataAccess<Goals, GoalRow, Goal>
     _archived,
     _nextCheckIn,
     _projects,
+    _notes,
   ];
 
   @override
@@ -84,6 +90,7 @@ class DriftGoalDataAccess extends DriftItemDataAccess<Goals, GoalRow, Goal>
           ? null
           : const DayConverter().fromSql(nextCheckIn),
       linkedProjects: result.read(_projects)!,
+      linkedNotes: result.read(_notes)!,
     );
   }
 }

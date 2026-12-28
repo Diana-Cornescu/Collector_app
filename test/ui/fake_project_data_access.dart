@@ -123,6 +123,7 @@ class FakeProjectDataAccess extends FakeItemDataAccess<Project>
       openSubtasks: old.openSubtasks,
       archivedSubtasks: old.archivedSubtasks,
       nextDueDate: old.nextDueDate,
+      linkedNotes: old.linkedNotes,
     ),
   );
 }

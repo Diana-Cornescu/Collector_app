@@ -27,6 +27,12 @@ class DriftProjectDataAccess
     db.subtasks.dueDate.min(filter: db.subtasks.archived.not()),
   );
 
+  late final _notes = related(
+    db.notes,
+    db.notes.id.count(),
+    db.notes.projectId.equalsExp(db.projects.id),
+  );
+
   Expression<V> _ofGoal<V extends Object>(Expression<V> value) =>
       related(db.goals, value, db.goals.id.equalsExp(db.projects.goalId));
 
@@ -43,6 +49,7 @@ class DriftProjectDataAccess
     _open,
     _archived,
     _nextDueDate,
+    _notes,
   ];
 
   @override
@@ -105,6 +112,7 @@ class DriftProjectDataAccess
       nextDueDate: nextDueDate == null
           ? null
           : const DayConverter().fromSql(nextDueDate),
+      linkedNotes: result.read(_notes)!,
     );
   }
 }

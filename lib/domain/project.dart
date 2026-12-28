@@ -4,7 +4,7 @@ import 'snoozable_item.dart';
 /// The goal a project serves.
 typedef LinkedGoal = ({String id, String title, bool archived});
 
-/// Something to finish in several steps. Its subtasks are saved separately; the
+/// Something to finish in several steps. Its subtasks and notes are saved separately; the
 /// counts and [nextDueDate] are worked out from them.
 class Project extends SnoozableItem {
   const Project({
@@ -20,6 +20,7 @@ class Project extends SnoozableItem {
     required this.openSubtasks,
     required this.archivedSubtasks,
     required this.nextDueDate,
+    this.linkedNotes = 0,
   });
 
   final LinkedGoal? goal;
@@ -31,6 +32,9 @@ class Project extends SnoozableItem {
 
   /// The earliest due date of the open subtasks.
   final Day? nextDueDate;
+
+  /// How many notes are linked to this project, archived ones included.
+  final int linkedNotes;
 
   /// Whether to point out that the end date is over. Never for a snoozed
   /// project.
@@ -53,5 +57,6 @@ class Project extends SnoozableItem {
     openSubtasks,
     archivedSubtasks,
     nextDueDate,
+    linkedNotes,
   );
 }
